@@ -370,3 +370,6 @@ Coordenadas de memória — **conferir**: Peixaria do Píer (-1820, -1200), Peix
 ## Onde aparecer ao entrar (`spc_spawn`) (2026-12-06) — ⏳ testar no jogo
 - Ao entrar com um personagem antigo, aparece o menu: Onde parei / Casa (se tiver) / Rodoviária / Aeroporto.
   **Conferir a Rodoviária** (436, -646, coordenada de memória).
+
+## Trabalho no presídio (2026-12-06) — ⏳ testar no jogo
+- Preso: aparece um marcador amarelo no pátio; **E** varre 15 s e tira 1 min da pena (até metade). Conferir se os 5 pontos caem dentro do pátio.

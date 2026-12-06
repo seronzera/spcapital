@@ -62,4 +62,19 @@ function P.fineAmount(reais)
 end
 
 local function d2(a, b) local dx, dy = a.x - b.x, a.y - b.y return dx * dx + dy * dy end
+-- trabalho no presídio: cada tarefa (15 s) tira 1 min da pena, no máximo metade da pena original
+P.WORK_SECS, P.WORK_MIN_OFF, P.WORK_MAX_PCT = 15, 1, 50
+P.WORK_SPOTS = {
+    { x = 1688.0, y = 2517.0, z = 45.56 }, { x = 1673.0, y = 2508.0, z = 45.56 }, { x = 1684.0, y = 2503.0, z = 45.56 },
+    { x = 1676.0, y = 2522.0, z = 45.56 }, { x = 1692.0, y = 2509.0, z = 45.56 },
+}
+--- devolve novo restante e total já reduzido (ou nil se não pode mais reduzir)
+function P.workReduce(left, original, reduced)
+    reduced = reduced or 0
+    local cap = (original or left) * P.WORK_MAX_PCT // 100
+    if left <= 1 or reduced >= cap then return nil end
+    local off = math.min(P.WORK_MIN_OFF, cap - reduced, left - 1)
+    return left - off, reduced + off
+end
+
 function P.escaped(pos) return d2(pos, P.PRISON.yard) > P.PRISON.radius * P.PRISON.radius end

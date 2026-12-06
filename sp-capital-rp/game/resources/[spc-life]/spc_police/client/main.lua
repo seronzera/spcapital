@@ -152,6 +152,41 @@ end)
 -- ===== presídio =====
 local jailLeft = 0
 RegisterNetEvent('spc_police:jailed', function(minutes) jailLeft = minutes or 0 end)
+
+-- trabalho no presídio: marcador amarelo; E faz a tarefa (15 s) e tira 1 min da pena (até metade da pena)
+CreateThread(function()
+    local spot, working = nil, false
+    while true do
+        if jailLeft > 0 then
+            if not spot and not working then
+                local r = lib.callback.await('spc_police:jailWorkStart', false)
+                if r and r.spot then spot = P.WORK_SPOTS[r.spot] elseif r and r.done then Wait(30000) end
+            end
+            if spot then
+                local v = vector3(spot.x, spot.y, spot.z)
+                DrawMarker(1, v.x, v.y, v.z - 1.0, 0, 0, 0, 0, 0, 0, 1.2, 1.2, 0.6, 255, 200, 0, 140, false, false, 2, false, nil, nil, false)
+                if #(GetEntityCoords(cache.ped) - v) < 1.6 then
+                    BeginTextCommandDisplayHelp('STRING'); AddTextComponentSubstringPlayerName('~INPUT_CONTEXT~ Varrer o pátio (reduz a pena)'); EndTextCommandDisplayHelp(0, false, true, -1)
+                    if IsControlJustReleased(0, 38) and not working then
+                        working = true
+                        if lib.callback.await('spc_police:jailWork', false, 'start') then
+                            TaskStartScenarioInPlace(cache.ped, 'WORLD_HUMAN_JANITOR', 0, true)
+                            local ok = lib.progressBar({ duration = P.WORK_SECS * 1000, label = 'Varrendo...', canCancel = true, disable = { move = true, combat = true } })
+                            ClearPedTasks(cache.ped)
+                            if ok then
+                                local r = lib.callback.await('spc_police:jailWork', false, 'done')
+                                if r and r.ok then notify(('Tarefa feita. Faltam %d min.'):format(r.left), 'success') end
+                                spot = nil
+                            end
+                        end
+                        working = false
+                    end
+                end
+                Wait(0)
+            else Wait(1000) end
+        else spot = nil Wait(2000) end
+    end
+end)
 CreateThread(function()
     while true do
         if jailLeft > 0 then

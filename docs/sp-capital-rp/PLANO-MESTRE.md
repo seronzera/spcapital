@@ -211,7 +211,7 @@ Spec: `specs/veiculos.md`.
 | Prefeitura: cartório, licenças, impostos, eleições | ❌ | |
 | Jornal da Capital | ❌ | |
 | Bombeiros (incêndios, resgate) | ❌ | extremo |
-| Presídio com atividades (reduzir pena) | ❌ | |
+| Presídio com atividades (reduzir pena) | 🧪 varrer o pátio | |
 
 ## 12. Ilegal
 

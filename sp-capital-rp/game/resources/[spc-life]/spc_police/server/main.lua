@@ -85,8 +85,14 @@ lib.callback.register('spc_police:fine', function(src, target, reais, reason)
 end)
 
 -- ===== prisão =====
+local jailWork = {}   -- src → { original, reduced, spot, startedAt }
 local function sendToJail(src, minutes)
     jailed[src] = minutes
+    -- a pena original e o que já foi reduzido sobrevivem a sair e voltar (KVP), para o teto de 50% valer
+    local c0 = char(src)
+    local saved = c0 and json.decode(GetResourceKvpString('jailwork:' .. c0.citizenid) or 'null')
+    jailWork[src] = (type(saved) == 'table' and saved.original) and { original = saved.original, reduced = saved.reduced or 0 } or { original = minutes, reduced = 0 }
+    if c0 then SetResourceKvp('jailwork:' .. c0.citizenid, json.encode(jailWork[src])) end
     Player(src).state:set('jailed', true, true)
     local y = P.PRISON.yard
     SetEntityCoords(GetPlayerPed(src), y.x, y.y, y.z, false, false, false, false)
@@ -95,8 +101,10 @@ end
 
 local function release(src)
     jailed[src] = nil
+    jailWork[src] = nil
     Player(src).state:set('jailed', nil, true)
     local c = char(src)
+    if c then DeleteResourceKvp('jailwork:' .. c.citizenid) end
     if c then MySQL.update('UPDATE characters SET jail_minutes = 0 WHERE citizenid = ?', { c.citizenid }) end
     local r = P.PRISON.release
     SetEntityCoords(GetPlayerPed(src), r.x, r.y, r.z, false, false, false, false)
@@ -162,6 +170,35 @@ lib.callback.register('spc_police:jail', function(src, target, arts, mods)
     return { ok = true, months = s.months, fine = s.fine, att = s.attPct, agg = s.aggPct }
 end)
 
+-- trabalho no presídio (reduz a pena)
+lib.callback.register('spc_police:jailWorkStart', function(src)
+    if not jailed[src] then return nil end
+    local w = jailWork[src] or { original = jailed[src], reduced = 0 }
+    jailWork[src] = w
+    if not P.workReduce(jailed[src], w.original, w.reduced) then return { done = true } end
+    w.spot = math.random(1, #P.WORK_SPOTS)
+    w.startedAt = nil
+    return { spot = w.spot }
+end)
+lib.callback.register('spc_police:jailWork', function(src, phase)
+    local w = jailWork[src]
+    if not jailed[src] or not w or not w.spot then return { ok = false } end
+    local s = P.WORK_SPOTS[w.spot]
+    if #(GetEntityCoords(GetPlayerPed(src)) - vector3(s.x, s.y, s.z)) > 3.0 then return { ok = false } end
+    if phase == 'start' then w.startedAt = os.time() return { ok = true } end
+    if not w.startedAt or os.time() - w.startedAt < P.WORK_SECS - 1 then return { ok = false } end
+    w.startedAt, w.spot = nil, nil
+    local left, reduced = P.workReduce(jailed[src], w.original, w.reduced)
+    if not left then return { ok = false, done = true } end
+    jailed[src], w.reduced = left, reduced
+    local c = char(src)
+    if c then SetResourceKvp('jailwork:' .. c.citizenid, json.encode({ original = w.original, reduced = w.reduced })) end
+    if c then MySQL.update('UPDATE characters SET jail_minutes = ? WHERE citizenid = ?', { left, c.citizenid }) end
+    TriggerClientEvent('spc_police:jailed', src, left)
+    log('jail_work', { src = src, left = left, reduced = reduced })
+    return { ok = true, left = left }
+end)
+
 CreateThread(function()
     while true do
         Wait(60000)
@@ -215,6 +252,7 @@ AddEventHandler('playerDropped', function()
     local c = char(src)
     if c and Player(src).state.handcuffed then cuffedLeft[c.citizenid] = true; log('cuffed_drop', { src = src, citizenid = c.citizenid }, 'warn') end
     jailed[src] = nil
+    jailWork[src] = nil
 end)
 
 -- ===== MDT =====

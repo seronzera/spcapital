@@ -40,13 +40,15 @@ Recurso `spc_police`. Polícia = grupo `pmc`/`pciv`/`prc` **em serviço** (`spc_
   (ou deixa em aberto) e grava `criminal_records`.
 - **Presídio** (Bolingbroke): 1 mês = 1 min **online**; `characters.jail_minutes` guarda o que falta. Fugir para
   longe (> 250 m) volta para o pátio. Ao terminar, solto no portão. Voltar ao jogo preso continua a pena.
+- **Trabalho no presídio**: um ponto amarelo no pátio; **E** varre por 15 s e tira **1 min** da pena, no máximo
+  **metade** da pena original e nunca abaixo de 1 min (o servidor confere lugar e tempo; o teto sobrevive a sair e voltar).
 - **Sair do jogo algemado**: na próxima entrada, a staff vê o alerta no log (`police.cuffed_disconnect`); pena em
   dobro automática fica para a v2 (precisa de sentença antes).
 - **Bafômetro** (≤ 2 m): o servidor lê a embriaguez do alvo (`spc_needs`) e mostra mg/L ao policial:
   < 0,05 negativo, < 0,34 infração (multa), ≥ 0,34 crime (dirigir sob efeito de álcool). O alvo é avisado.
 - **MDT (`/mdt`, polícia em serviço)**: busca pessoa por nome, RG ou telefone (dados, multas em aberto, ficha) e
   veículo por placa (modelo, dono, situação).
-- Fica para depois: armário/equipamentos com série, mandados, boletins, fiança, trabalho no presídio, despacho de crimes (o alerta COPOM veio com o `spc_crime`).
+- Fica para depois: armário/equipamentos com série, mandados, boletins, fiança, despacho de crimes (o alerta COPOM veio com o `spc_crime`).
 
 ## 7. Critérios de aceite
 1. Cálculo de pena idêntico ao documento público (testes unitários com o `penal-code.json`).
