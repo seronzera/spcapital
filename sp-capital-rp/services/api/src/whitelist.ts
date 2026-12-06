@@ -116,11 +116,14 @@ export function reject(db: Pool, staff: Staff, id: number, reason: string) {
 // Liberação por ID (spec fila-whitelist §1.1): o jogador vê "Seu ID: N" ao tentar entrar.
 // ---------------------------------------------------------------------------
 
-export async function getAccount(db: Pool, id: number) {
+export async function getAccount(db: Pool, id: number) { return accountWhere(db, 'id = ?', id); }
+export async function getAccountByDiscord(db: Pool, discordId: string) { return accountWhere(db, 'discord_id = ?', discordId); }
+
+async function accountWhere(db: Pool, where: 'id = ?' | 'discord_id = ?', value: number | string) {
   const [rows] = await db.query<Row[]>(
     `SELECT id, discord_id, whitelist_status, DATE_FORMAT(created_at, '%Y-%m-%dT%H:%i:%sZ') AS created_at,
             (SELECT COUNT(*) FROM characters c WHERE c.account_id = accounts.id AND c.deleted_at IS NULL) AS characters
-     FROM accounts WHERE id = ?`, [id]);
+     FROM accounts WHERE ${where}`, [value]);
   const r = rows[0];
   if (!r) throw new HttpError(404, 'not_found');
   return { id: Number(r.id), discordId: r.discord_id as string, status: r.whitelist_status as string,

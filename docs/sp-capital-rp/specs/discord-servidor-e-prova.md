@@ -114,15 +114,24 @@ cargo fora da staff com permissão perigosa, canal fora do layout, staff/institu
 
 ## 5. Tickets (bot)
 
+Interface em **Components V2** do Discord (caixas com cor, seções com foto, separadores).
+
 1. Painel em #🎫┊abrir・ticket: menu com **Dúvida · Denúncia · Bug · Revisão de punição · Doação · Facção/Empresa**.
-2. Escolheu → formulário (descrição, 10–1000 caracteres) → o bot cria um canal privado em 🎫✦ TICKETS
-   (`emoji・tipo・usuário`), visível só para o autor e a staff. **Um ticket aberto por pessoa.**
-3. Estado no tópico do canal: `ticket:<discordId>:<tipo>:<abertoEm>` (sem banco nesta fase).
-4. Botões: **Assumir** (só staff) e **Fechar** (autor ou staff, com confirmação).
-5. Ao fechar: transcrição `.txt` (até 1000 mensagens) vai para #🎫┊logs・tickets e por DM ao autor, com
-   avaliação de 1 a 5 ⭐ (registrada nos logs). O canal é apagado 5 s depois.
-6. Revisão de punição deve ser atendida por staff diferente de quem aplicou (regra de conduta, não forçada pelo bot).
-7. Fase seguinte: transcrição salva no painel web (11-discord §5).
+2. Escolheu → formulário (descrição até 1000 caracteres; o **bot** exige no mínimo 10 e explica — o mínimo no
+   próprio campo faz o Discord recusar com erro genérico) → canal privado em 🎫✦ TICKETS, nome `emoji・0007・usuário`,
+   visível só para o autor e a staff. **Um ticket aberto por pessoa.** Número sequencial em `apps/discord-bot/data/tickets.json`.
+3. Estado no tópico do canal: `ticket:<autor>:<tipo>:<abertoEm>:<número>:<atendente|->:<prioridade>` (formato antigo ainda lido).
+4. **Cartão do ticket:** número e tipo, autor com foto, **ID na cidade** (rota interna da API `GET /v1/whitelist/accounts/by-discord/:id`,
+   só token de serviço), idade da conta Discord, data de entrada no servidor, cargos, status (aguardando / em atendimento por X)
+   e prioridade (🟢 baixa · 🔵 normal · 🟠 alta · 🔴 urgente — cor da caixa).
+5. **Aviso à staff na abertura:** Dúvida e Bug avisam Helper e Moderador; Denúncia, Revisão, Doação e Facção/Empresa avisam Admin.
+6. **Botões:** Assumir/Soltar · Chamar autor (DM com link) · Fechar · Fechar com motivo · Adicionar pessoa · Remover pessoa ·
+   Transcrição (até agora) · menu de prioridade. Só a staff gerencia; autor ou staff fecham. Só quem assumiu (ou admin) solta.
+7. **Ao fechar:** transcrição **HTML** com cara de Discord (texto de usuário escapado; imagens embutidas) vai para
+   #🎫┊logs・tickets com resumo (autor, atendente, quem fechou, duração, mensagens, participantes, motivo) e por DM ao autor,
+   com avaliação de 1 a 5 ⭐ (registrada nos logs). O canal é apagado 5 s depois. Abertura e "assumido" também vão para os logs.
+8. Revisão de punição deve ser atendida por staff diferente de quem aplicou (regra de conduta, não forçada pelo bot).
+9. Fase seguinte: transcrição salva no painel web (11-discord §5); fechamento automático por inatividade.
 
 ## 6. Status da cidade (bot)
 

@@ -111,6 +111,10 @@ export function buildApp(deps: Deps): FastifyInstance {
     return wl.getAccount(deps.db, Id.parse((req.params as any).id));
   });
 
+  // Uso interno do bot (ex.: cartão do ticket): só o token de serviço, sem staff
+  app.get('/v1/whitelist/accounts/by-discord/:discordId', async (req) =>
+    wl.getAccountByDiscord(deps.db, DiscordId.parse((req.params as any).discordId)));
+
   app.post('/v1/whitelist/accounts/:id/approve', async (req) => {
     const staff = await staffOf(req.body, 'whitelist.review');
     const res = await wl.approveAccount(deps.db, staff, Id.parse((req.params as any).id));

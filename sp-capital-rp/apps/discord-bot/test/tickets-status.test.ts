@@ -4,29 +4,50 @@ import * as st from '../src/status.js';
 import * as tk from '../src/tickets.js';
 
 describe('tickets', () => {
-  it('tópico guarda e devolve o dono, o tipo e a data', () => {
-    const info = { discordId: '123456789012345678', type: 'denuncia' as const, openedAt: 1_700_000_000_000 };
-    expect(tk.decodeTopic(tk.encodeTopic(info))).toEqual(info);
+  const base: tk.TicketInfo = { discordId: '123456789012345678', type: 'denuncia', openedAt: 1_700_000_000_000, num: 7, claimedBy: null, priority: 'normal' };
+
+  it('tópico guarda e devolve dono, tipo, data, número, atendente e prioridade', () => {
+    expect(tk.decodeTopic(tk.encodeTopic(base))).toEqual(base);
+    const claimed = { ...base, claimedBy: '223456789012345678', priority: 'urgente' as const };
+    expect(tk.decodeTopic(tk.encodeTopic(claimed))).toEqual(claimed);
     expect(tk.decodeTopic('qualquer coisa')).toBeNull();
     expect(tk.decodeTopic('ticket:123456789012345678:hack:1')).toBeNull();
   });
-  it('nome do canal sem acento nem símbolo', () => {
-    expect(tk.channelName('bug', 'João.Silva__99')).toBe('🐛・bug・joao-silva-99');
-    expect(tk.channelName('duvida', '!!!')).toBe('❓・duvida・usuario');
+  it('lê o tópico antigo (só autor, tipo e data)', () => {
+    expect(tk.decodeTopic('ticket:123456789012345678:bug:5')).toEqual(
+      { discordId: '123456789012345678', type: 'bug', openedAt: 5, num: 0, claimedBy: null, priority: 'normal' });
   });
-  it('ids de botão: modal e avaliação só aceitam valores válidos', () => {
+  it('nome do canal com número e sem acento nem símbolo', () => {
+    expect(tk.channelName('bug', 12, 'João.Silva__99')).toBe('🐛・0012・joao-silva-99');
+    expect(tk.channelName('duvida', 1, '!!!')).toBe('❓・0001・usuario');
+  });
+  it('ids: modal e avaliação só aceitam valores válidos', () => {
     expect(tk.decodeModal(tk.modalId('org'))).toBe('org');
     expect(tk.decodeModal('tk:modal:xyz')).toBeNull();
-    expect(tk.decodeRate(tk.rateId('123456789012345678', 5))).toEqual({ channelId: '123456789012345678', stars: 5 });
-    expect(tk.decodeRate('tk:rate:123456789012345678:9')).toBeNull();
+    expect(tk.decodeRate(tk.rateId(7, 5))).toEqual({ num: 7, stars: 5 });
+    expect(tk.decodeRate('tk:rate:7:9')).toBeNull();
   });
-  it('transcrição em ordem cronológica', () => {
-    const text = tk.transcript({ discordId: '1', type: 'bug', openedAt: 0 }, 'canal', [
-      { at: 2000, author: 'b', bot: false, content: 'segunda', attachments: [] },
-      { at: 1000, author: 'a', bot: true, content: 'primeira', attachments: ['http://x/y.png'] },
-    ]);
-    expect(text.indexOf('primeira')).toBeLessThan(text.indexOf('segunda'));
-    expect(text).toContain('a (bot): primeira [anexos: http://x/y.png]');
+  it('duração legível', () => {
+    expect(tk.duration(30_000)).toBe('menos de 1 min');
+    expect(tk.duration(12 * 60_000)).toBe('12 min');
+    expect(tk.duration(125 * 60_000)).toBe('2 h 05 min');
+  });
+  it('transcrição HTML em ordem e com texto escapado (sem injeção de HTML)', () => {
+    const line = (at: number, content: string, att: string[] = []): tk.TranscriptLine =>
+      ({ at, author: 'pessoa', authorId: '1', avatar: 'https://cdn/a.png', bot: false, content, attachments: att });
+    const html = tk.transcriptHtml(base, { channel: 'canal', closedBy: 'staff', reason: '<b>motivo</b>', closedAt: base.openedAt + 60_000 },
+      [line(2000, 'segunda'), line(1000, '<script>alert(1)</script>', ['https://cdn/x.png?a=1', 'https://cdn/log.txt'])]);
+    expect(html.indexOf('&lt;script&gt;')).toBeLessThan(html.indexOf('segunda'));
+    expect(html).not.toContain('<script>');
+    expect(html).toContain('&lt;b&gt;motivo&lt;/b&gt;');
+    expect(html).toContain('<img class="att" src="https://cdn/x.png?a=1"');
+    expect(html).toContain('📎 log.txt');
+    expect(html).toContain('Ticket #0007');
+  });
+  it('assuntos sensíveis avisam Admin; os demais, Helper e Moderador', () => {
+    expect(tk.typeOf('denuncia')!.ping).toBe('admin');
+    expect(tk.typeOf('revisao')!.ping).toBe('admin');
+    expect(tk.PING_ROLES[tk.typeOf('duvida')!.ping]).toEqual(['Helper', 'Moderador']);
   });
 });
 

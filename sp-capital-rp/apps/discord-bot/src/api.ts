@@ -40,6 +40,11 @@ export class SpcApi {
     return this.req<{ id: number; discordId: string; status: string; createdAt: string; characters: number }>(
       'GET', `/v1/whitelist/accounts/${id}?staffDiscordId=${encodeURIComponent(staffDiscordId)}`);
   }
+  /** Uso interno do bot (sem staff). 404 = a pessoa ainda não tem conta. */
+  getAccountByDiscord(discordId: string) {
+    return this.req<{ id: number; discordId: string; status: string; createdAt: string; characters: number }>(
+      'GET', `/v1/whitelist/accounts/by-discord/${discordId}`);
+  }
   approveAccount(id: number, staffDiscordId: string) {
     return this.req<{ accountId: number; discordId: string }>('POST', `/v1/whitelist/accounts/${id}/approve`, { staffDiscordId });
   }

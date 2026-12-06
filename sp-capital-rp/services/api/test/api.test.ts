@@ -203,6 +203,12 @@ describe('liberação por ID', () => {
     expect(r.json()).toMatchObject({ id, discordId: NEW, status: 'pending', characters: 0 });
   });
 
+  it('busca pelo Discord (uso interno do bot: só token de serviço)', async () => {
+    expect((await call('GET', `/v1/whitelist/accounts/by-discord/${NEW}`)).json()).toMatchObject({ id, discordId: NEW, status: 'pending' });
+    expect((await call('GET', '/v1/whitelist/accounts/by-discord/400000000000000099')).statusCode).toBe(404);
+    expect((await call('GET', '/v1/whitelist/accounts/by-discord/abc')).statusCode).toBe(400);
+  });
+
   it('/liberar aprova a conta, resolve a candidatura aberta e envia account.refresh', async () => {
     commands.length = 0;
     const r = await call('POST', `/v1/whitelist/accounts/${id}/approve`, { staffDiscordId: STAFF });
