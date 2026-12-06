@@ -124,3 +124,7 @@ Gerado por código (`tools/mapgen/locadora.py`, Blender + Sollumz), sem nenhum a
   para a mesa e beirada alta sem proteção. O GTA não tem mictório: o masculino do térreo ganhou 3 **mictórios feitos no gerador** (louça curva e lisa com
   bacia aberta, válvula cromada, divisórias), mais papel-toalha e lixeira perto da pia. O gerador agora aceita peças
   lisas (`Builder.add_smooth`: vértices compartilhados + sombreamento suave, montadas com chanfro/booleana do Blender).
+- **v1.6 (acabamento, 2026-12-06):** quinas arredondadas (`rbox`: chanfro redondo com faces planas separadas) nos
+  balcões de atendimento e do café, colunas, totem, TVs, bancadas da copa e do banheiro, divisórias das cabines e
+  dos mictórios e pilares externos; rodapé grafite de 8 cm em todas as faces internas das paredes; texturas das
+  peças lisas projetadas pela direção de cada face.

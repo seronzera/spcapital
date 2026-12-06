@@ -180,3 +180,8 @@ Para voltar: `/liberar 1` no Discord (ou `UPDATE accounts SET whitelist_status='
 - Depois (pedido do dono): 3 mictórios feitos no gerador, curvos e lisos (não são mais caixas), com válvula cromada e
   divisórias, no masculino do térreo; papel-toalha e lixeira no masculino. Verificador: 0 problemas; fotos
   `mictorio.png` e `pia_masc.png` conferidas. Servidor reiniciado.
+
+## Prédio da locadora — v1.6 acabamento (2026-12-06)
+- Quinas arredondadas em balcões, colunas, totem, TVs, bancadas e divisórias; rodapé grafite nas paredes internas.
+- Verificador: 0 problemas; fotos conferidas. Prédio publicado e servidor reiniciado (recursos sobem sem erro).
+- ⏳ Em jogo (dono): olhar balcão, colunas e banheiros.

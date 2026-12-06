@@ -164,6 +164,19 @@ def _segments(a, b, openings):
     return solid, ops
 
 
+BASE_FACES = ('plaster', 'bath')     # faces internas ganham rodapé
+
+
+def _skirting(a0, a1, c, t, z0, mk_neg, mk_pos, along_x):
+    """Rodapé cinza-grafite de 8 cm nas faces internas de um pedaço de parede que encosta no piso."""
+    for side, mk in ((-1, mk_neg), (1, mk_pos)):
+        if mk not in BASE_FACES: continue
+        f = c + side * t / 2
+        lo, hi = sorted((f, f + side * 0.012))
+        if along_x: G.box(a0, lo, z0, a1, hi, z0 + 0.08, 'steel')
+        else: G.box(lo, a0, z0, hi, a1, z0 + 0.08, 'steel')
+
+
 def wall_x(x0, x1, y, z0, z1, t, mk_neg, mk_pos, openings=(), glass=True, col='CONCRETE', mk_edge=None, oneway=None):
     """Parede ao longo de X centrada em y. mk_neg = face voltada para -Y.
     oneway=(lado, s_min): janelas com início >= s_min ganham vidro espelhado do lado de fora (lado = -1/+1 em Y):
@@ -172,11 +185,13 @@ def wall_x(x0, x1, y, z0, z1, t, mk_neg, mk_pos, openings=(), glass=True, col='C
     solid, ops = _segments(x0, x1, openings)
     for s0, s1 in solid:
         G.box(s0, y - t / 2, z0, s1, y + t / 2, z1, mk); C.box(s0, y - t / 2, z0, s1, y + t / 2, z1, col)
+        _skirting(s0, s1, y, t, z0, mk_neg, mk_pos, True)
     for s0, s1, zb, zt in ops:
         if zt < z1:
             G.box(s0, y - t / 2, zt, s1, y + t / 2, z1, mk); C.box(s0, y - t / 2, zt, s1, y + t / 2, z1, col)
         if zb > z0:
             G.box(s0, y - t / 2, z0, s1, y + t / 2, zb, mk); C.box(s0, y - t / 2, z0, s1, y + t / 2, zb, col)
+            _skirting(s0, s1, y, t, z0, mk_neg, mk_pos, True)
             if glass:
                 G.box(s0, y - 0.01, zb, s1, y + 0.01, zt, 'glass'); C.box(s0, y - 0.01, zb, s1, y + 0.01, zt, 'GLASS_BULLETPROOF')
                 G.box(s0, y - t / 2 - 0.02, zb - 0.04, s1, y + t / 2 + 0.02, zb, 'steel')   # peitoril
@@ -192,11 +207,13 @@ def wall_y(y0, y1, x, z0, z1, t, mk_neg, mk_pos, openings=(), glass=True, col='C
     solid, ops = _segments(y0, y1, openings)
     for s0, s1 in solid:
         G.box(x - t / 2, s0, z0, x + t / 2, s1, z1, mk); C.box(x - t / 2, s0, z0, x + t / 2, s1, z1, col)
+        _skirting(s0, s1, x, t, z0, mk_neg, mk_pos, False)
     for s0, s1, zb, zt in ops:
         if zt < z1:
             G.box(x - t / 2, s0, zt, x + t / 2, s1, z1, mk); C.box(x - t / 2, s0, zt, x + t / 2, s1, z1, col)
         if zb > z0:
             G.box(x - t / 2, s0, z0, x + t / 2, s1, zb, mk); C.box(x - t / 2, s0, z0, x + t / 2, s1, zb, col)
+            _skirting(s0, s1, x, t, z0, mk_neg, mk_pos, False)
             if glass:
                 G.box(x - 0.01, s0, zb, x + 0.01, s1, zt, 'glass'); C.box(x - 0.01, s0, zb, x + 0.01, s1, zt, 'GLASS_BULLETPROOF')
                 G.box(x - t / 2 - 0.02, s0, zb - 0.04, x + t / 2 + 0.02, s1, zb, 'steel')
@@ -381,7 +398,7 @@ def desk(w=1.6, d=0.75, mon=1):
 def tv(w=1.6, h=0.9, mk='tvscreen'):
     """TV de parede fina: o fundo encosta em y=0, a tela fica virada para -Y; z = borda de baixo.
     A tela usa a textura 'tvscreen', trocada no jogo pela animação da locadora (DUI, client/screens.lua)."""
-    box(-w / 2, -0.045, 0, w / 2, 0, h, 'black', 'METAL_SOLID_MEDIUM')
+    rbox(-w / 2, -0.045, 0, w / 2, 0, h, 'black', 'METAL_SOLID_MEDIUM', r=0.012)
     G.box(-0.15, -0.012, h / 2 - 0.15, 0.15, 0.0, h / 2 + 0.15, 'black')
     G.quad_uv([(-w / 2 + 0.025, -0.047, 0.025), (w / 2 - 0.025, -0.047, 0.025), (w / 2 - 0.025, -0.047, h - 0.025), (-w / 2 + 0.025, -0.047, h - 0.025)], 'tvscreen')
 
@@ -418,8 +435,8 @@ def toilet():
 def sink_counter(w=2.2, extras=1):
     """Bancada branca suspensa com cubas de apoio do GTA, torneiras cromadas, espelho grande com moldura e LED,
     saboneteiras; extras=+1/-1 põe papel-toalha e lixeira na ponta +X/-X (0 = sem). Parede em y=+0.3, frente -Y."""
-    box(-w / 2, -0.28, 0.82, w / 2, 0.28, 0.88, 'white', 'MARBLE')
-    G.box(-w / 2, 0.0, 0.62, w / 2, 0.28, 0.82, 'oak')                   # gaveteiro suspenso
+    rbox(-w / 2, -0.28, 0.82, w / 2, 0.28, 0.88, 'white', 'MARBLE', r=0.02)
+    rbox(-w / 2, 0.0, 0.62, w / 2, 0.28, 0.82, 'oak', r=0.015)                  # gaveteiro suspenso
     G.box(-w / 2 + 0.05, -0.002, 0.64, w / 2 - 0.05, 0.0, 0.645, 'led_white')
     n = max(1, round(w / 0.9))
     for i in range(n):
@@ -440,6 +457,38 @@ def sink_counter(w=2.2, extras=1):
 
 
 _SMOOTH = {}
+_RBOX = {}
+
+
+def _rbox_mesh(dx, dy, dz, r, seg):
+    """Caixa com quinas arredondadas (chanfro redondo). As faces planas ficam separadas do arredondado,
+    então continuam lisas e retas; só a quina recebe a curva."""
+    key = (round(dx, 3), round(dy, 3), round(dz, 3), round(r, 3), seg)
+    if key in _RBOX: return _RBOX[key]
+    import bmesh
+    bm = bmesh.new(); bmesh.ops.create_cube(bm, size=1.0)
+    bmesh.ops.scale(bm, vec=(dx, dy, dz), verts=bm.verts)
+    r = min(r, dx / 2 - 0.001, dy / 2 - 0.001, dz / 2 - 0.001)
+    res = bmesh.ops.bevel(bm, geom=list(bm.edges) + list(bm.verts), offset=r, offset_type='OFFSET', segments=seg,
+                          profile=0.5, affect='EDGES', clamp_overlap=True)
+    curved = set(res['faces'])
+    border = [e for e in bm.edges if len(e.link_faces) == 2 and ((e.link_faces[0] in curved) != (e.link_faces[1] in curved))]
+    bmesh.ops.split_edges(bm, edges=border)
+    me = bpy.data.meshes.new('rbox'); bm.to_mesh(me); bm.free()
+    for pl in me.polygons: pl.use_smooth = True
+    me.update()
+    _RBOX[key] = me
+    return me
+
+
+def rbox(x0, y0, z0, x1, y1, z1, mk, col=None, r=0.02, seg=3):
+    """Como box(), mas com as quinas arredondadas (balcões, colunas, bancadas, divisórias)."""
+    x0, x1 = sorted((x0, x1)); y0, y1 = sorted((y0, y1)); z0, z1 = sorted((z0, z1))
+    me = _rbox_mesh(x1 - x0, y1 - y0, z1 - z0, r, seg)
+    G.add_smooth(me, mk, Matrix.Translation(((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2)))
+    if col: C.box(x0, y0, z0, x1, y1, z1, col)
+
+
 
 
 def _smooth_mesh(key, build):
@@ -511,35 +560,35 @@ def urinal_row(n, step=0.8):
             urinal()
     for i in range(n - 1):
         x = (i + 0.5) * step
-        box(x - 0.015, -0.48, 0.5, x + 0.015, 0.0, 1.55, 'oak', 'WOOD_SOLID_POLISHED')
+        rbox(x - 0.015, -0.48, 0.5, x + 0.015, 0.0, 1.55, 'oak', 'WOOD_SOLID_POLISHED', r=0.012)
         G.box(x - 0.025, -0.02, 0.6, x + 0.025, 0.0, 1.45, 'chrome')
 
 
 def stall(w=1.5, depth=1.55, h=2.3):
     """Cabine com divisórias brancas, painel frontal e porta do GTA. Fundo em y=0, abre para -Y; vaso no fundo."""
     for sx in (-1, 1):
-        box(sx * w / 2 - 0.015, -depth, 0.12, sx * w / 2 + 0.015, 0.0, h, 'oak', 'WOOD_SOLID_POLISHED')
+        rbox(sx * w / 2 - 0.015, -depth, 0.12, sx * w / 2 + 0.015, 0.0, h, 'oak', 'WOOD_SOLID_POLISHED', r=0.012)
     dw = GP.BB['ch_prop_ch_toilet_door_beam'][1][0] + 0.02
     d0 = -dw / 2
     for a, b in ((-w / 2, d0), (d0 + dw, w / 2)):
         if b - a > 0.01:
-            box(a, -depth - 0.02, 0.12, b, -depth + 0.02, h, 'oak', 'WOOD_SOLID_POLISHED')
-    G.box(d0, -depth - 0.02, 2.25, d0 + dw, -depth + 0.02, h, 'oak')
+            rbox(a, -depth - 0.02, 0.12, b, -depth + 0.02, h, 'oak', 'WOOD_SOLID_POLISHED', r=0.012)
+    rbox(d0, -depth - 0.02, 2.25, d0 + dw, -depth + 0.02, h, 'oak', r=0.012)
     prop('ch_prop_ch_toilet_door_beam', d0 + 0.01, -depth, 0.02)
     with at(0, -0.4, 0, 0):
         toilet()
 
 
 def kitchen(w=3.0):
-    box(-w / 2, -0.3, 0, w / 2, 0.3, 0.88, {'-y': 'oak', 'all': 'oak'}, 'WOOD_SOLID_POLISHED')
-    G.box(-w / 2 - 0.02, -0.32, 0.88, w / 2 + 0.02, 0.32, 0.92, 'dark')
+    rbox(-w / 2, -0.3, 0, w / 2, 0.3, 0.88, 'oak', 'WOOD_SOLID_POLISHED', r=0.015)
+    rbox(-w / 2 - 0.02, -0.32, 0.88, w / 2 + 0.02, 0.32, 0.92, 'dark', r=0.012)
     C.box(-w / 2 - 0.02, -0.32, 0.88, w / 2 + 0.02, 0.32, 0.92, 'WOOD_SOLID_POLISHED')
     for i in range(int(w / 0.6)):
         x = -w / 2 + 0.3 + i * 0.6
         G.box(x - 0.15, -0.31, 0.75, x + 0.15, -0.3, 0.78, 'metal')
     G.box(-0.3, -0.18, 0.92, 0.2, 0.18, 0.93, 'metal')
     G.cyl(0.0, 0.22, 0.92, 1.2, 0.015, 'metal', seg=6)
-    G.box(-w / 2, 0.0, 1.5, w / 2, 0.35, 2.2, {'-y': 'oak', 'all': 'oak'})
+    rbox(-w / 2, 0.0, 1.5, w / 2, 0.35, 2.2, 'oak', r=0.015)
     prop('ex_mp_h_acc_coffeemachine_01', w / 2 - 0.4, 0.05, 0.92)
     prop('prop_microwave_1', -w / 2 + 0.45, 0.02, 0.92)
 
@@ -562,7 +611,7 @@ def safe_box():
 
 def kiosk():
     """Totem de autoatendimento: coluna branca com tela vertical (textura 'totem', animada no jogo)."""
-    box(-0.34, -0.12, 0, 0.34, 0.12, 1.85, 'white', 'METAL_SOLID_MEDIUM')
+    rbox(-0.34, -0.12, 0, 0.34, 0.12, 1.85, 'white', 'METAL_SOLID_MEDIUM', r=0.06, seg=5)
     G.box(-0.31, -0.135, 0.55, 0.31, -0.12, 1.8, 'black')
     G.quad_uv([(-0.29, -0.137, 0.58), (0.29, -0.137, 0.58), (0.29, -0.137, 1.77), (-0.29, -0.137, 1.77)], 'totem')
     G.box(-0.34, -0.125, 0.02, 0.34, -0.12, 0.06, 'led_yellow')
@@ -684,7 +733,7 @@ for i in range(3):
 # ---------- colunas (envolvem os pilares do toldo antigo)
 for cy in COLS_Y:
     for cx in (-4.9, 4.9):
-        box(cx - 0.3, cy - 0.3, FG, cx + 0.3, cy + 0.3, CG, 'plaster', 'CONCRETE')
+        rbox(cx - 0.3, cy - 0.3, FG, cx + 0.3, cy + 0.3, CG, 'plaster', 'CONCRETE', r=0.06, seg=5)
         if cy < -2:
             G.box(cx - 0.32, cy - 0.32, FG, cx + 0.32, cy + 0.32, FG + 0.1, 'steel')
             G.box(cx - 0.31, cy - 0.31, CG - 0.12, cx + 0.31, cy + 0.31, CG - 0.06, 'led_yellow')
@@ -755,11 +804,11 @@ with at(7.3, -15.9, FG, -90):
 with at(0, -6.0, FG):
     for sx, word in ((-1, 'LOCADORA'), (1, 'CAPITAL')):
         a, b = sorted((sx * 1.2, sx * 4.2))
-        box(a, -0.45, 0, b, 0.45, 1.05, {'-y': 'walnut', '-x': 'walnut', '+x': 'walnut', 'all': 'white'}, 'WOOD_SOLID_POLISHED')
-        G.box(a - 0.1, -0.55, 1.05, b + 0.1, 0.5, 1.1, 'white')
+        rbox(a, -0.45, 0, b, 0.45, 1.05, 'oak', 'WOOD_SOLID_POLISHED', r=0.04, seg=4)
+        rbox(a - 0.1, -0.55, 1.05, b + 0.1, 0.5, 1.1, 'white', r=0.02)
         G.box(a, -0.46, 0.04, b, -0.45, 0.1, 'led_yellow')
         text(word, (a + b) / 2, -0.47, 0.45, 0.24, 'sign_yellow', depth=0.008)
-        G.box(a + 0.1, 0.45, 0.72, b - 0.1, 1.1, 0.76, 'oak')           # bancada de trabalho
+        rbox(a + 0.1, 0.45, 0.72, b - 0.1, 1.1, 0.76, 'oak', r=0.012)          # bancada de trabalho
         C.box(a + 0.1, 0.45, 0.72, b - 0.1, 1.1, 0.76, 'WOOD_SOLID_POLISHED')
         with at(0, 0, 0.76):
             workstation(sx * 2.7, 0.75, 180)
@@ -918,7 +967,7 @@ rail_x(2.0, XW - 0.1, Y0 + 0.08, FU)
 rail_y(Y0 + 0.08, YT, -XW + 0.08, FU)
 rail_y(Y0 + 0.08, YT, XW - 0.08, FU)
 for sx in (-1, 1):
-    box(sx * 7.75 - 0.15, Y0 + 0.1, FU, sx * 7.75 + 0.15, Y0 + 0.4, CU, 'white', 'CONCRETE')     # pilares da marquise
+    rbox(sx * 7.75 - 0.15, Y0 + 0.1, FU, sx * 7.75 + 0.15, Y0 + 0.4, CU, 'white', 'CONCRETE', r=0.04)     # pilares da marquise
     with at(sx * 5.2, -23.6, FU):
         round_table(0.4)
         for a in (0, 180):
@@ -947,8 +996,8 @@ ceil_q(-XW + 0.3, YT + 0.1, XW - 0.3, Y1 - 0.3, CU)
 
 # ---------- LOUNGE / CAFÉ
 with at(5.4, -9.0, FU):           # balcão do café
-    box(-2.0, -0.4, 0, 2.0, 0.4, 1.08, {'-y': 'walnut', '-x': 'walnut', '+x': 'walnut', 'all': 'white'}, 'WOOD_SOLID_POLISHED')
-    G.box(-2.1, -0.5, 1.08, 2.1, 0.45, 1.13, 'dark')
+    rbox(-2.0, -0.4, 0, 2.0, 0.4, 1.08, 'oak', 'WOOD_SOLID_POLISHED', r=0.04, seg=4)
+    rbox(-2.1, -0.5, 1.08, 2.1, 0.45, 1.13, 'dark', r=0.02)
     G.box(-2.0, -0.41, 0.05, 2.0, -0.4, 0.1, 'led_yellow')
     text('CAFÉ', 0, -0.42, 0.5, 0.3, 'sign_yellow', depth=0.008)
     prop('ex_mp_h_acc_coffeemachine_01', -0.65, 0.0, 1.13)
@@ -1163,7 +1212,7 @@ for sx in (-1, 1):
         with at(sx * 1.85, y, FU):
             G.box(-0.04, -0.04, 0, 0.04, 0.04, 0.7, 'steel')
             G.box(-0.05, -0.05, 0.7, 0.05, 0.05, 0.74, 'led_white')
-    box(sx * 2.3 - 0.25, -34.25, 0.0, sx * 2.3 + 0.25, -33.75, 5.95, 'white', 'CONCRETE')    # pilares na calçada
+    rbox(sx * 2.3 - 0.25, -34.25, 0.0, sx * 2.3 + 0.25, -33.75, 5.95, 'white', 'CONCRETE', r=0.05, seg=4)    # pilares na calçada
 for y in (-48.0, -42.0, -38.0):
     light(0, y, FU + 2.5, (1.0, 0.9, 0.75), 2.0, 6.0)
 G.box(-2.0, YD, 5.94, 2.0, BY1, 5.95, 'led_white', skip='+z')

@@ -233,9 +233,13 @@ class Builder:
         m = self.xf[-1] @ (mat or Matrix.Identity(4))
         t = self.tiles.get(mk, 1.0)
         base = len(self.V)
+        r3 = m.to_3x3()
         for v in me.vertices:
             p = m @ v.co
-            self.V.append(tuple(p)); self.UV.append((p[0] / t + p[1] / t, p[2] / t))
+            n = r3 @ v.normal
+            ax = max(range(3), key=lambda i: abs(n[i]))      # projeção pelo eixo da normal (topo não "escorre")
+            a, b = [(1, 2), (0, 2), (0, 1)][ax]
+            self.V.append(tuple(p)); self.UV.append((p[a] / t, p[b] / t))
         for poly in me.polygons:
             self.S.add(len(self.F))
             self.F.append(tuple(base + i for i in poly.vertices)); self.M.append(mk)
