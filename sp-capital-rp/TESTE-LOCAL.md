@@ -265,3 +265,16 @@ Servidor sobe sem erro; 125 testes Lua passando. Permissões novas: `players.fre
 - [ ] Advertir/kick/ban pedem motivo; ban pede confirmação.
 - [ ] **F7** (ou `/report texto`): staff recebe aviso; em F5 → Reports: Atender (leva até o jogador) e Fechar.
 - [ ] Anúncio para a cidade aparece para todos.
+
+## Veículos v1 (`spc_vehicles` 0.2) (2026-12-06) — ⏳ testar no jogo
+Migração `0008_vehicles_owned` aplicada; servidor sobe sem erro; 131 testes Lua passando.
+**As vagas das garagens/pátio foram escolhidas de memória: confira se o carro nasce no lugar certo** (se nascer
+dentro de parede, me mande `/coords` de um lugar bom). Para testar (spec `veiculos.md` §6):
+- [ ] Capital Motors (ícone de carro, perto da Praça/Strawberry): falar com o vendedor (Alt) → escolher carro e cor → paga pelo banco.
+- [ ] Garagem da Praça (ícone P): **Retirar** (R$ 50) → carro nasce numa vaga, liga com Z, tranca com L.
+- [ ] Clicar Retirar duas vezes rápido: só sai 1 carro.
+- [ ] Dirigir: barra de combustível desce; ≤ 10 % avisa; 0 % motor morre e não liga.
+- [ ] Posto (ícone de bomba): desligar motor, Alt na bomba → Abastecer → escolhe %, paga, enche.
+- [ ] **Guardar** na garagem (perto do atendente) e retirar de novo: combustível e dano voltam iguais.
+- [ ] Staff: `/guinchar` perto do carro → vai para o pátio; liberar no Pátio do DETRAN (R$ 500).
+- [ ] Carro alugado também gasta combustível.

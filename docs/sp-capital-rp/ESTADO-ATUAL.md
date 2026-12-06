@@ -96,7 +96,7 @@ sp-capital-rp/
 | Specs: necessidades, banco, veículos, DETRAN, hospital, polícia/MDT, celular | ✅ escritas e aprovadas |
 | `spc_needs` — fome/sede/estresse no servidor (ciclo 60 s), comida/bebida pelo evento `ox_inventory:usedItem`, dano ao zerar, tremor por estresse | ✅ código + testes |
 | `spc_bank` — 8 agências, caixas (ox_target), saque/depósito via `CASH_VAULT` com desfazimento seguro, limites (caixa R$ 2.000/op e R$ 10.000/dia), PIX pelo telefone com 1% acima de R$ 50.000, extrato | ✅ código + testes |
-| Veículos, garagens, combustível, concessionária | ⏳ **próximo** (spec `specs/veiculos.md`) |
+| `spc_vehicles` v0.2 — concessionária Capital Motors (19 modelos), 4 garagens públicas (R$ 50), combustível só-desce + 27 postos (R$ 3,25/%), pátio do DETRAN (R$ 500, `/guinchar`), placa Mercosul + RENAVAM; migração `0008` | ✅ código + testes · ⏳ testar no jogo |
 | Vida básica (`[spc-life]`: mundo/clima, carro Z/L/G, /me, emotes F3, RG F9, menu F1, aparência) | ✅ código + testes · ⏳ testar no jogo |
 | `spc_ems` — ferimentos por parte do corpo, sangramento, caído (10 min / 3 min sem médico), SAMU (G), respawn no hospital com perdas e taxa R$ 4.000, médico reanima (R$ 3.000, bônus 40%), Dr. Plantão R$ 800, itens atadura/kit/analgésico/tala | ✅ código + testes · ⏳ testar no jogo |
 | `spc_phone` — celular próprio (ADR-0011), tecla K: ligações por voz (pma-voice, anti-escuta), contatos, Zap, banco/PIX, 190/192/193, Desapega (R$ 50), GPS; migração `0007_phone` | ✅ código + testes · ⏳ testar no jogo |

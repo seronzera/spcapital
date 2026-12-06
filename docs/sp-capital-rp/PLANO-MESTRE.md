@@ -31,7 +31,7 @@
 | 2 | **Ferimentos e hospital** | Dano por parte do corpo (mancar, cair, tremer), sangramento, caído/morto, SAMU, tratamento | 🧪 v1 pronta (testar no jogo) |
 | 3 | **Celular** | Ligações, Zap, contatos, banco/PIX, 190/192, câmera, rede social, classificados, GPS | 🧪 v1 pronta (testar no jogo); câmera e rede social depois |
 | 4 | **Painel de staff** | Menu admin in-game, txAdmin, /report, ver inventário, logs | 🧪 painel F5 + /report F7 prontos (testar no jogo); falta txAdmin e report no Discord |
-| 5 | **Veículos** | Chaves, garagens, combustível, concessionária, pátio, mecânica, os ~70 carros | 📝 |
+| 5 | **Veículos** | Chaves, garagens, combustível, concessionária, pátio, mecânica, os ~70 carros | 🧪 v1: concessionária, 4 garagens, combustível/postos, pátio (testar no jogo); chaves no final; mecânica depois |
 | 6 | **Trabalho e comércio** | Agência de empregos, empregos iniciais, salário, lojas, postos | 📝 parcial |
 | 7 | **Polícia, DETRAN e justiça** | Algemas, revista, MDT, prisão, multas, CNH, porte | 📝 |
 | 8 | **Ilegal** | Facções, drogas, armas, roubos, desmanche, lavagem | 📝 parcial |
@@ -188,11 +188,11 @@ Spec: `specs/veiculos.md`.
 |------|--------|
 | Motor (Z), trancar (L, validado no servidor), cinto (G) com ejeção, limitador (B), piscas (setas) | 🧪 `spc_vehicles` — por enquanto só carros com acesso (locadora) |
 | **Chave como item + chaveiro com cópias para amigos** (ideia do dono: só tranca/liga quem tem a chave daquele carro) | 📝 `veiculos.md` §2 — **deixado para o final, a pedido do dono** |
-| Garagens públicas e da casa, pátio/guincho | 📝 |
-| Combustível e postos | 📝 |
-| Concessionária (popular, luxo, motos, caminhões, barcos) | 📝 |
+| Garagens públicas e da casa, pátio/guincho | 🧪 4 públicas + pátio (`/guinchar` da staff); casas depois |
+| Combustível e postos | 🧪 27 postos, só o servidor enche |
+| Concessionária (popular, luxo, motos, caminhões, barcos) | 🧪 Capital Motors, 19 modelos; caminhões/barcos depois |
 | Dano leve realista, cinto, limitador, piloto automático | 📝 |
-| Placas, documento, seguro, IPVA | 📝 |
+| Placas, documento, seguro, IPVA | 🧪 placa Mercosul + RENAVAM; seguro/IPVA depois |
 | Mecânica e tunagem | 📝 |
 | Sirenes/luzes de viatura | ❌ |
 | Locadora do aeroporto (3 carros, 1/2/4 h) | 🧪 `spc_rental` + prédio `spc_locadora` — falta testar em jogo |

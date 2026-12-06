@@ -30,6 +30,8 @@ RegisterCommand('motor', function()
         SetVehicleEngineOn(veh, false, false, true)
         notify('Motor desligado.')
     else
+        local fuel = Entity(veh).state.fuel
+        if fuel ~= nil and fuel <= 0 then return notify('Sem combustível. Vá a um posto (ou chame um guincho).', 'error') end
         manualOff[veh] = nil
         SetVehicleNeedsToBeHotwired(veh, false)
         SetVehicleEngineOn(veh, true, false, true)
@@ -128,8 +130,9 @@ CreateThread(function()
                 if GetPedInVehicleSeat(veh, -1) == ped and V.isOwned(keysOf(veh)) and V.hasAccess(keysOf(veh), myCid()) then
                     SetVehicleNeedsToBeHotwired(veh, false)
                     SetVehicleUndriveable(veh, false)
-                    if GetVehicleFuelLevel(veh) < 1.0 then SetVehicleFuelLevel(veh, 65.0) end
-                    if not manualOff[veh] then SetVehicleEngineOn(veh, true, false, true) end
+                    local fuel = Entity(veh).state.fuel
+                    if fuel == nil and GetVehicleFuelLevel(veh) < 1.0 then SetVehicleFuelLevel(veh, 65.0) end
+                    if not manualOff[veh] and (fuel == nil or fuel > 0) then SetVehicleEngineOn(veh, true, false, true) end
                 end
             end
             if belted then DisableControlAction(0, 75, true)  -- F com cinto: primeiro solta o cinto

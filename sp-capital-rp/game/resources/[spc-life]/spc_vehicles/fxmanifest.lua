@@ -4,8 +4,8 @@ fx_version 'cerulean'
 game 'gta5'
 lua54 'yes'
 name 'spc_vehicles'
-version '0.1.0'
-dependencies { 'spc_core', 'ox_lib' }
-shared_scripts { '@ox_lib/init.lua', 'shared/vehicles_core.lua' }
-server_script 'server/main.lua'
-client_script 'client/main.lua'
+version '0.2.0'
+dependencies { 'spc_core', 'ox_lib', 'ox_target', 'oxmysql' }
+shared_scripts { '@ox_lib/init.lua', 'shared/vehicles_core.lua', 'shared/vehicles_data.lua' }
+server_scripts { '@oxmysql/lib/MySQL.lua', 'server/main.lua', 'server/owned.lua' }
+client_scripts { 'client/main.lua', 'client/owned.lua' }
