@@ -5,6 +5,7 @@
 
 > Documento de passagem de bastão: quem abrir uma sessão nova (pessoa ou Claude) deve ler isto primeiro.
 > Atualize este arquivo ao terminar cada etapa.
+> **O que falta e em que ordem: `PLANO-MESTRE.md`** (checklist de todos os sistemas da cidade).
 
 ---
 
