@@ -146,3 +146,9 @@ function Ledger.debitedToday(accountId, reason)
         SELECT COALESCE(SUM(amount), 0) FROM ledger_entries
         WHERE account_id = ? AND reason = ? AND amount < 0 AND created_at >= CURRENT_DATE]], { accountId, reason })) or 0)
 end
+
+function Ledger.creditedToday(accountId, reason)
+    return DB.int(DB.scalar([[
+        SELECT COALESCE(SUM(amount), 0) FROM ledger_entries
+        WHERE account_id = ? AND reason = ? AND amount > 0 AND created_at >= CURRENT_DATE]], { accountId, reason })) or 0
+end

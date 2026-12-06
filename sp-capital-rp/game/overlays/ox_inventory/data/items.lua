@@ -23,6 +23,9 @@ local spc = {
     ['painkiller'] = { label = 'Analgésico', weight = 20, consume = 1, description = 'Tira a dor por 10 minutos (não cura).', client = { anim = { dict = 'mp_suicide', clip = 'pill', flag = 49 }, usetime = 2000 } },
     ['splint'] = { label = 'Tala', weight = 300, consume = 1, description = 'Imobiliza braço ou perna machucados.', client = { anim = { dict = 'missheistdockssetup1clipboard@idle_a', clip = 'idle_a', flag = 49 }, usetime = 5000 } },
     ['lockpick'] = { label = 'Grampo', weight = 160 },
+    -- Crime v1 (specs/crime-v1.md): o efeito da trouxinha (estresse −15 e visual) vem do spc_crime pelo usedItem
+    ['weed_leaf'] = { label = 'Folha de erva', weight = 20, description = 'Precisa ser processada.' },
+    ['weed_bag'] = { label = 'Trouxinha de erva', weight = 10, consume = 1, client = { anim = { dict = 'amb@world_human_smoking@male@male_a@enter', clip = 'enter' }, prop = { model = 'prop_cs_ciggy_01', pos = vec3(0.0, 0.0, 0.0), rot = vec3(0.0, 0.0, 0.0) }, usetime = 4000 } },
     ['repairkit'] = { label = 'Kit de reparo', weight = 2500, stack = false },
     ['fuelcan'] = { label = 'Galão de combustível', weight = 5000, stack = false },
 }

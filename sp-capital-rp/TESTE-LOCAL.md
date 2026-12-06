@@ -316,3 +316,15 @@ Antes: `/setgrupo <id> pmc 2` e `/servico` no Batalhão (Mission Row). Para test
 - Aprovado: item **CNH** no inventário. Sem CNH a concessionária recusa a compra (moto pede A, carro pede B).
 - Multas da polícia aparecem em "Multas em aberto" e podem ser pagas no totem.
 - Staff: para testar rápido, `/dardinheiro` antes.
+
+## Crime v1 (`spc_crime`) (2026-12-06) — ⏳ testar no jogo
+Coordenadas escolhidas de memória — **conferir se caem no lugar certo**: plantação (2224, 5577, Grapeseed), galpão
+(1391.9, 3605.5, Sandy Shores), doleiro (153, -3077, Porto) e os 10 mercadinhos.
+- Plantação: chegue perto, aperte **E** → folhas (máx. 40/h). Galpão: **E** → 4 folhas viram 1 trouxinha.
+- Venda: mire num NPC na rua com trouxinha no inventário → "Oferecer erva". Às vezes recusa; às vezes a polícia recebe denúncia.
+- Roubo a loja: precisa de **grampo** (doleiro vende por R$ 350 em espécie) e **2 policiais em serviço**. Mire no caixa →
+  "Arrombar caixa" → minigame → 25 s parado. A polícia em serviço recebe "COPOM 10-31" e um blip.
+  Para testar sozinho: dá para ver a recusa "Movimento fraco de polícia".
+- Doleiro: "Lavar dinheiro" (mín. R$ 1.000, taxa 40%, teto R$ 25.000/dia) cai no banco.
+- Usar a trouxinha: tira estresse e dá tontura por 30 s.
+- **Mudança no hospital:** a espécie perdida no respawn agora só vai para o log (o ledger recusava o lançamento antigo).

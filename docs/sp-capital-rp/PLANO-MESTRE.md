@@ -34,7 +34,7 @@
 | 5 | **Veículos** | Chaves, garagens, combustível, concessionária, pátio, mecânica, os ~70 carros | 🧪 v1: concessionária, 4 garagens, combustível/postos, pátio (testar no jogo); chaves no final; mecânica depois |
 | 6 | **Trabalho e comércio** | Agência de empregos, empregos iniciais, salário, lojas, postos | 🧪 v1: Agência + Entregador + Gari, níveis e anti-farm (testar no jogo); outros empregos e salário de governo depois |
 | 7 | **Polícia, DETRAN e justiça** | Algemas, revista, MDT, prisão, multas, CNH, porte | 🧪 grupos/serviço/salário + polícia v1 + DETRAN v1 (testar no jogo); porte e justiça depois |
-| 8 | **Ilegal** | Facções, drogas, armas, roubos, desmanche, lavagem | 📝 parcial |
+| 8 | **Ilegal** | Facções, drogas, armas, roubos, desmanche, lavagem | 🧪 v1: erva, roubo a loja, doleiro, alerta à polícia (testar no jogo); facções/armas/desmanche na v2 |
 | 9 | **Casas e empresas** | Imóveis, baús, empresas de jogador | 📝 parcial |
 | 10 | **Lazer e extremos** | Academia, pesca, caça, corrida, cassino, eventos, bombeiros… | ❌ |
 | H | **Hospedagem 24 h** (em paralelo) | Ver §17 | ❌ decidir |
@@ -218,15 +218,15 @@ Spec: `specs/veiculos.md`.
 | Item | Estado | Doc |
 |------|--------|-----|
 | Facções: hierarquia, baú, uniforme, território | 📝 | `06-faccoes.md` |
-| Drogas: plantio, processamento, venda NPC e entre jogadores | 📝 | |
+| Drogas: plantio, processamento, venda NPC e entre jogadores | 🧪 erva v1 | |
 | Armas por componentes, contrabando | 📝 | |
-| Lavagem de dinheiro | 📝 | `05-economia.md` |
+| Lavagem de dinheiro | 🧪 doleiro v1 | `05-economia.md` |
 | Desmanche e roubo de veículos, placa falsa | 📝 | |
 | Roubos: pessoa, loja, caixa eletrônico, residência, joalheria, agência, Banco Central, carro-forte | 📝 | `03-sistemas.md` §3 |
 | Minigames de hacking / lockpick | ❌ | |
 | Sequestro (porta-malas, refém) | 📝 | |
 | Corrida ilegal (racha) com aposta | ❌ | |
-| Alertas de despacho para a polícia em todo crime | ❌ | |
+| Alertas de despacho para a polícia em todo crime | 🧪 `Dispatch` v1 | |
 
 ## 13. Imóveis e lazer
 

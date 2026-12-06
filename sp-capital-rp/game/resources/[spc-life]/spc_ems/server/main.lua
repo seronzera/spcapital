@@ -93,9 +93,8 @@ RegisterNetEvent('spc_ems:respawn', function()
     end
     local lost = E.cashLoss(inv:GetItemCount(src, 'money') or 0)
     if lost > 0 and inv:RemoveItem(src, 'money', lost) then
-        -- notas que somem: saem do cofre de espécie para o dreno, para o caixa bater
-        core:Execute({ legs = { { from = { system = 'CASH_VAULT' }, to = { system = 'SINK_FEE' }, amount = lost * 100,
-            reason = 'ems.cash_lost', ref = { type = 'character', id = cid } } } }, 'system')
+        -- o ledger não move entre contas de sistema: a espécie perdida fica registrada no log (CASH_VAULT continua com o saldo)
+        log('cash_lost', { src = src, citizenid = cid, amount = lost })
     end
     local ok = core:Charge(src, E.RESPAWN_FEE, 'SINK_FEE', 'ems.respawn', { type = 'character', id = cid })
     if not ok then log('debt', { src = src, citizenid = cid, amount = E.RESPAWN_FEE, reason = 'ems.respawn' }, 'warn') end

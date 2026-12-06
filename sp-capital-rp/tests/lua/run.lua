@@ -18,7 +18,7 @@ function eq(a, b, msg)
 end
 function truthy(v, msg) if not v then error(msg or 'esperado verdadeiro', 2) end end
 
-for _, f in ipairs({ 'test_identity.lua', 'test_util.lua', 'test_ledger_core.lua', 'test_permissions.lua', 'test_admin.lua', 'test_needs.lua', 'test_bank.lua', 'test_rental.lua', 'test_locadora_building.lua', 'test_economy.lua', 'test_vida_basica.lua', 'test_ems.lua', 'test_phone.lua', 'test_vehicles_owned.lua', 'test_jobs.lua', 'test_groups.lua', 'test_police.lua', 'test_detran.lua' }) do
+for _, f in ipairs({ 'test_identity.lua', 'test_util.lua', 'test_ledger_core.lua', 'test_permissions.lua', 'test_admin.lua', 'test_needs.lua', 'test_bank.lua', 'test_rental.lua', 'test_locadora_building.lua', 'test_economy.lua', 'test_vida_basica.lua', 'test_ems.lua', 'test_phone.lua', 'test_vehicles_owned.lua', 'test_jobs.lua', 'test_groups.lua', 'test_police.lua', 'test_detran.lua', 'test_crime.lua' }) do
     dofile('tests/lua/' .. f)
 end
 

@@ -53,6 +53,7 @@ exports('GetBalance', function(accountId) return SPC.Ledger.balance(accountId) e
 
 exports('GetStatement', function(accountId, limit) return SPC.Ledger.statement(accountId, limit) end)
 exports('GetDebitedToday', function(accountId, reason) return SPC.Ledger.debitedToday(accountId, reason) end)
+exports('GetCreditedToday', function(accountId, reason) return SPC.Ledger.creditedToday(accountId, reason) end)
 
 --- Conta corrente pelo telefone do personagem (chave PIX). Retorna { accountId, citizenid, name } ou nil.
 exports('GetAccountByPhone', function(phone)

@@ -76,6 +76,10 @@ Espécie é o item `money` do `ox_inventory`. Saque e depósito (caixa eletrôni
 - **Depósito:** remove o item **e então** ledger (`CASH_VAULT` → conta, `cash.deposit`). Se o ledger falhar,
   devolve o item.
 
+Espécie que some do jogo (perdida no respawn, apreendida) **não** gera lançamento — o ledger não move de conta de
+sistema para conta de sistema; a perda vai para o log (`ems/cash_lost`, etc.). Por isso `CASH_VAULT` pode ficar
+maior que a espécie existente.
+
 A implementação de saque/depósito pertence ao recurso do banco (`spc_bank`, spec futura); o core fornece
 apenas o ledger.
 
