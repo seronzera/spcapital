@@ -255,3 +255,13 @@ Precisa do item `phone` (kit inicial). Para testar com 2 pessoas (spec `celular.
 - [ ] Emergência 192 sem médico: "Ninguém disponível… Dr. Plantão". Com alguém no grupo: aviso + ponto no mapa.
 - [ ] Desapega: anunciar cobra R$ 50; apagar o próprio anúncio. GPS marca o destino.
 - [ ] F1 → Celular e F10 mostra a tecla K.
+
+## Painel da staff v1.1 (`spc_admin`) (2026-12-06) — ⏳ testar no jogo
+Servidor sobe sem erro; 125 testes Lua passando. Permissões novas: `players.freeze` (mod), `server.announce` (admin),
+`items.give` (head). Para testar (spec `spc_admin.md` §2, §4, §5):
+- [ ] **F5** abre o painel (sem staff: nada acontece). Modo staff liga/desliga; aparece **STAFF** em vermelho sobre a cabeça.
+- [ ] Na lista, escolher um jogador: ir até/trazer (precisa modo staff), espectar, reviver, curar, congelar, ver inventário.
+- [ ] Dar item (`bandage`), tentar `money` (deve recusar), dar dinheiro (cai no banco; aparece no extrato).
+- [ ] Advertir/kick/ban pedem motivo; ban pede confirmação.
+- [ ] **F7** (ou `/report texto`): staff recebe aviso; em F5 → Reports: Atender (leva até o jogador) e Fechar.
+- [ ] Anúncio para a cidade aparece para todos.

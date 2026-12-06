@@ -29,9 +29,9 @@ SPC.Config = {
     StaffRoles = { 'helper', 'mod', 'admin', 'head', 'dev', 'owner' },
     RolePermissions = {
         helper = { 'players.read', 'whitelist.review', 'tickets.handle' },
-        mod    = { 'players.kick', 'players.spectate', 'players.teleport', 'players.revive', 'warnings.write', 'bans.temp', 'logs.read' },
-        admin  = { 'bans.write', 'inventory.read', 'vehicles.manage' },
-        head   = { 'economy.read', 'economy.manage', 'orgs.manage', 'staff.manage' },
+        mod    = { 'players.kick', 'players.spectate', 'players.teleport', 'players.revive', 'warnings.write', 'bans.temp', 'logs.read', 'players.freeze' },
+        admin  = { 'bans.write', 'inventory.read', 'vehicles.manage', 'server.announce' },
+        head   = { 'economy.read', 'economy.manage', 'orgs.manage', 'staff.manage', 'items.give' },
         dev    = { 'server.manage', 'economy.revert' },
         owner  = { '*' },
     },

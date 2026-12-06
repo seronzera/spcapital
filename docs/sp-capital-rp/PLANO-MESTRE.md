@@ -30,7 +30,7 @@
 | 1 | **Vida básica** | F9 documentos, menu de interação, emotes, mãos pra cima/agachar/apontar, aparência (roupa/cabelo), clima e hora, NPCs e polícia do GTA desligados, estamina no HUD | 🧪 pronta, falta testar no jogo (2026-12-06, `specs/vida-basica.md`) |
 | 2 | **Ferimentos e hospital** | Dano por parte do corpo (mancar, cair, tremer), sangramento, caído/morto, SAMU, tratamento | 🧪 v1 pronta (testar no jogo) |
 | 3 | **Celular** | Ligações, Zap, contatos, banco/PIX, 190/192, câmera, rede social, classificados, GPS | 🧪 v1 pronta (testar no jogo); câmera e rede social depois |
-| 4 | **Painel de staff** | Menu admin in-game, txAdmin, /report, ver inventário, logs | 🧪 parcial |
+| 4 | **Painel de staff** | Menu admin in-game, txAdmin, /report, ver inventário, logs | 🧪 painel F5 + /report F7 prontos (testar no jogo); falta txAdmin e report no Discord |
 | 5 | **Veículos** | Chaves, garagens, combustível, concessionária, pátio, mecânica, os ~70 carros | 📝 |
 | 6 | **Trabalho e comércio** | Agência de empregos, empregos iniciais, salário, lojas, postos | 📝 parcial |
 | 7 | **Polícia, DETRAN e justiça** | Algemas, revista, MDT, prisão, multas, CNH, porte | 📝 |
@@ -247,10 +247,10 @@ Spec: `specs/veiculos.md`.
 |------|--------|-----------|
 | Comandos: /staff /kick /warn /ban /unban /tp /bring /tpm /noclip /spec /reviver /coords | 🧪 | tudo vai para `audit_log` |
 | **txAdmin** (painel web que vem junto com o FiveM: console, jogadores, bans, reinícios, backups) | ❌ | o servidor hoje roda sem ele; ativar é rápido |
-| **Menu admin in-game** (lista de jogadores, ir até, trazer, espectar, reviver, dar item, ver inventário, congelar) | ❌ | 🐕 |
-| `/report` in-game → staff online + Discord | ❌ | 🐜 |
+| **Menu admin in-game** (lista de jogadores, ir até, trazer, espectar, reviver, dar item, ver inventário, congelar) | 🧪 | F5, spec `spc_admin.md` §4 |
+| `/report` in-game → staff online + Discord | 🧪 jogo (F7); Discord pendente | 🐜 |
 | Painel web (logs, economia, whitelist, punições) | 📝 | `12-painel-web.md` |
-| Staff "em serviço" visível | ❌ | |
+| Staff "em serviço" visível | 🧪 | etiqueta STAFF no modo staff |
 | Captura de tela do jogador (screenshot-basic) | ❌ | |
 
 ## 15. Comunicação

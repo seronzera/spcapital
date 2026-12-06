@@ -228,4 +228,167 @@ command('coords', function(src)
     notify(src, ('vec4(%.2f, %.2f, %.2f, %.1f)'):format(c.x, c.y, c.z, h), 'inform')
 end)
 
+-- ===== v1.1: painel F5, congelar, curar, inventário, dar item/dinheiro, anúncio, report (spec §2, §4, §5) =====
+MESSAGES.invalid_item = 'Item inválido.'
+MESSAGES.forbidden_item = 'Dinheiro não se cria como item: use /dardinheiro (passa pelo banco).'
+MESSAGES.invalid_qty = 'Quantidade inválida (1 a 1000).'
+MESSAGES.invalid_money = 'Valor inválido (R$ 1 a R$ 1.000.000, sem centavos).'
+
+local frozen = {}
+
+command('congelar', function(src, args)
+    if not allowed(src, 'players.freeze') then return end
+    local t = target(src, args[1]); if not t then return end
+    frozen[t] = not frozen[t] or nil
+    FreezeEntityPosition(GetPlayerPed(t), frozen[t] == true)
+    audit(src, frozen[t] and 'freeze' or 'unfreeze', 'account:' .. tostring(accountIdOf(t)))
+    log(frozen[t] and 'freeze' or 'unfreeze', { src = t, actor = actorOf(src) })
+    notify(t, frozen[t] and 'Você foi congelado pela staff.' or 'Você foi descongelado.', 'warning')
+    notify(src, frozen[t] and 'Jogador congelado.' or 'Jogador descongelado.', 'success')
+end)
+
+command('curar', function(src, args)
+    if not allowed(src, 'players.revive') then return end
+    local t = target(src, args[1]); if not t then return end
+    audit(src, 'heal', 'account:' .. tostring(accountIdOf(t)))
+    log('heal', { src = t, actor = actorOf(src) })
+    Player(t).state:set('injuries', nil, true)
+    TriggerClientEvent('spc_admin:client:heal', t)
+    notify(src, 'Jogador curado.', 'success')
+end)
+
+command('inventario', function(src, args)
+    if src == 0 or not allowed(src, 'inventory.read') then return end
+    local t = target(src, args[1]); if not t then return end
+    audit(src, 'inventory_view', 'account:' .. tostring(accountIdOf(t)))
+    log('inventory_view', { src = t, actor = actorOf(src) })
+    exports.ox_inventory:forceOpenInventory(src, 'player', t)
+end)
+
+command('daritem', function(src, args)
+    if not allowed(src, 'items.give') then return end
+    local t = target(src, args[1]); if not t then return end
+    local item, qty = A.parseItem(args[2], args[3]); if not item then return fail(src, qty) end
+    local reason, err = A.reason(args, 4); if not reason then return fail(src, err) end
+    if not exports.ox_inventory:Items(item) then return fail(src, 'invalid_item') end
+    local ok = exports.ox_inventory:AddItem(t, item, qty)
+    if not ok then return notify(src, 'Não coube no inventário do jogador.', 'error') end
+    audit(src, 'give_item', 'account:' .. tostring(accountIdOf(t)), nil, { item = item, qty = qty, reason = reason })
+    log('give_item', { src = t, actor = actorOf(src), item = item, qty = qty, reason = reason }, 'warn')
+    notify(src, ('Entregue: %dx %s.'):format(qty, item), 'success')
+end)
+
+command('dardinheiro', function(src, args)
+    if not allowed(src, 'economy.manage') then return end
+    local t = target(src, args[1]); if not t then return end
+    local cents = A.parseReais(args[2]); if not cents then return fail(src, 'invalid_money') end
+    local reason, err = A.reason(args, 3); if not reason then return fail(src, err) end
+    local ok, res = core:Pay(t, cents, 'MINT_STAFF', 'staff.give', { type = 'staff', id = tostring(accountIdOf(src)) })
+    if not ok then return notify(src, 'Não foi possível: ' .. tostring(res), 'error') end
+    audit(src, 'give_money', 'account:' .. tostring(accountIdOf(t)), nil, { cents = cents, reason = reason })
+    log('give_money', { src = t, actor = actorOf(src), cents = cents, reason = reason }, 'warn')
+    notify(src, ('Depositado R$ %d no banco do jogador.'):format(cents // 100), 'success')
+    notify(t, ('A staff depositou R$ %d na sua conta.'):format(cents // 100), 'success')
+end)
+
+command('anuncio', function(src, args)
+    if not allowed(src, 'server.announce') then return end
+    local text = A.reportText(table.concat(args, ' ')); if not text then return fail(src, 'reason_required') end
+    log('announce', { actor = actorOf(src), text = text })
+    TriggerClientEvent('spc_admin:client:announce', -1, text)
+end)
+
+-- lista para o painel (só staff)
+lib.callback.register('spc_admin:panel', function(src)
+    if not core:HasPermission(src, 'players.read') then return nil end
+    local list = {}
+    for _, sid in ipairs(GetPlayers()) do
+        local s = tonumber(sid)
+        local p = core:GetPlayer(s)
+        list[#list + 1] = { id = s, name = GetPlayerName(s), char = p and p.character and (p.character.firstName .. ' ' .. p.character.lastName) or nil,
+            ping = GetPlayerPing(s), staff = staffMode[s] == true, frozen = frozen[s] == true, downed = Player(s).state.downed == true }
+    end
+    table.sort(list, function(a, b) return a.id < b.id end)
+    local perms = {}
+    for _, k in ipairs({ 'players.kick', 'players.spectate', 'players.teleport', 'players.revive', 'players.freeze', 'warnings.write',
+        'bans.temp', 'bans.write', 'inventory.read', 'items.give', 'economy.manage', 'server.announce', 'tickets.handle' }) do
+        perms[k] = core:HasPermission(src, k) or nil
+    end
+    return { players = list, staffMode = staffMode[src] == true, perms = perms }
+end)
+
+-- ===== /report =====
+local reports, lastReport, nextReport = {}, {}, 0
+
+local function staffHandlers()
+    local out = {}
+    for _, sid in ipairs(GetPlayers()) do
+        local s = tonumber(sid)
+        if core:HasPermission(s, 'tickets.handle') then out[#out + 1] = s end
+    end
+    return out
+end
+
+local function openReportOf(src)
+    for id, r in pairs(reports) do if r.src == src then return id end end
+end
+
+command('report', function(src, args)
+    if src == 0 then return end
+    local text = A.reportText(table.concat(args, ' '))
+    if not text then return notify(src, 'Escreva o que aconteceu (5 a 200 letras). Ex.: /report fui morto sem motivo', 'error') end
+    if openReportOf(src) then return notify(src, 'Você já tem um report aberto. Aguarde a staff.', 'error') end
+    local now = os.time()
+    if not A.canReport(lastReport[src], now) then return notify(src, 'Aguarde 2 minutos entre reports.', 'error') end
+    lastReport[src] = now
+    nextReport = nextReport + 1
+    local id = nextReport
+    local p = core:GetPlayer(src)
+    reports[id] = { id = id, src = src, name = GetPlayerName(src), char = p and p.character and (p.character.firstName .. ' ' .. p.character.lastName) or '?',
+        text = text, at = os.date('%H:%M'), by = nil }
+    log('report_created', { src = src, report = id, text = text })
+    if GetResourceState('spc_bridge') == 'started' then
+        pcall(function() exports.spc_bridge:Publish('report.created', { id = id, src = src, name = reports[id].name, char = reports[id].char, text = text }) end)
+    end
+    local staff = staffHandlers()
+    for _, s in ipairs(staff) do
+        TriggerClientEvent('ox_lib:notify', s, { title = ('Report #%d — ID %d'):format(id, src), description = text, type = 'warning', duration = 15000 })
+    end
+    notify(src, #staff > 0 and ('Report #%d enviado. %d staff online foram avisados.'):format(id, #staff)
+        or ('Report #%d registrado. Nenhum staff online agora; abra um ticket no Discord se for urgente.'):format(id), 'success')
+end)
+
+lib.callback.register('spc_admin:reports', function(src)
+    if not core:HasPermission(src, 'tickets.handle') then return nil end
+    local list = {}
+    for _, r in pairs(reports) do list[#list + 1] = r end
+    table.sort(list, function(a, b) return a.id < b.id end)
+    return list
+end)
+
+lib.callback.register('spc_admin:reportAction', function(src, id, action)
+    if not core:HasPermission(src, 'tickets.handle') then return false end
+    local r = reports[tonumber(id) or 0]; if not r then return false end
+    if action == 'take' then
+        r.by = GetPlayerName(src)
+        log('report_taken', { src = r.src, actor = actorOf(src), report = r.id })
+        notify(r.src, ('Um staff (%s) está atendendo seu report #%d.'):format(r.by, r.id), 'success')
+        if staffMode[src] and GetPlayerName(r.src) then teleport(src, GetEntityCoords(GetPlayerPed(r.src))) end
+    elseif action == 'close' then
+        reports[r.id] = nil
+        log('report_closed', { src = r.src, actor = actorOf(src), report = r.id })
+        if GetPlayerName(r.src) then notify(r.src, ('Seu report #%d foi encerrado.'):format(r.id), 'inform') end
+    else
+        return false
+    end
+    return true
+end)
+
+AddEventHandler('playerDropped', function()
+    local src = source
+    frozen[src], lastReport[src] = nil, nil
+    local id = openReportOf(src)
+    if id then reports[id].text = reports[id].text .. ' (saiu do jogo)' end
+end)
+
 AddEventHandler('playerDropped', function() staffMode[source] = nil end)

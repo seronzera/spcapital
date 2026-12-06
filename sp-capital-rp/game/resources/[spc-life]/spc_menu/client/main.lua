@@ -69,6 +69,7 @@ local HELP = [[
 | **F3** | Emotes (`/e nome`, **Y** cancela) |
 | **F9** | Mostrar documentos |
 | **K** | Celular (ligações, Zap, banco/PIX, 190/192, Desapega, GPS) |
+| **F7** | Chamar a staff (`/report texto`) · **F5** painel (só staff) |
 | **F10** | Esta ajuda |
 | **Alt** | Olhar/interagir com objetos e pessoas |
 | **X** | Mãos pra cima |

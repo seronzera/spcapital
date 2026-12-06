@@ -43,5 +43,37 @@ function A.parsePoints(s)
     return math.tointeger(n)
 end
 
+-- ===== v1.1: painel, itens, dinheiro, report =====
+A.ReportMin, A.ReportMax, A.ReportCooldown = 5, 200, 120
+A.MoneyMaxReais = 1000000
+A.ItemMaxQty = 1000
+A.ForbiddenItems = { money = true, dirty_money = true }
+
+--- Texto do report: 5–200 caracteres, sem quebras de linha
+function A.reportText(s)
+    if type(s) ~= 'string' then return nil end
+    s = s:gsub('[%c]', ' '):gsub('^%s+', ''):gsub('%s+$', '')
+    local n = utf8.len(s)
+    if not n or n < A.ReportMin or n > A.ReportMax then return nil end
+    return s
+end
+
+function A.canReport(last, now) return not last or now - last >= A.ReportCooldown end
+
+--- Reais inteiros (1 a 1.000.000) → centavos
+function A.parseReais(s)
+    local n = tonumber(s)
+    if not n or n ~= math.floor(n) or n < 1 or n > A.MoneyMaxReais then return nil end
+    return math.tointeger(n) * 100
+end
+
+function A.parseItem(name, qty)
+    if type(name) ~= 'string' or not name:match('^[%w_]+$') or #name > 64 then return nil, 'invalid_item' end
+    if A.ForbiddenItems[name] then return nil, 'forbidden_item' end
+    local n = tonumber(qty)
+    if not n or n ~= math.floor(n) or n < 1 or n > A.ItemMaxQty then return nil, 'invalid_qty' end
+    return name, math.tointeger(n)
+end
+
 SPCAdmin.Core = A
 return A
