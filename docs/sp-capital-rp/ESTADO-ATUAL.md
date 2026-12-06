@@ -75,6 +75,12 @@ sp-capital-rp/
 | `spc_loadscreen` | Tela de carregamento (progresso real, dicas do regulamento, garoa) — testada em navegador | `specs/tela-de-carregamento.md` |
 | `spc_rental` | Locadora do aeroporto: 3 carros, 1/2/4 h, cobra pelo ledger (`SINK_RENT`), recolhe ao fim do tempo — tela testada em navegador | `specs/locadora.md` |
 | `spc_locadora` | Prédio da Locadora Capital (2 andares, ~14 salas, passarela, escadarias, elevador, carro em exposição), gerado por `tools/mapgen/locadora.py`; móveis e portas são props do próprio GTA, presos no lugar; tudo branco, vidro espelhado nas salas, TVs, totem e cardápio animados (v1.6.1) — conferido no jogo com fotos em 2026-12-06 | `specs/locadora.md` §9 |
+| `spc_world` | Hora (dia de 48 min) e clima de SP sincronizados; staff `/clima` `/hora` `/congelarhora`; sem polícia/despacho do GTA; trânsito mais leve | `specs/vida-basica.md` §1 |
+| `spc_vehicles` | Motor (Z), trancar (L, servidor valida), cinto (G) com ejeção, limitador (B), piscas (← → ↓); acesso pelo statebag `keys` (locadora) — **corrige o carro alugado que não ligava** | `specs/vida-basica.md` §2 |
+| `spc_interact` | Mãos pra cima (X), apontar (B), agachar (Ctrl), cair (U), `/me` e `/do` em 3D (≤ 15 m) | `specs/vida-basica.md` §3 |
+| `spc_emotes` | 78 emotes do GTA: F3 (menu com busca), `/e nome`, `/emotes`, Y cancela | `specs/vida-basica.md` §4 |
+| `spc_documents` | F9: RG (CPF = ID da cidade) para si e quem está a ≤ 3 m | `specs/vida-basica.md` §5 |
+| `spc_menu` | F1 menu de interação (documentos, emotes, veículo: motor/portas/vidros), F10 ajuda com teclas | `specs/vida-basica.md` §6 |
 | `spc_devcam` | Ferramenta de desenvolvimento: passeio de câmera que salva fotos do prédio tiradas no próprio jogo (`/fotos_locadora` ou `shots/pedido.txt`; com DLSS use o modo `janela` + `tools/devcam_janela.py`); liga só com `set spc_devcam true` — **remover antes de abrir ao público** | `TESTE-LOCAL.md` |
 | `spc_economy` | Economia inteligente E1: preço de 11 produtos muda sozinho por estoque e procura (máx. 10%/h, piso 50%, teto 200%), ICMS por categoria (vai para a conta do Governo), Cesta Capital e indicadores por hora, `/economia` (painel) e `/imposto` — falta conferir em jogo | `specs/economia-inteligente.md` §9 |
 | `spc_shops` | 12 lojas (conveniência 24 h ×10, ferramentas, eletrônicos) com atendente e menu; cartão ou dinheiro; lojas padrão do ox_inventory desligadas — falta conferir em jogo | `specs/economia-inteligente.md` §9.5 |

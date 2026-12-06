@@ -322,7 +322,7 @@ Esc → Configurações → Teclas → FiveM.
 | **F6** | Menu da facção/empresa | |
 | **F9** | **Mostrar documentos** (carteira) | decisão do dono |
 | **F10** | Lista de teclas e comandos (ajuda) | |
-| **F11** | Chamar ajuda / `/report` | |
+| **F7** | Chamar ajuda / `/report` | |
 | **E** | Interagir (padrão do GTA) | |
 | **Alt (esquerdo)** | "Olho" do ox_target (segurar) | padrão do ox_target |
 | **X** | Mãos pra cima | |
@@ -339,7 +339,7 @@ Esc → Configurações → Teclas → FiveM.
 | **← / →** | Pisca esquerda/direita · **↓** pisca-alerta | |
 | **Caps Lock** | Falar no rádio (push-to-talk) | pma-voice |
 | **N** | Falar (push-to-talk) se o jogador preferir | padrão FiveM |
-| **Shift + Z** | Mudar alcance da voz (sussurro/normal/grito) | pma-voice usa F11 por padrão — trocar para não bater com /report |
+| **F11** | Mudar alcance da voz (sussurro/normal/grito) | padrão do pma-voice (teclas com Shift não funcionam no FiveM) |
 | **Q (segurar, no carro)** | Sirene/luzes (viatura) | só emergência |
 | **J** | Algemar (policial, quando em serviço) | |
 | **O** | Abrir/fechar porta-malas (perto do carro) | |
@@ -348,7 +348,7 @@ Esc → Configurações → Teclas → FiveM.
 | **T** | Chat de texto (comandos) | padrão |
 
 **Conflitos a evitar:** F5/F6/F7 e INSERT já são usados por alguns overlays do Windows/placas de vídeo;
-Alt é o padrão do ox_target; F11 é o padrão de voz do pma-voice.
+Alt é o padrão do ox_target (por isso o rádio foi para o Caps Lock: `setr voice_defaultRadio CAPITAL`).
 
 ---
 

@@ -211,3 +211,18 @@ Para voltar: `/liberar 1` no Discord (ou `UPDATE accounts SET whitelist_status='
   a pasta como `C:/...` (com `/c/...` e colchetes no caminho o Python não acha a pasta).
 - `spc_devcam` aceita `reiniciar spc_xxx` no `pedido.txt`, mas só funciona se o dono liberar no `server.cfg` local:
   `add_ace resource.spc_devcam command.restart allow` (não liberado ainda; sem isso, mudança no prédio = reiniciar o servidor).
+
+## Vida básica (2026-12-06) — ⏳ testar no jogo
+Recursos novos em `game/resources/[spc-life]` (já no `server.cfg` local e no ar desde 09:42). Servidor sobe sem erro;
+**falta testar no jogo**. Checklist:
+- [ ] Alugar carro na locadora → entra e **o motor liga sozinho**; **Z** desliga/liga.
+- [ ] **L** fora do carro alugado tranca (pisca + buzina curta); outro jogador não consegue trancar.
+- [ ] **G** cinto; batida forte sem cinto joga pelo para-brisa; com cinto não. **F** com cinto primeiro solta o cinto.
+- [ ] **B** no carro: limitador; **B** a pé: apontar. **← → ↓** piscas (outro jogador vê).
+- [ ] **X** mãos pra cima · **Ctrl** agachar · **U** cair · **Y** cancela emote.
+- [ ] **F3** menu de emotes (categorias + busca), `/e acenar`, `/e sentar`, `/emotes`.
+- [ ] **F9** documento aparece no canto direito; quem está perto também vê.
+- [ ] **F1** menu de interação; **F10** ajuda.
+- [ ] `/me pega a carteira` aparece sobre a cabeça (roxo), `/do` (amarelo).
+- [ ] Hora andando (1 min = 2 s) e clima mudando; nada de estrela de procurado; sem viatura NPC.
+- [ ] Rádio no **Caps Lock** (`setr voice_defaultRadio CAPITAL`), alcance da voz no **F11**.

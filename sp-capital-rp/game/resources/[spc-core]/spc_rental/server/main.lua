@@ -53,7 +53,7 @@ local function vehiclesNearSpots()
     return list
 end
 
-local function spawnVehicle(model, spot, plate)
+local function spawnVehicle(model, spot, plate, cid)
     local veh = CreateVehicleServerSetter(joaat(model), 'automobile', spot.x, spot.y, spot.z, spot.h)
     local timeout = GetGameTimer() + 5000
     while not DoesEntityExist(veh) and GetGameTimer() < timeout do Wait(0) end
@@ -62,6 +62,7 @@ local function spawnVehicle(model, spot, plate)
     SetVehicleNumberPlateText(veh, plate)
     SetVehicleDoorsLocked(veh, 1)
     Entity(veh).state:set('rental', true, true)
+    Entity(veh).state:set('keys', { [cid] = true }, true)   -- acesso ao carro (spc_vehicles: liga, tranca)
     return veh
 end
 
@@ -102,7 +103,7 @@ lib.callback.register('spc_rental:rent', function(src, carIdx, pkgIdx)
         return { ok = false, error = res }
     end
 
-    local veh = spawnVehicle(car.model, spot, plate)
+    local veh = spawnVehicle(car.model, spot, plate, cid)
     if not veh then
         -- Não conseguiu criar o carro: devolve o dinheiro
         core:Execute({ legs = { { from = { system = 'SINK_RENT' }, to = { id = p.character.bankAccountId }, amount = price,

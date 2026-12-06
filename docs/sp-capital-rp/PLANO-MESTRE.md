@@ -27,7 +27,7 @@
 | # | Etapa | O que entra | Estado |
 |---|-------|-------------|--------|
 | 0 | **Consertar o que existe** | HUD aparecendo, TAB abrindo, kit inicial, comer/beber, banco, comandos de staff — tudo testado em jogo | 🔧 em andamento |
-| 1 | **Vida básica** | F9 documentos, menu de interação, emotes, mãos pra cima/agachar/apontar, aparência (roupa/cabelo), clima e hora, NPCs e polícia do GTA desligados, estamina no HUD | ❌ |
+| 1 | **Vida básica** | F9 documentos, menu de interação, emotes, mãos pra cima/agachar/apontar, aparência (roupa/cabelo), clima e hora, NPCs e polícia do GTA desligados, estamina no HUD | 🧪 maior parte pronta (2026-12-06, `specs/vida-basica.md`); falta aparência e estamina |
 | 2 | **Ferimentos e hospital** | Dano por parte do corpo (mancar, cair, tremer), sangramento, caído/morto, SAMU, tratamento | 📝 parcial |
 | 3 | **Celular** | Ligações, Zap, contatos, banco/PIX, 190/192, câmera, rede social, classificados, GPS | 📝 |
 | 4 | **Painel de staff** | Menu admin in-game, txAdmin, /report, ver inventário, logs | 🧪 parcial |
@@ -53,9 +53,9 @@
 | Escolher local de spawn (última posição / apê / rodoviária) | ❌ | 🐜 | |
 | Fila de entrada com prioridade (staff, VIP) | ❌ | 🐕 | `spc_queue` (03-sistemas) |
 | Salvar posição/estado periodicamente | ✅ | | a cada 5 min |
-| Clima e hora sincronizados (garoa paulistana) | ❌ | 🐜 | |
-| Desligar polícia/“estrela” do GTA, NPC dispatch, armas de NPC | ❌ | 🐜 | |
-| Densidade de tráfego e pedestres | ❌ | 🐜 | |
+| Clima e hora sincronizados (garoa paulistana) | 🧪 | | `spc_world`: /clima /hora /congelarhora |
+| Desligar polícia/“estrela” do GTA, NPC dispatch, armas de NPC | 🧪 | | `spc_world` |
+| Densidade de tráfego e pedestres | 🧪 | | trânsito 0,6 · pedestres 0,7 |
 | Portas trancadas (DP, hospital, casas) | ❌ | 🐕 | ox_doorlock |
 | Anticheat (teleporte, velocidade, godmode, eventos) | ❌ | 🐘 | alertas, não ban automático |
 | Reinício automático agendado + backup | ❌ | 🐜 | txAdmin faz |
@@ -96,16 +96,16 @@
 
 | Item | Estado | Tam. | Observação |
 |------|--------|------|-----------|
-| **F9 — mostrar documentos** (para mim e para quem está perto) | ❌ | 🐕 | ver §6 |
-| Menu de interação com outro jogador (radial) | ❌ | 🐕 | ox_target / ox_lib radial |
-| Emotes (`/e` + menu com busca) | ❌ | 🐕 | avaliar recurso pronto (rpemotes) |
-| Mãos pra cima (X), agachar (Ctrl), apontar (B), cair/ragdoll | ❌ | 🐜 | |
+| **F9 — mostrar documentos** (para mim e para quem está perto) | 🧪 | | `spc_documents` (RG, CPF = ID) |
+| Menu de interação (F1) | 🧪 | | `spc_menu` (menu ox_lib; radial do ox_lib usa Z, que é o motor) |
+| Emotes (`/e` + menu com busca, F3) | 🧪 | | `spc_emotes`: 78 emotes do próprio GTA, sem baixar nada |
+| Mãos pra cima (X), agachar (Ctrl), apontar (B), cair/ragdoll (U) | 🧪 | | `spc_interact` |
 | Estilos de andar e expressões faciais | ❌ | 🐜 | |
 | Carregar no ombro / carregar ferido / arrastar | ❌ | 🐕 | |
 | Colocar e tirar do veículo, porta-malas (sequestro) | ❌ | 🐕 | |
 | Dar dinheiro / itens a outro jogador | 🧪 | | ox_inventory dá |
-| Ver placa, abrir capô/porta-malas | ❌ | 🐜 | |
-| `/me` e `/do` em texto 3D sobre a cabeça | ❌ | 🐜 | |
+| Abrir portas, capô, porta-malas, vidros | 🧪 | | menu F1 → Veículo |
+| `/me` e `/do` em texto 3D sobre a cabeça | 🧪 | | `spc_interact` (servidor manda só a ≤ 15 m) |
 | Tirar peças de roupa / máscara / chapéu | ❌ | 🐜 | |
 | Objetos de mão: guarda-chuva, cigarro, café, caixa | ❌ | 🐕 | |
 
@@ -186,7 +186,8 @@ Spec: `specs/veiculos.md`.
 
 | Item | Estado |
 |------|--------|
-| Chave como item, trancar/destrancar, ligação direta | 📝 |
+| Motor (Z), trancar (L, validado no servidor), cinto (G) com ejeção, limitador (B), piscas (setas) | 🧪 `spc_vehicles` — por enquanto só carros com acesso (locadora) |
+| **Chave como item + chaveiro com cópias para amigos** (ideia do dono: só tranca/liga quem tem a chave daquele carro) | 📝 `veiculos.md` §2 — **deixado para o final, a pedido do dono** |
 | Garagens públicas e da casa, pátio/guincho | 📝 |
 | Combustível e postos | 📝 |
 | Concessionária (popular, luxo, motos, caminhões, barcos) | 📝 |

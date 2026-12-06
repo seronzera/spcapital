@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<style>
+  html,body{margin:0;background:transparent;font-family:'Segoe UI',Arial,sans-serif;overflow:hidden}
+  #card{position:absolute;right:3vw;top:28vh;width:430px;border-radius:14px;overflow:hidden;
+        box-shadow:0 12px 40px rgba(0,0,0,.45);opacity:0;transform:translateX(40px);transition:all .35s ease;
+        background:linear-gradient(135deg,#e9f1e4 0%,#d3e5cf 55%,#c4dbc3 100%);color:#1d2a1f}
+  #card.on{opacity:1;transform:none}
+  .top{background:#1f5c35;color:#fff;padding:10px 16px;display:flex;justify-content:space-between;align-items:center}
+  .top b{font-size:15px;letter-spacing:.5px}.top small{font-size:11px;opacity:.85}
+  .body{display:flex;gap:14px;padding:14px 16px 16px}
+  .photo{width:96px;height:124px;border-radius:6px;background:#9fb3a2 center/cover;flex:none;position:relative}
+  .photo:after{content:'';position:absolute;left:50%;top:22px;width:44px;height:44px;margin-left:-22px;border-radius:50%;background:#e9f1e4;opacity:.8}
+  .photo:before{content:'';position:absolute;left:50%;bottom:0;width:80px;height:46px;margin-left:-40px;border-radius:40px 40px 0 0;background:#e9f1e4;opacity:.8}
+  .f{font-size:10px;text-transform:uppercase;color:#4a6450;letter-spacing:.6px}
+  .v{font-size:15px;font-weight:600;margin-bottom:6px}
+  .grid{display:grid;grid-template-columns:1fr 1fr;column-gap:12px}
+  .foot{font-size:10px;padding:0 16px 10px;color:#4a6450}
+  .tag{background:#f2c200;color:#1d2a1f;border-radius:4px;padding:1px 6px;font-size:10px;font-weight:700}
+</style></head>
+<body>
+<div id="card">
+  <div class="top"><div><b>REPÚBLICA FEDERATIVA DA SP CAPITAL</b><br><small>CARTEIRA DE IDENTIDADE</small></div><span class="tag">RG</span></div>
+  <div class="body">
+    <div class="photo"></div>
+    <div style="flex:1">
+      <div class="f">Nome</div><div class="v" id="name"></div>
+      <div class="grid">
+        <div><div class="f">Nascimento</div><div class="v" id="birth"></div></div>
+        <div><div class="f">Sexo</div><div class="v" id="gender"></div></div>
+        <div><div class="f">RG</div><div class="v" id="rg"></div></div>
+        <div><div class="f">CPF (ID)</div><div class="v" id="cpf"></div></div>
+      </div>
+    </div>
+  </div>
+  <div class="foot" id="foot"></div>
+</div>
+<script>
+const card = document.getElementById('card'); let t;
+const set = (id, v) => { document.getElementById(id).textContent = v ?? '—'; };
+window.addEventListener('message', ev => {
+  const d = ev.data || {};
+  if (d.action !== 'show') return;
+  const doc = d.doc || {};
+  set('name', doc.name); set('birth', doc.birth); set('gender', doc.gender); set('rg', doc.rg); set('cpf', doc.cpf);
+  set('foot', d.other ? 'Documento mostrado por outra pessoa' : 'Seu documento — quem está perto também vê');
+  card.classList.add('on'); clearTimeout(t); t = setTimeout(() => card.classList.remove('on'), 8000);
+});
+</script>
+</body></html>

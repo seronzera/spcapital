@@ -11,6 +11,10 @@ entidade (`CreateVehicleServerSetter`) ao retirar da garagem e grava `state = 'o
 - Item `vehicle_key` com metadados `{ plate }`. Dono recebe 1 chave na compra; cópia no chaveiro (R$ 300, dreno).
 - Trancar/destrancar (tecla) valida no servidor: o jogador tem a chave da placa e está a ≤ 10 m.
 - Ligação direta com `lockpick` (crime, alerta à polícia com 40% de chance).
+- **Ideia do dono (2026-12-06), para o final:** cada carro tem a **chave principal**; no **chaveiro** o dono faz
+  **cópias** para os amigos. Sem a chave daquele carro, não tranca, não destranca e não liga. Hoje (`spc_vehicles` 0.1)
+  o acesso vem do statebag `keys` (lista de `citizenid`, usado pela locadora); quando a chave virar item, o teste de
+  acesso passa a olhar o inventário (`vehicle_key` com `{ plate }`) e o statebag deixa de existir.
 
 ## 3. Garagens
 - Públicas (bairros, R$ 50 por retirada — dreno) e privadas (casas, empresas, facções, instituições).
