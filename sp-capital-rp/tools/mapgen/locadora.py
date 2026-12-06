@@ -36,14 +36,14 @@ FONT_LIGHT = bpy.data.fonts.load(r'C:\Windows\Fonts\arial.ttf')
 
 # ------------------------------------------------------------------ materiais
 TEX = {  # chave: (shader, gerador, metros por repetição, emissivo)
-    'tile': ('default.sps', T.tile_floor, 1.2, 0), 'wood': ('default.sps', T.wood_floor, 1.6, 0),
-    'carpet': ('default.sps', T.carpet, 2.0, 0), 'plaster': ('default.sps', T.plaster, 3.0, 0),
-    'concrete': ('default.sps', T.concrete_panel, 3.0, 0), 'dark': ('default.sps', T.dark_panel, 2.0, 0),
-    'walnut': ('default.sps', T.walnut_slats, 1.0, 0), 'oak': ('default.sps', T.oak, 1.0, 0),
+    'tile': ('spec.sps', T.porcelain, 1.2, 0), 'wood': ('default.sps', T.wood_floor, 1.6, 0),
+    'carpet': ('default.sps', T.carpet, 2.0, 0), 'plaster': ('default.sps', T.white_wall, 3.0, 0),
+    'concrete': ('default.sps', T.white_wall, 3.0, 0), 'dark': ('default.sps', T.dark_panel, 2.0, 0),
+    'walnut': ('spec.sps', T.white_gloss, 1.0, 0), 'oak': ('spec.sps', T.white_gloss, 1.0, 0),
     'metal': ('default.sps', T.metal, 1.0, 0), 'fabric': ('default.sps', lambda: T.fabric('3c5a63'), 0.8, 0),
     'fabric2': ('default.sps', lambda: T.fabric('8a8f99'), 0.8, 0), 'leather': ('default.sps', lambda: T.fabric('8a4a22'), 0.8, 0),
-    'leaves': ('default.sps', T.leaves, 0.6, 0), 'bath': ('default.sps', T.bath_tile, 0.8, 0),
-    'ceiling': ('default.sps', T.ceiling, 1.2, 0), 'paver': ('default.sps', T.paver, 2.0, 0),
+    'leaves': ('default.sps', T.leaves, 0.6, 0), 'bath': ('spec.sps', T.porcelain, 1.2, 0),
+    'ceiling': ('default.sps', T.white_wall, 1.2, 0), 'paver': ('default.sps', T.paver, 2.0, 0),
     'black': ('default.sps', lambda: T.flat('15161a'), 1, 0), 'white': ('default.sps', lambda: T.flat('f1f1ef'), 1, 0),
     'yellow': ('default.sps', lambda: T.flat('ffc72c'), 1, 0), 'steel': ('default.sps', lambda: T.flat('3a3d42'), 1, 0),
     'pot': ('default.sps', lambda: T.flat('4a4d52'), 1, 0), 'soil': ('default.sps', T.soil, 0.5, 0),
@@ -51,13 +51,17 @@ TEX = {  # chave: (shader, gerador, metros por repetição, emissivo)
     'keys': ('default.sps', T.keys_board, 1, 0), 'board': ('default.sps', T.whiteboard, 1, 0),
     'art1': ('default.sps', lambda: T.art(3), 1, 0), 'art2': ('default.sps', lambda: T.art(17), 1, 0),
     'art3': ('default.sps', lambda: T.art(29), 1, 0), 'orange': ('default.sps', lambda: T.flat('ff7a1a'), 1, 0),
-    'mirror': ('default.sps', lambda: T.flat('aebcc4'), 1, 0), 'roof': ('default.sps', lambda: T.flat('6e7074'), 1, 0),
+    'mirror': ('spec.sps', T.mirror, 1, 0), 'glass_out': ('spec.sps', T.glass_out, 1, 0), 'roof': ('default.sps', lambda: T.flat('6e7074'), 1, 0),
     'rubber': ('default.sps', lambda: T.flat('1c1c1e'), 1, 0),
     'led_white': ('emissive.sps', lambda: T.flat('fff6e6'), 1, 6.0), 'led_yellow': ('emissive.sps', lambda: T.flat('ffc22a'), 1, 8.0),
     'sign_white': ('emissive.sps', lambda: T.flat('ffffff'), 1, 10.0), 'sign_yellow': ('emissive.sps', lambda: T.flat('ffc22a'), 1, 12.0),
     'screen': ('emissive.sps', T.screen_brand, 1, 2.5), 'screen2': ('emissive.sps', T.screen_info, 1, 2.0),
     'glass': ('glass.sps', None, 1, 0),
+    'tvscreen': ('emissive.sps', T.screen_default, 1, 2.0), 'menu': ('emissive.sps', T.screen_default, 1, 2.0),
+    'totem': ('emissive.sps', lambda: T.screen_default(portrait=True), 1, 2.0),
 }
+SPEC = {'tile': (1.0, 160.0, 0.97), 'bath': (1.0, 160.0, 0.97), 'walnut': (0.6, 60.0, 0.9), 'oak': (0.6, 60.0, 0.9),
+        'mirror': (1.0, 400.0, 0.98), 'glass_out': (1.0, 300.0, 0.98)}
 MATS = {}
 _reported = set()
 
@@ -79,9 +83,18 @@ def make_material(key):
         if isinstance(n, bpy.types.ShaderNodeTexImage):
             if n.name == 'DiffuseSampler':
                 n.image = img; n.texture_properties.embedded = True
+            elif n.name == 'SpecSampler' and key in SPEC:
+                sp = os.path.join(TEXDIR, f'{NAME}_{key}_s.dds')
+                if not os.path.exists(sp): write_dds(sp, T.porcelain_spec() if key in ('tile', 'bath') else T.flat('f0f0f0'))
+                si = bpy.data.images.load(sp); si.name = f'{NAME}_{key}_s'
+                n.image = si; n.texture_properties.embedded = True
         elif emis and n.name == 'emissiveMultiplier':
             for inp in n.inputs:
                 if inp.name in ('X', 'x'): inp.default_value = emis
+        elif key in SPEC and n.name in ('specularIntensityMult', 'specularFalloffMult', 'specularFresnel'):
+            v = SPEC[key][('specularIntensityMult', 'specularFalloffMult', 'specularFresnel').index(n.name)]
+            for inp in n.inputs:
+                if inp.name in ('X', 'x'): inp.default_value = v
     if shader not in _reported:
         _reported.add(shader)
         print('SHADER', shader, [n.name for n in mat.node_tree.nodes])
@@ -150,8 +163,10 @@ def _segments(a, b, openings):
     return solid, ops
 
 
-def wall_x(x0, x1, y, z0, z1, t, mk_neg, mk_pos, openings=(), glass=True, col='CONCRETE', mk_edge=None):
-    """Parede ao longo de X centrada em y. mk_neg = face voltada para -Y."""
+def wall_x(x0, x1, y, z0, z1, t, mk_neg, mk_pos, openings=(), glass=True, col='CONCRETE', mk_edge=None, oneway=None):
+    """Parede ao longo de X centrada em y. mk_neg = face voltada para -Y.
+    oneway=(lado, s_min): janelas com início >= s_min ganham vidro espelhado do lado de fora (lado = -1/+1 em Y):
+    quem está fora vê um espelho; de dentro a face espelhada fica de costas (não é desenhada) e se vê tudo."""
     mk = {'-y': mk_neg, '+y': mk_pos, 'all': mk_edge or mk_pos}
     solid, ops = _segments(x0, x1, openings)
     for s0, s1 in solid:
@@ -164,9 +179,13 @@ def wall_x(x0, x1, y, z0, z1, t, mk_neg, mk_pos, openings=(), glass=True, col='C
             if glass:
                 G.box(s0, y - 0.01, zb, s1, y + 0.01, zt, 'glass'); C.box(s0, y - 0.01, zb, s1, y + 0.01, zt, 'GLASS_BULLETPROOF')
                 G.box(s0, y - t / 2 - 0.02, zb - 0.04, s1, y + t / 2 + 0.02, zb, 'steel')   # peitoril
+                if oneway and s0 >= oneway[1] - 1e-6:
+                    yo = y + oneway[0] * 0.013
+                    q = [(s0, yo, zb), (s1, yo, zb), (s1, yo, zt), (s0, yo, zt)]
+                    G.quad_uv(q if oneway[0] < 0 else [q[1], q[0], q[3], q[2]], 'glass_out')
 
 
-def wall_y(y0, y1, x, z0, z1, t, mk_neg, mk_pos, openings=(), glass=True, col='CONCRETE', mk_edge=None):
+def wall_y(y0, y1, x, z0, z1, t, mk_neg, mk_pos, openings=(), glass=True, col='CONCRETE', mk_edge=None, oneway=None):
     """Parede ao longo de Y centrada em x. mk_neg = face voltada para -X."""
     mk = {'-x': mk_neg, '+x': mk_pos, 'all': mk_edge or mk_pos}
     solid, ops = _segments(y0, y1, openings)
@@ -180,6 +199,10 @@ def wall_y(y0, y1, x, z0, z1, t, mk_neg, mk_pos, openings=(), glass=True, col='C
             if glass:
                 G.box(x - 0.01, s0, zb, x + 0.01, s1, zt, 'glass'); C.box(x - 0.01, s0, zb, x + 0.01, s1, zt, 'GLASS_BULLETPROOF')
                 G.box(x - t / 2 - 0.02, s0, zb - 0.04, x + t / 2 + 0.02, s1, zb, 'steel')
+                if oneway and s0 >= oneway[1] - 1e-6:
+                    xo = x + oneway[0] * 0.013     # face virada para +X quando lado=+1
+                    q = [(xo, s0, zb), (xo, s1, zb), (xo, s1, zt), (xo, s0, zt)]
+                    G.quad_uv(q if oneway[0] > 0 else [q[1], q[0], q[3], q[2]], 'glass_out')
 
 
 def curtain_x(x0, x1, y, z0, z1, door=None, step=1.6):
@@ -313,20 +336,28 @@ def office_chair(mk='black'):
     prop('ex_prop_offchair_exec_04' if mk == 'leather' else 'ex_prop_offchair_exec_01')
 
 
+PLANTS = ['m25_2_prop_m52_art_plant_03a', 'm25_2_prop_m52_art_plant_09a', 'm25_2_prop_m52_art_plant_02a', 'm25_2_prop_m52_art_plant_05a']
+_plant_i = [0]
+
+
 def plant_tall(h=1.9):
-    prop('ex_mp_h_acc_plant_tall_01' if h >= 1.95 else 'prop_plant_int_02a')
+    """Planta de vaso do GTA (costela-de-adão, palmeira-leque, ave-do-paraíso...), alternando o modelo."""
+    if h >= 1.95:
+        prop('ch_prop_ch_planter_01'); return
+    n = PLANTS[_plant_i[0] % len(PLANTS)]; _plant_i[0] += 1
+    bb = GP.BB[n]
+    prop(n, -(bb[0][0] + bb[1][0]) / 2, -(bb[0][1] + bb[1][1]) / 2)
 
 
 def plant_small():
-    prop('ex_mp_h_acc_vase_flowers_02')
+    n = 'm25_2_prop_m52_art_plant_05a'; bb = GP.BB[n]
+    prop(n, -(bb[0][0] + bb[1][0]) / 2, -(bb[0][1] + bb[1][1]) / 2)
 
 
-def planter(w, d, h=0.55):
-    """Floreira de concreto com cerca-viva."""
-    box(-w / 2, -d / 2, 0, w / 2, d / 2, h, 'concrete', 'CONCRETE', skip='+z')
-    G.box(-w / 2 + 0.08, -d / 2 + 0.08, h - 0.05, w / 2 - 0.08, d / 2 - 0.08, h + 0.35, 'leaves')
-    for i in range(int(w / 0.6)):
-        G.blob(-w / 2 + 0.3 + i * 0.6, 0, h + 0.4, 0.3, d / 2 - 0.05, 0.2, 'leaves', seg=6, rings=3)
+def planter(w=2.1, d=1.1, h=0.55):
+    """Floreira baixa do GTA com plantas (2,09 x 1,09 m), centrada; frente virada para -Y."""
+    n = 'm25_2_prop_m52_planter_low'; bb = GP.BB[n]
+    prop(n, -(bb[0][0] + bb[1][0]) / 2, -(bb[0][1] + bb[1][1]) / 2)
 
 
 DESK_TOP = GP.BB['prop_office_desk_01'][1][2] - GP.BB['prop_office_desk_01'][0][2]
@@ -346,10 +377,12 @@ def desk(w=1.6, d=0.75, mon=1):
         workstation(0, 0.05)
 
 
-def tv(w=1.6, h=0.9, mk='screen'):
-    """TV de parede do GTA: o fundo encosta em y=0, a tela fica virada para -Y; z = borda de baixo."""
-    n = 'ex_prop_ex_tv_flat_01'
-    prop(n, 0, back_y(n))
+def tv(w=1.6, h=0.9, mk='tvscreen'):
+    """TV de parede fina: o fundo encosta em y=0, a tela fica virada para -Y; z = borda de baixo.
+    A tela usa a textura 'tvscreen', trocada no jogo pela animação da locadora (DUI, client/screens.lua)."""
+    box(-w / 2, -0.045, 0, w / 2, 0, h, 'black', 'METAL_SOLID_MEDIUM')
+    G.box(-0.15, -0.012, h / 2 - 0.15, 0.15, 0.0, h / 2 + 0.15, 'black')
+    G.quad_uv([(-w / 2 + 0.025, -0.047, 0.025), (w / 2 - 0.025, -0.047, 0.025), (w / 2 - 0.025, -0.047, h - 0.025), (-w / 2 + 0.025, -0.047, h - 0.025)], 'tvscreen')
 
 
 def frame(w, h, mk):
@@ -381,28 +414,43 @@ def toilet():
     prop('prop_toilet_01', 0, back_y('prop_toilet_01', 0.38))
 
 
-def stall_row(n, depth=1.5, w=1.0, h=2.0):
-    """Cabines (divisórias) a partir de x=0 ao longo de +X, fundo em y=0, abertas para -Y."""
-    for i in range(n + 1):
-        x = i * w
-        box(x - 0.02, -depth, 0.15, x + 0.02, 0, h, 'dark', 'WOOD_SOLID_POLISHED')
-    for i in range(n):
-        with at(i * w + w / 2, -0.05, 0, 180):
-            toilet()
-
-
-def sink_counter(w=2.2):
-    box(-w / 2, -0.28, 0.82, w / 2, 0.28, 0.88, 'dark', 'CONCRETE')
-    G.box(-w / 2, -0.25, 0.3, w / 2, 0.28, 0.82, 'walnut')
-    n = max(1, int(w / 0.9))
+def sink_counter(w=2.2, extras=1):
+    """Bancada branca suspensa com cubas de apoio do GTA, torneiras cromadas, espelho grande com moldura e LED,
+    saboneteiras; extras=+1/-1 põe papel-toalha e lixeira na ponta +X/-X (0 = sem). Parede em y=+0.3, frente -Y."""
+    box(-w / 2, -0.28, 0.82, w / 2, 0.28, 0.88, 'white', 'MARBLE')
+    G.box(-w / 2, 0.0, 0.62, w / 2, 0.28, 0.82, 'oak')                   # gaveteiro suspenso
+    G.box(-w / 2 + 0.05, -0.002, 0.64, w / 2 - 0.05, 0.0, 0.645, 'led_white')
+    n = max(1, round(w / 0.9))
     for i in range(n):
         x = -w / 2 + (i + 0.5) * w / n
-        G.cyl(x, -0.02, 0.86, 0.95, 0.2, 'white', seg=16)
-        G.cyl(x, 0.18, 0.88, 1.1, 0.015, 'metal', seg=6)
-        G.box(x - 0.015, 0.03, 1.08, x + 0.015, 0.2, 1.1, 'metal')
-    G.quad_uv([(-w / 2, 0.27, 1.05), (w / 2, 0.27, 1.05), (w / 2, 0.27, 2.0), (-w / 2, 0.27, 2.0)], 'mirror')
-    G.box(-w / 2 - 0.02, 0.27, 1.03, w / 2 + 0.02, 0.29, 2.02, 'steel')
-    C.box(-w / 2, -0.28, 0, w / 2, 0.28, 0.9, 'CONCRETE')
+        prop('v_res_mbsink', x, -0.04, 0.88)
+        G.cyl(x, 0.2, 0.88, 1.16, 0.014, 'metal', seg=8)                  # torneira
+        G.box(x - 0.012, 0.03, 1.14, x + 0.012, 0.2, 1.165, 'metal')
+    mw = w / 2 - 0.25
+    G.box(-mw - 0.03, 0.27, 1.17, mw + 0.03, 0.29, 2.08, 'steel')         # moldura
+    G.box(-mw - 0.05, 0.285, 1.15, mw + 0.05, 0.29, 2.1, 'led_white')     # luz de fundo (vaza pelas bordas)
+    G.quad_uv([(-mw, 0.268, 1.2), (mw, 0.268, 1.2), (mw, 0.268, 2.05), (-mw, 0.268, 2.05)], 'mirror')
+    for sx in (-1, 1):
+        prop('prop_soap_disp_01', sx * (w / 2 - 0.12), back_y('prop_soap_disp_01', 0.29), 1.18)
+    if extras:
+        prop('prop_handdry_01', extras * (w / 2 + 0.32), back_y('prop_handdry_01', 0.29), 1.15)
+        prop('hei_heist_kit_bin_01', extras * (w / 2 + 0.32), 0.0)
+    C.box(-w / 2, -0.28, 0.6, w / 2, 0.28, 0.9, 'MARBLE')
+
+
+def stall(w=1.5, depth=1.55, h=2.3):
+    """Cabine com divisórias brancas, painel frontal e porta do GTA. Fundo em y=0, abre para -Y; vaso no fundo."""
+    for sx in (-1, 1):
+        box(sx * w / 2 - 0.015, -depth, 0.12, sx * w / 2 + 0.015, 0.0, h, 'oak', 'WOOD_SOLID_POLISHED')
+    dw = GP.BB['ch_prop_ch_toilet_door_beam'][1][0] + 0.02
+    d0 = -dw / 2
+    for a, b in ((-w / 2, d0), (d0 + dw, w / 2)):
+        if b - a > 0.01:
+            box(a, -depth - 0.02, 0.12, b, -depth + 0.02, h, 'oak', 'WOOD_SOLID_POLISHED')
+    G.box(d0, -depth - 0.02, 2.25, d0 + dw, -depth + 0.02, h, 'oak')
+    prop('ch_prop_ch_toilet_door_beam', d0 + 0.01, -depth, 0.02)
+    with at(0, -0.4, 0, 0):
+        toilet()
 
 
 def kitchen(w=3.0):
@@ -436,9 +484,12 @@ def safe_box():
 
 
 def kiosk():
-    box(-0.3, -0.15, 0, 0.3, 0.15, 1.45, 'dark', 'METAL_SOLID_MEDIUM')
-    G.quad_uv([(-0.27, -0.155, 0.7), (0.27, -0.155, 0.7), (0.27, -0.155, 1.4), (-0.27, -0.155, 1.4)], 'screen2')
-    G.box(-0.3, -0.16, 0.02, 0.3, -0.15, 0.06, 'led_yellow')
+    """Totem de autoatendimento: coluna branca com tela vertical (textura 'totem', animada no jogo)."""
+    box(-0.34, -0.12, 0, 0.34, 0.12, 1.85, 'white', 'METAL_SOLID_MEDIUM')
+    G.box(-0.31, -0.135, 0.55, 0.31, -0.12, 1.8, 'black')
+    G.quad_uv([(-0.29, -0.137, 0.58), (0.29, -0.137, 0.58), (0.29, -0.137, 1.77), (-0.29, -0.137, 1.77)], 'totem')
+    G.box(-0.34, -0.125, 0.02, 0.34, -0.12, 0.06, 'led_yellow')
+    G.box(-0.25, -0.2, 0.0, 0.25, 0.2, 0.03, 'steel')
 
 
 def brochure_rack():
@@ -517,10 +568,10 @@ COLS_Y = [-24.7, -14.9, -5.0, 4.8, 14.6, 24.4]   # pilares do toldo antigo (coli
 box(-XW, Y0, -0.15, XW, Y1, FG, {'+z': None, 'all': 'concrete'}, 'CONCRETE')
 floor_q(-XW, Y0, XW, -2, FG, 'tile')                       # salão
 floor_q(-1.4, -2, 1.4, Y1, FG, 'tile')                     # corredor
-floor_q(-XW, -2, -1.4, 17, FG, 'carpet')                   # contratos 1 e 2
+floor_q(-XW, -2, -1.4, 17, FG, 'tile')                   # contratos 1 e 2
 floor_q(-XW, 17, -1.4, Y1, FG, 'bath')                     # sanitários
 floor_q(1.4, -2, XW, 17, FG, 'tile')                       # vistoria e copa
-floor_q(1.4, 17, XW, Y1, FG, 'paver')                      # depósito
+floor_q(1.4, 17, XW, Y1, FG, 'tile')                      # depósito
 # degrau/rampa de acesso na frente
 G.face([(-3, Y0 - 1.2, 0.02), (3, Y0 - 1.2, 0.02), (3, Y0, FG), (-3, Y0, FG)], 'paver')
 C.hexa([(-3, Y0 - 1.2, -0.1), (3, Y0 - 1.2, -0.1), (3, Y0, -0.1), (-3, Y0, -0.1), (-3, Y0 - 1.2, 0.02), (3, Y0 - 1.2, 0.02), (3, Y0, FG), (-3, Y0, FG)], 'CONCRETE')
@@ -530,13 +581,13 @@ for sx in (-1, 1):
 # entreforro (esconde a cobertura antiga) e piso do 1º andar
 box(-XW, Y0, CG, XW, Y1, FU, {'-z': 'ceiling', '+z': None, 'all': 'dark'}, 'CONCRETE')
 floor_q(-XW, Y0, XW, YT, FU, 'paver')                      # terraço
-floor_q(-XW, YT, XW, -6, FU, 'wood')                       # lounge/café
-floor_q(-1.4, -6, 1.4, Y1, FU, 'wood')                     # corredor
-floor_q(-XW, -6, -1.4, 16, FU, 'carpet')                   # diretoria, reunião
+floor_q(-XW, YT, XW, -6, FU, 'tile')                       # lounge/café
+floor_q(-1.4, -6, 1.4, Y1, FU, 'tile')                     # corredor
+floor_q(-XW, -6, -1.4, 16, FU, 'tile')                   # diretoria, reunião
 floor_q(-XW, 16, -1.4, Y1, FU, 'bath')                     # sanitário
-floor_q(1.4, -6, XW, 6, FU, 'carpet')                      # sala VIP
-floor_q(1.4, 6, XW, 16, FU, 'wood')                        # descanso
-floor_q(1.4, 16, XW, Y1, FU, 'carpet')                     # arquivo
+floor_q(1.4, -6, XW, 6, FU, 'tile')                      # sala VIP
+floor_q(1.4, 6, XW, 16, FU, 'tile')                        # descanso
+floor_q(1.4, 16, XW, Y1, FU, 'tile')                     # arquivo
 # faixas de LED no entreforro (fachadas)
 for sx in (-1, 1):
     G.box(sx * XW, Y0, CG + 0.12, sx * (XW + 0.03), Y1, CG + 0.18, 'led_yellow')
@@ -556,7 +607,7 @@ for i in range(3):
 # ---------- colunas (envolvem os pilares do toldo antigo)
 for cy in COLS_Y:
     for cx in (-4.9, 4.9):
-        box(cx - 0.3, cy - 0.3, FG, cx + 0.3, cy + 0.3, CG, 'walnut' if cy < -2 else 'plaster', 'CONCRETE')
+        box(cx - 0.3, cy - 0.3, FG, cx + 0.3, cy + 0.3, CG, 'plaster', 'CONCRETE')
         if cy < -2:
             G.box(cx - 0.32, cy - 0.32, FG, cx + 0.32, cy + 0.32, FG + 0.1, 'steel')
             G.box(cx - 0.31, cy - 0.31, CG - 0.12, cx + 0.31, cy + 0.31, CG - 0.06, 'led_yellow')
@@ -565,10 +616,10 @@ for cy in COLS_Y:
 EXT, INT = 'concrete', 'plaster'
 win_lobby = [(-25.4, -21.4, 0.7, 3.9), (-20.4, -16.4, 0.7, 3.9), (-15.4, -11.4, 0.7, 3.9), (-10.4, -6.4, 0.7, 3.9)]
 wall_y(Y0, Y1, -XW + 0.15, FG, CG, 0.3, EXT, INT, win_lobby + [
-    (1.0, 5.0, 1.0, 2.6), (10.5, 14.5, 1.0, 2.6), (18.2, 20.6, 1.9, 2.6), (22.6, 25.0, 1.9, 2.6)])
+    (1.0, 5.0, 1.0, 2.6), (10.5, 14.5, 1.0, 2.6), (18.2, 20.6, 1.9, 2.6), (22.6, 25.0, 1.9, 2.6)], oneway=(-1, -2.0))
 wall_y(Y0, Y1, XW - 0.15, FG, CG, 0.3, INT, EXT, [
     (-25.4, -21.4, 0.7, 3.9), (-20.4, -16.4, 0.7, 3.9), (-15.4, -12.0, 0.7, 3.9), (-11.6, -9.2, FG, FG + DH),
-    (-8.8, -4.4, 0.7, 3.9), (0.0, 3.0, 1.0, 2.6), (4.1, 5.28, FG, FG + DH), (10.5, 14.5, 1.0, 2.6), (19.0, 22.0, 1.9, 2.6)])
+    (-8.8, -4.4, 0.7, 3.9), (0.0, 3.0, 1.0, 2.6), (4.1, 5.28, FG, FG + DH), (10.5, 14.5, 1.0, 2.6), (19.0, 22.0, 1.9, 2.6)], oneway=(1, -2.0))
 wall_x(-XW, XW, Y1 - 0.15, FG, CG, 0.3, INT, EXT)
 curtain_x(-XW, XW, Y0 + 0.1, FG, CG, door=(-1.6, 1.6, 2.9))
 # porta lateral (salão → estacionamento) e porta da vistoria: batentes
@@ -583,7 +634,7 @@ G.box(XW + 0.01, -11.8, 2.72, XW + 1.4, -9.0, 2.75, 'led_white')
 # ---------- paredes internas do térreo
 wall_x(-XW + 0.3, XW - 0.3, -2.0, FG, CG, 0.2, 'walnut', INT, [(-1.4, 1.4, FG, FG + 2.8)], glass=False)
 wall_y(-2.0, Y1 - 0.3, -1.4, FG, CG, 0.15, INT, INT, [
-    (1.5, 2.68, FG, FG + DH), (3.2, 7.5, 1.0, 2.4), (11.0, 12.18, FG, FG + DH), (12.7, 16.3, 1.0, 2.4), (18.0, 19.18, FG, FG + DH), (21.9, 23.08, FG, FG + DH)])
+    (1.5, 2.68, FG, FG + DH), (3.2, 7.5, 1.0, 2.4), (11.0, 12.18, FG, FG + DH), (12.7, 16.3, 1.0, 2.4), (18.0, 19.18, FG, FG + DH), (21.9, 23.08, FG, FG + DH)], oneway=(1, -99))
 wall_y(-2.0, Y1 - 0.3, 1.4, FG, CG, 0.15, INT, INT, [(1.5, 2.68, FG, FG + DH), (11.0, 12.18, FG, FG + DH), (18.0, 19.18, FG, FG + DH)])
 for y in (8.5, 17.0):
     wall_x(-XW + 0.3, -1.475, y, FG, CG, 0.15, INT, INT)
@@ -621,7 +672,6 @@ C.cyl(0, -16.5, FG, FG + 0.225, 2.9, 'MARBLE', seg=16, bottom=True)
 light(0, -16.5, CG - 0.2, (1.0, 0.97, 0.9), 6.0, 7.0)
 with at(7.3, -15.9, FG, -90):
     kiosk()
-G.box(-2.2, -20.3, FG + 0.225, 2.2, -20.25, FG + 0.4, 'steel')
 
 # balcão de atendimento
 # (duas metades: o vão de 2,4 m no meio leva ao corredor, sem passar por trás do balcão)
@@ -641,7 +691,7 @@ with at(0, -6.0, FG):
                 office_chair()
     G.box(-3.9, -0.5, 1.1, -3.5, -0.2, 1.12, 'art1')
 # parede de destaque atrás do balcão
-text('LOCADORA', 0, -2.12, 3.25, 0.55, 'sign_white', depth=0.03)
+text('LOCADORA', 0, -2.12, 3.25, 0.55, 'black', depth=0.03)
 text('CAPITAL', 0, -2.12, 2.85, 0.34, 'sign_yellow', depth=0.03)
 G.box(-4.6, -2.13, 3.08, 4.6, -2.11, 3.12, 'led_yellow')
 for sx in (-1, 1):
@@ -665,8 +715,6 @@ for py in (-25.0, -17.2, -8.0, -3.0):
     with at(-7.05, py, FG):
         plant_tall(1.8 + (py % 3) * 0.1)
 # lado leste: totem de informações, folhetos, TV e plantas
-with at(6.9, -7.0, FG, -90):
-    brochure_rack()
 with at(6.7, -24.8, FG):
     plant_tall(2.0)
 with at(6.8, -3.0, FG):
@@ -704,15 +752,12 @@ for ry0, ry1, art in ((-2.0, 8.5, 'art2'), (8.5, 17.0, 'art1')):
         rug(-4.3, cy - 1.35)          # longe do pilar (x -4,9)
 
 # ---------- sanitários do térreo (cabines na parede externa, pias na parede do corredor)
-for ry0, ry1, sink_y in ((17.0, 21.5, 20.35), (21.5, Y1 - 0.3, 24.4)):
+for ry0, ry1, sink_y, extras in ((17.0, 21.5, 20.45, 0), (21.5, Y1 - 0.3, 24.0, -1)):
     for i in range(2):
         with at(-7.68, ry0 + 0.9 + i * 1.55, FG, 90):
-            box(-0.75, -1.55, 0.15, -0.72, 0.0, 2.0, 'dark', 'WOOD_SOLID_POLISHED')
-            box(0.72, -1.55, 0.15, 0.75, 0.0, 2.0, 'dark', 'WOOD_SOLID_POLISHED')
-            with at(0, -0.4, 0, 0):
-                toilet()
+            stall()
     with at(-1.8, sink_y, FG, -90):
-        sink_counter(1.8)
+        sink_counter(1.8, extras)
     ceiling_panels(-7.0, ry0 + 0.5, -2.0, ry1 - 0.5, CG, 2, 1)
     light(-4.5, (ry0 + ry1) / 2, CG - 0.3, (0.95, 0.97, 1.0), 2.5, 6.0)
 
@@ -780,9 +825,9 @@ for fy, mk in ((5.0, 'art1'), (14.0, 'art3')):
 curtain_x(-XW, XW, YT, FU, CU, door=(-1.6, 1.6, 2.8))
 win_u = (7.2, 9.5)
 wall_y(YT, Y1, -XW + 0.15, FU, CU, 0.3, EXT, INT, [
-    (-20.4, -16.4, *win_u), (-15.4, -11.4, *win_u), (-10.4, -6.6, *win_u), (-4.5, 4.5, *win_u), (7.5, 14.5, *win_u), (18.5, 20.5, 8.6, 9.5)])
+    (-20.4, -16.4, *win_u), (-15.4, -11.4, *win_u), (-10.4, -6.6, *win_u), (-4.5, 4.5, *win_u), (7.5, 14.5, *win_u), (18.5, 20.5, 8.6, 9.5)], oneway=(-1, -6.0))
 wall_y(YT, Y1, XW - 0.15, FU, CU, 0.3, INT, EXT, [
-    (-20.4, -16.4, *win_u), (-15.4, -11.4, *win_u), (-10.4, -6.6, *win_u), (-4.5, 4.5, *win_u), (7.5, 14.5, *win_u), (18.0, 24.0, 8.3, 9.5)])
+    (-20.4, -16.4, *win_u), (-15.4, -11.4, *win_u), (-10.4, -6.6, *win_u), (-4.5, 4.5, *win_u), (7.5, 14.5, *win_u), (18.0, 24.0, 8.3, 9.5)], oneway=(1, -6.0))
 wall_x(-XW, XW, Y1 - 0.15, FU, CU, 0.3, INT, EXT)
 # terraço: guarda-corpos (abertura central para a passarela)
 rail_x(-XW + 0.1, -2.0, Y0 + 0.08, FU)
@@ -798,12 +843,12 @@ for sx in (-1, 1):
                 chair('fabric')
     with at(sx * 7.05, -21.6, FU):
         plant_tall(1.7)
-    with at(sx * 3.0, -21.55, FU):
-        planter(1.6, 0.6)
+    with at(sx * 3.0, -21.75, FU):
+        planter()
 
 # paredes internas do 1º andar
 wall_x(-XW + 0.3, XW - 0.3, -6.0, FU, CU, 0.2, 'walnut', INT, [(-1.4, 1.4, FU, 2.8 + FU)], glass=False)
-wall_y(-6.0, Y1 - 0.3, -1.4, FU, CU, 0.15, INT, INT, [(-2.0, -0.82, FU, FU + DH), (8.0, 9.18, FU, FU + DH), (18.0, 19.18, FU, FU + DH), (9.6, 15.4, FU + 0.9, FU + 2.4)])
+wall_y(-6.0, Y1 - 0.3, -1.4, FU, CU, 0.15, INT, INT, [(-2.0, -0.82, FU, FU + DH), (8.0, 9.18, FU, FU + DH), (18.0, 19.18, FU, FU + DH), (9.6, 15.4, FU + 0.9, FU + 2.4)], oneway=(1, -99))
 wall_y(-6.0, Y1 - 0.3, 1.4, FU, CU, 0.15, INT, INT, [(-2.0, -0.82, FU, FU + DH), (8.0, 9.18, FU, FU + DH), (18.0, 19.18, FU, FU + DH)])
 for y in (6.0, 16.0):
     wall_x(-XW + 0.3, -1.475, y, FU, CU, 0.15, INT, INT)
@@ -824,19 +869,18 @@ with at(5.4, -9.0, FU):           # balcão do café
     G.box(-2.0, -0.41, 0.05, 2.0, -0.4, 0.1, 'led_yellow')
     text('CAFÉ', 0, -0.42, 0.5, 0.3, 'sign_yellow', depth=0.008)
     prop('ex_mp_h_acc_coffeemachine_01', -0.65, 0.0, 1.13)
-    prop('prop_vend_coffe_01', 1.6, 1.0)
     G.box(0.4, -0.25, 1.13, 1.2, 0.25, 1.5, 'glass')                # vitrine de doces
     for i in range(3):
         G.blob(0.55 + i * 0.25, 0, 1.2, 0.08, 0.08, 0.05, 'orange', seg=8, rings=3)
     for sx in (-1.4, -0.5, 0.5, 1.4):
         prop('prop_bar_stool_01', sx, -0.85)
 G.box(4.0, -6.12, FU + 1.2, 7.4, -6.1, FU + 2.3, 'dark')            # menu
-G.quad_uv([(4.1, -6.125, FU + 1.25), (7.3, -6.125, FU + 1.25), (7.3, -6.125, FU + 2.25), (4.1, -6.125, FU + 2.25)], 'screen2')
+G.quad_uv([(4.1, -6.125, FU + 1.25), (7.3, -6.125, FU + 1.25), (7.3, -6.125, FU + 2.25), (4.1, -6.125, FU + 2.25)], 'menu')
 for tx, ty in ((-5.2, -18.0), (-5.2, -13.2), (-1.6, -16.0), (1.8, -12.0), (5.2, -16.5)):
     with at(tx, ty, FU):
         round_table(0.42)
         for a in (0, 120, 240):
-            with at(0.75 * math.cos(math.radians(a)), 0.75 * math.sin(math.radians(a)), 0, 90 + a):
+            with at(0.75 * math.cos(math.radians(a)), 0.75 * math.sin(math.radians(a)), 0, a - 90):
                 chair('fabric' if a else 'leather')
     pendant(tx, ty, CU, 1.3, 'yellow')
 with at(-6.8, -8.6, FU, 90):
@@ -849,6 +893,8 @@ for px, py in ((-7.05, -20.2), (7.05, -20.2), (-7.05, -6.75), (2.05, -6.75)):
 for lx, ly in ((-4.0, -17.0), (4.0, -17.0), (0, -10.0), (-5.0, -9.0), (5.0, -9.5)):
     light(lx, ly, CU - 0.4, (1.0, 0.9, 0.75), 3.5, 9.0)
 text('LOUNGE CAPITAL', 0, -6.12, FU + 2.95, 0.3, 'sign_yellow', depth=0.02)
+with at(-XW + 0.3, -15.9, FU, 90):          # máquina de café: parede cheia entre duas janelas, longe do balcão
+    prop('prop_vend_coffe_01', 0, back_y('prop_vend_coffe_01'))
 
 # ---------- DIRETORIA (oeste)
 with at(-4.6, 2.6, FU, 180):
@@ -891,10 +937,7 @@ ceiling_panels(-6.8, 7.0, -2.0, 15.0, CU, 2, 3)
 # ---------- SANITÁRIOS (1º andar, oeste)
 for i in range(3):
     with at(-7.68, 16.9 + i * 1.55, FU, 90):
-        box(-0.75, -1.55, 0.15, -0.72, 0.0, 2.0, 'dark', 'WOOD_SOLID_POLISHED')
-        box(0.72, -1.55, 0.15, 0.75, 0.0, 2.0, 'dark', 'WOOD_SOLID_POLISHED')
-        with at(0, -0.4, 0, 0):
-            toilet()
+        stall()
 with at(-1.8, 22.9, FU, -90):
     sink_counter(2.6)
 light(-4.5, 20.5, CU - 0.4, (0.95, 0.97, 1.0), 2.5, 6.0)
@@ -957,7 +1000,7 @@ for ly in (0.0, 10.0, 19.0):
 for fy, mk in ((3.0, 'art2'), (13.0, 'art1')):
     with at(1.32, fy, FU + 1.4, -90):
         frame(1.2, 0.8, mk)
-with at(-1.0, 22.9, FU):
+with at(-0.8, 22.9, FU):
     plant_small()
 
 # ================================================================== EXTERIOR
@@ -1094,17 +1137,22 @@ for sx in (-1, 1):
          (p0[0], LA[1], p0[1]), (p1[0], LA[1], p1[1]), (p1[0], LB[0], p1[1]), (p0[0], LB[0], p0[1])]
     G.hexa(D, 'white'); C.hexa(D, 'CONCRETE')
     rail_y(LA[0] - 0.05, LB[1] + 0.05, xl - sx * 0.05, ZL)
+    rail_x(min(xb, xl), max(xb, xl), LA[0] - 0.05, ZL)                  # patamar: lado da rua
+    rail_x(min(xb, xl), max(xb, xl), LB[1] + 0.05, ZL)                  # patamar: lado do prédio
     box(min(xa, xb), LA[0] - 0.06, -0.35, max(xa, xb), LB[1] + 0.06, 0.12, {'+z': 'paver', 'all': 'white'}, 'CONCRETE')   # base
     box(xa - sx * 0.35, LA[0] - 0.06, -0.35, xa, LB[1] + 0.06, -0.05, {'+z': 'paver', 'all': 'white'}, 'CONCRETE')     # degrau
     light(sx * 6.0, -31.2, FU + 1.0, (1.0, 0.9, 0.75), 2.0, 6.0)
 
 # ---------- área externa: floreiras, bancos, balizadores, bandeiras
+# altura da calçada do jogo em cada floreira (lida pelo verify_locadora.py; a calçada não é plana)
+PLANTER_Z = {(-1, 'f'): 0.07, (1, 'f'): 0.10, (-1, -24.0): 0.13, (-1, -16.0): 0.10, (-1, -3.5): 0.13,
+             (1, -24.0): 0.20, (1, -16.0): 0.20, (1, -3.5): 0.20}
 for sx in (-1, 1):
-    with at(sx * 5.0, -27.6, 0.0):
-        planter(3.0, 0.8)
-    for y in (-24.0, -16.0, -5.5):     # longe das portas laterais (folhas abrem para fora)
-        with at(sx * (XW + 0.45), y, 0.0, 90):
-            planter(3.4, 0.6)
+    with at(sx * 5.0, -27.6, PLANTER_Z[(sx, 'f')]):
+        planter()
+    for y in (-24.0, -16.0, -3.5):     # longe das portas laterais (folhas abrem para fora) e do banco
+        with at(sx * (XW + 0.7), y, PLANTER_Z[(sx, y)], 90 * sx):
+            planter()
     for i in range(4):
         with at(sx * (2.9 + i * 1.3), -34.6, 0.0):
             bollard()
@@ -1235,6 +1283,19 @@ import json  # noqa: E402  (planta de conferência: props + paredes de colisão,
 with open(os.path.join(OUT, 'props.json'), 'w') as fh:
     json.dump({'props': [(n, list(v), math.degrees(y)) for n, v, y in PROPS], 'bb': GP.BB,
                'col': [[C.V[i] for i in f] for f in C.F]}, fh)
+# posições "oficiais" dos props (o cliente prende cada um no lugar: ninguém derruba bebedouro, cadeira...)
+FREE = ('apa_p_mp_door_04', 'ch_prop_ch_toilet_door_beam')        # portas continuam abrindo
+_lua = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'game', 'resources', '[spc-maps]',
+                    'spc_locadora', 'client', 'props_data.lua')
+with open(_lua, 'w', encoding='utf-8', newline='\n') as fh:
+    fh.write('-- GERADO por tools/mapgen/locadora.py — não editar à mão.\n')
+    fh.write('-- Props do GTA colocados no ymap do prédio: modelo, posição no mundo e heading. Portas ficam de fora.\n')
+    fh.write('SPCLocadoraProps = {\n')
+    for n, lp, lyaw in PROPS:
+        if n in FREE: continue
+        wp = W3 @ lp
+        fh.write("    { '%s', %.3f, %.3f, %.3f, %.2f },\n" % (n, wp.x, wp.y, wp.z, math.degrees(YAW + lyaw) % 360.0))
+    fh.write('}\n')
 emin = Vector((min(c.x for c in corners), min(c.y for c in corners), min(c.z for c in corners)))
 emax = Vector((max(c.x for c in corners), max(c.y for c in corners), max(c.z for c in corners)))
 smin = emin - Vector((LOD, LOD, LOD)); smax = emax + Vector((LOD, LOD, LOD))

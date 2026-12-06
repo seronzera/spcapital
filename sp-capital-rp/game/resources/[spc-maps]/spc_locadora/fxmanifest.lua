@@ -4,7 +4,7 @@ game 'gta5'
 name 'spc_locadora'
 description 'Prédio da Locadora Capital no aeroporto (mapa gerado por tools/mapgen/locadora.py)'
 author 'SP Capital RP'
-version '1.0.0'
+version '1.5.0'
 
 this_is_a_map 'yes'
 
@@ -12,8 +12,16 @@ this_is_a_map 'yes'
 data_file 'DLC_ITYP_REQUEST' 'stream/spc_locadora.ytyp'
 
 shared_script 'shared/locadora_core.lua'
-client_script 'client/main.lua'
+client_scripts {
+    '@spc_rental/shared/config.lua',   -- carros e preços mostrados nas TVs (mesma fonte da tela de aluguel)
+    'client/props_data.lua',           -- gerado por tools/mapgen/locadora.py
+    'client/main.lua',
+    'client/props_lock.lua',
+    'client/screens.lua',
+}
+files { 'html/screen.html' }
 
 dependencies {
     'ox_target',
+    'spc_rental',
 }

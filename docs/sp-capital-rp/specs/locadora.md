@@ -1,6 +1,6 @@
 # Spec: Locadora de veículos do aeroporto (`spc_rental`)
 
-**Status:** APROVADO (dono, 2026-12-06) · **Versão:** 1.1 (prédio próprio) · **Fase:** F2 · **Prioridade:** P0
+**Status:** APROVADO (dono, 2026-12-06) · **Versão:** 1.5 (prédio próprio) · **Fase:** F2 · **Prioridade:** P0
 **Pedido do dono (2026-12-06):** locadora na frente do aeroporto; o jogador escolhe o carro e por quanto tempo;
 carro melhor e mais tempo = mais caro; carros de nível baixo e médio; o dinheiro inicial dá para qualquer das 3 opções.
 
@@ -109,3 +109,16 @@ Gerado por código (`tools/mapgen/locadora.py`, Blender + Sollumz), sem nenhum a
   quadros/TV/quadro branco que estavam em cima de janelas; cerca-viva do jogo (`ap1_03_hedge_cut_02`,
   `ap1_03_nuhedges08`, sem colisão) colada nas portas laterais agora escondida; floreira e banco externos
   realinhados; base da escada até a calçada com um degrau.
+- **v1.5 (3º teste do dono, 2026-12-06):** tudo branco — porcelanato branco polido (`spec.sps`, com brilho) em
+  todos os pisos internos, paredes, forro, colunas, balcões e armários brancos (fim das texturas listradas).
+  **Vidro das salas espelhado por fora** (contratos, sanitários, vistoria, copa, depósito, diretoria, reunião, VIP,
+  descanso, arquivo): de dentro se vê tudo, de fora só reflexo; fachadas da entrada (térreo e 1º) e lounge
+  continuam transparentes dos dois lados. **Objetos presos:** `client/props_lock.lua` congela no lugar todos os
+  props do GTA do prédio (lista gerada em `client/props_data.lua`), sem dano nem quebra; portas continuam abrindo.
+  **Telas animadas:** TVs, totem e cardápio do café mostram `html/screen.html` (DUI, ciclo de 10 s: marca → 3 carros
+  com categoria, preço/hora e barras → "Alugue no balcão"); carros e preços vêm do `spc_rental/shared/config.lua`.
+  Plantas e floreiras trocadas por plantas de vaso do GTA; banheiros com bancada branca, cubas de apoio, espelho
+  grande com moldura e LED, saboneteiras, papel-toalha, lixeira e **portas nas cabines**; guarda-corpo de vidro nos
+  patamares das escadas; máquina de café numa parede livre do lounge; tirados a barra solta do pódio e o
+  porta-folhetos. Cadeiras do café viradas para a mesa. Conferências novas no `verify_locadora.py`: assento virado
+  para a mesa e beirada alta sem proteção. Não há mictório no catálogo do GTA (fica sem).

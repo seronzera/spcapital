@@ -162,3 +162,18 @@ Para voltar: `/liberar 1` no Discord (ou `UPDATE accounts SET whitelist_status='
 - Última rodada: **0 problemas**; fotos conferidas. Atendente do aluguel mudou para a metade oeste do balcão
   (`Counter` no `spc_rental` atualizado). Servidor reiniciado; recursos sobem sem erro. Testes Lua: 90 passando.
 - ⏳ Em jogo (dono): reconectar e andar pelo prédio; alugar um carro (balcão da esquerda).
+
+## Prédio da locadora — v1.5, pedidos do 3º teste do dono (2026-12-06)
+- Plano: `docs/sp-capital-rp/plano-locadora-v1.5.md` (11 itens, todos feitos).
+- Cadeiras do café viradas para a mesa (+ conferência nova "assento virado para a mesa": 36 assentos ok).
+- Objetos presos: `client/props_lock.lua` congela os 200 props do prédio (posições em `client/props_data.lua`,
+  gerado); portas continuam abrindo.
+- Telas: TVs, totem e cardápio com animação de 10 s (`html/screen.html`, DUI) com os carros/preços do `spc_rental`.
+  Foto do carro vem de `docs.fivem.net/vehicles/<modelo>.webp`; sem internet aparece um desenho de sedã.
+- Plantas e floreiras novas (plantas de vaso do GTA); vidro nos patamares das escadas (+ conferência "beirada sem
+  proteção"); banheiro com bancada, cubas, espelho com LED, saboneteira, papel-toalha, lixeira e portas nas cabines.
+- Tudo branco, piso porcelanato brilhante, sem texturas listradas; vidro das salas espelhado por fora.
+- Máquina de café numa parede livre do lounge; barra solta do pódio e porta-folhetos removidos.
+- Verificador: **0 problemas**; fotos conferidas. Servidor reiniciado, recursos sobem sem erro. Testes Lua: 90 passando.
+- ⏳ Em jogo (dono): empurrar móveis (não podem mexer), olhar as TVs/totem, os vidros por fora e por dentro,
+  banheiros e o brilho do piso.

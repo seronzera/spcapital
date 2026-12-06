@@ -250,7 +250,8 @@ for fz, doors in ((0.0, ((-1, 2.05), (-1, 11.55), (-1, 18.55), (-1, 22.45), (1, 
 
 # ------------------------------------------------------------------ 2. props: na parede, flutuando, empilhados
 WALL_OK = ('ex_mp_h_acc_artwalll_02', 'ex_mp_h_acc_artwallm_02', 'ex_mp_h_acc_artwallm_03', 'ex_prop_ex_tv_flat_01',
-           'ex_mp_h_lit_lightpendant_01', 'apa_p_mp_door_04')
+           'ex_mp_h_lit_lightpendant_01', 'apa_p_mp_door_04', 'prop_soap_disp_01', 'prop_handdry_01')
+ON_WALL = ('ex_mp_h_acc_artwall', 'ex_prop_ex_tv_flat_01', 'prop_soap_disp_01', 'prop_handdry_01')
 ON_TOP = ('ex_prop_monitor_01_ex', 'prop_keyboard_01a', 'ex_mp_h_acc_coffeemachine_01', 'prop_microwave_1')
 mine = [(n, p, y, PROP_BB[n]) for n, p, y in PROPS]
 for i, (n, p, y, bb) in enumerate(mine):
@@ -286,7 +287,7 @@ for i in range(len(mine)):
 
 # quadros e TVs: atrás deles tem que ter parede, não vidro de janela
 for n, p, y, bb in mine:
-    if not (n.startswith('ex_mp_h_acc_artwall') or n == 'ex_prop_ex_tv_flat_01'): continue
+    if not n.startswith(ON_WALL): continue
     c = p + Matrix.Rotation(y, 3, 'Z') @ Vector((0, 0, (bb[0][2] + bb[1][2]) / 2))
     back = Matrix.Rotation(y, 3, 'Z') @ Vector((0, 1, 0))
     for dx in (-0.4, 0.0, 0.4):
@@ -295,6 +296,73 @@ for n, p, y, bb in mine:
         if h[0] is None or 'GLASS' in COL_MAT[h[2]].upper():
             rep('PAREDE_VIDRO', '%s em %s está pendurado %s' % (n, L(p), 'no vazio' if h[0] is None else 'em cima de uma janela'))
             break
+
+# assentos: cadeira perto de mesa tem que estar virada para ela (frente dos props = -Y)
+SEATS = ('ex_mp_h_din_chair_08', 'ex_mp_h_din_chair_12', 'ex_prop_offchair_exec_01', 'ex_prop_offchair_exec_04')
+TABLES = ('ex_mp_h_din_table_04', 'prop_table_07', 'prop_office_desk_01', 'h4_prop_office_desk_01',
+          'm24_1_prop_m41_officedesk_01a', 'ex_mp_h_yacht_coffee_table_01')
+
+
+def center(n, p, y, bb):
+    return p + Matrix.Rotation(y, 3, 'Z') @ Vector([(bb[0][i] + bb[1][i]) / 2 for i in range(3)])
+
+
+n_seat = 0
+for n, p, y, bb in mine:
+    if n not in SEATS: continue
+    c = center(n, p, y, bb); best = None
+    for tn, tp, ty, tbb in mine:
+        if tn not in TABLES: continue
+        tc = center(tn, tp, ty, tbb)
+        d = Vector((tc.x - c.x, tc.y - c.y, 0))
+        if abs(tc.z - c.z) < 0.8 and d.length < 1.4 and (best is None or d.length < best.length): best = d
+    if best is None or best.length < 0.05: continue
+    n_seat += 1
+    fwd = Matrix.Rotation(y, 3, 'Z') @ Vector((0, -1, 0))
+    ang = math.degrees(fwd.angle(best.normalized()))
+    if ang > 60:
+        rep('ASSENTO_VIRADO', '%s em %s está %.0f° fora da direção da mesa' % (n, L(p), ang))
+print('CHECK assentos conferidos:', n_seat)
+
+# beiradas: piso alto (terraço, passarela, patamar, 1º andar) sem parede/guarda-corpo onde cai mais de 0,6 m
+n_edge, edges = 0, []
+for ix in range(-24, 25):
+    for iy in range(-112, 55):
+        lx, ly = ix * 0.5 + 0.25, iy * 0.5 + 0.25     # fora das bordas exatas das lajes
+        for ztop in (FU + 0.6, ZL + 0.3):
+            o = W3 @ Vector((lx, ly, ztop))
+            h = BVH_COL.ray_cast(o, Vector((0, 0, -1)), 0.9 if ztop > FU else 0.5)
+            if h[0] is None or h[1].z < 0.7: continue
+            if 'METAL' in COL_MAT[h[2]].upper(): continue            # topo de viga/caixa metálica não é piso
+            z0 = h[0].z; zl = (W3i @ h[0]).z
+            if not (FU - 0.7 < zl < FU + 0.5 or abs(zl - ZL) < 0.1): continue
+            # tem teto/espaço para uma pessoa? (exclui tampos e caixas)
+            up = BVH_COL.ray_cast(h[0] + Vector((0, 0, 0.05)), Vector((0, 0, 1)), 1.8)
+            if up[0] is not None: continue
+            n_edge += 1
+            for a in range(8):
+                d = Matrix.Rotation(YAW + a * math.pi / 4, 3, 'Z') @ Vector((1, 0, 0))
+                q = h[0] + d * 0.35 + Vector((0, 0, 0.3))
+                hd = BVH_COL.ray_cast(q, Vector((0, 0, -1)), 0.9)
+                hg = BVH_GCOL.ray_cast(q, Vector((0, 0, -1)), 0.9)
+                if hd[0] is not None or hg[0] is not None: continue          # piso continua (ou degrau pequeno)
+                blocked = False
+                for zz in (0.3, 0.9):
+                    s0 = h[0] + Vector((0, 0, zz))
+                    for bvh in (BVH_COL, BVH_GCOL):
+                        if bvh.ray_cast(s0, d, 0.5)[0] is not None: blocked = True
+                # faixa estreita do lado de fora de um guarda-corpo (topo de viga): ninguém chega lá
+                if not blocked and BVH_COL.ray_cast(h[0] + Vector((0, 0, 0.5)), -d, 0.6)[0] is not None:
+                    blocked = True
+                if not blocked:
+                    edges.append((W3i @ h[0], a))
+                    break
+print('CHECK pontos de piso alto conferidos:', n_edge)
+seen = []
+for e, a in edges:
+    if any((e - s).length < 2.0 for s in seen): continue
+    seen.append(e)
+    rep('BEIRADA', 'piso alto sem proteção perto de (%.1f, %.1f, %.2f), queda para %d°' % (e.x, e.y, e.z, a * 45))
 
 # ------------------------------------------------------------------ 3. portas: abrem para algum lado?
 for n, p, y, bb in mine:

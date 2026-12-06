@@ -194,3 +194,61 @@ def grass():
 
 def soil():
     return solid(128, rgb('3b2a1e'), 0.15, 16)
+
+
+# ---------------------------------------------------------------- v1.5: branco, porcelanato polido, vidros, telas
+def porcelain():
+    """Porcelanato branco polido 1,2 x 1,2 m (uma placa por textura), veios bem leves e rejunte fino."""
+    n = noise(S, S, 2, 4, seed=21); v = noise(S, S, 6, 4, seed=22)
+    base = rgb('f4f4f2')[None, None] * (0.985 + 0.02 * n[..., None])
+    vein = np.abs(np.sin(np.arange(S)[None, :] * 0.012 + np.arange(S)[:, None] * 0.007 + 7 * v)) < 0.025
+    base[vein] *= 0.965
+    base[:2, :, :] = rgb('d9d9d6'); base[:, :2, :] = rgb('d9d9d6')
+    return np.clip(base, 0, 1)
+
+
+def porcelain_spec():
+    img = np.ones((64, 64, 3)) * 0.95
+    img[:1, :, :] = 0.2; img[:, :1, :] = 0.2           # rejunte fosco
+    return img
+
+
+def white_wall():
+    return solid(256, rgb('f6f6f4'), 0.008, 5)
+
+
+def white_gloss():
+    """Marcenaria branca laqueada (armários, balcões): liso, com leve variação."""
+    return solid(128, rgb('f7f7f5'), 0.006, 3)
+
+
+def glass_out():
+    """Vidro espelhado visto de fora: azul-acinzentado escuro com reflexo de céu em degradê."""
+    y = np.linspace(0, 1, S)[:, None, None]
+    top, bot = rgb('7d93a3'), rgb('26323c')
+    img = top[None, None] * (1 - y) + bot[None, None] * y
+    n = noise(S, S, 3, 3, seed=31)
+    img = img * (0.95 + 0.08 * n[..., None])
+    band = (np.abs(np.arange(S)[None, :] - np.arange(S)[:, None] * 0.6 - 140) < 22)
+    img[band] = img[band] * 0.8 + 0.2 * rgb('dfe8ee')
+    return np.clip(img, 0, 1)
+
+
+def mirror():
+    """Espelho: claro, frio, com reflexos diagonais suaves."""
+    y = np.linspace(0, 1, S)[:, None, None]
+    img = np.broadcast_to(rgb('dfe6ea')[None, None] * (1 - 0.25 * y) + rgb('b9c4ca')[None, None] * 0.25 * y, (S, S, 3)).copy()
+    for off, w, a in ((60, 30, 0.10), (150, 12, 0.08), (330, 40, 0.07)):
+        band = np.abs(np.arange(S)[None, :] - np.arange(S)[:, None] * 0.8 - off) < w
+        img[band] = img[band] * (1 - a) + a
+    return np.clip(img, 0, 1)
+
+
+def screen_default(w=512, h=256, portrait=False):
+    """Tela de reserva (antes da animação carregar): fundo preto, faixa amarela e a marca."""
+    if portrait: w, h = h, w
+    img = np.zeros((h, w, 3)) + rgb('0c0d10')[None, None]
+    yy = np.linspace(0, 1, h)[:, None, None]
+    img = img * (1 - 0.4 * yy) + rgb('1d2128')[None, None] * 0.4 * yy
+    img[int(h * 0.62):int(h * 0.62) + max(2, h // 60), int(w * 0.12):int(w * 0.88), :] = rgb('ffc72c')
+    return img

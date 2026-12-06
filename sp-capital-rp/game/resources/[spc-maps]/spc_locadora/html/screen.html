@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<!-- Telas da Locadora Capital (TVs, totem e cardápio do café). Mostrada no jogo via DUI (client/screens.lua).
+     Modo pela URL: screen.html?m=tv | totem | menu. Carros e preços chegam do spc_rental (SendDuiMessage). -->
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 100%; height: 100%; overflow: hidden; background: #0b0c0f; color: #fff;
+    font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif; }
+  .scene { position: absolute; inset: 0; opacity: 0; transition: opacity .45s ease; display: flex; }
+  .scene.on { opacity: 1; }
+  .bg { position: absolute; inset: 0; background:
+      radial-gradient(ellipse at 75% 40%, #2a2f38 0%, #101217 55%, #08090b 100%); }
+  .stripe { position: absolute; left: 0; bottom: 9%; height: 1.2vh; width: 0; background: #ffc72c; transition: width 1.2s cubic-bezier(.2,.8,.2,1); }
+  .on .stripe { width: 100%; }
+  .brand { margin: auto; text-align: center; z-index: 1; }
+  .brand .l1 { font-weight: 800; letter-spacing: .5vw; font-size: 9vh; transform: translateY(3vh); opacity: 0; transition: all .8s ease .15s; }
+  .brand .l2 { font-weight: 800; letter-spacing: 1.2vw; font-size: 6vh; color: #ffc72c; transform: translateY(3vh); opacity: 0; transition: all .8s ease .4s; }
+  .brand .l3 { margin-top: 3vh; font-size: 3.4vh; color: #c9ced6; opacity: 0; transition: opacity .8s ease .9s; }
+  .on .brand .l1, .on .brand .l2 { transform: none; opacity: 1; } .on .brand .l3 { opacity: 1; }
+
+  .car { width: 100%; height: 100%; position: relative; }
+  .car .img { position: absolute; right: 2%; top: 14%; width: 58%; height: 64%; display: flex; align-items: center; justify-content: center;
+    transform: translateX(12%); opacity: 0; transition: all .9s cubic-bezier(.2,.8,.2,1); }
+  .car .img img, .car .img svg { max-width: 100%; max-height: 100%; filter: drop-shadow(0 2vh 2vh rgba(0,0,0,.6)); }
+  .on .car .img { transform: none; opacity: 1; }
+  .car .floor { position: absolute; right: 6%; width: 50%; top: 74%; height: 5%; border-radius: 50%;
+    background: radial-gradient(ellipse, rgba(255,199,44,.35), rgba(255,199,44,0) 70%); }
+  .car .info { position: absolute; left: 5%; top: 12%; width: 40%; }
+  .tier { display: inline-block; background: #ffc72c; color: #111; font-weight: 800; font-size: 3.4vh; padding: .6vh 1.6vh; border-radius: .6vh; }
+  .name { font-size: 6.4vh; font-weight: 800; margin-top: 2vh; line-height: 1.05; }
+  .blurb { font-size: 3vh; color: #c9ced6; margin-top: 1.4vh; }
+  .price { margin-top: 3vh; font-size: 4vh; color: #aeb4bd; }
+  .price b { font-size: 9vh; color: #fff; font-weight: 800; }
+  .bars { margin-top: 2.4vh; }
+  .bar { display: flex; align-items: center; font-size: 2.6vh; color: #aeb4bd; margin-top: 1vh; }
+  .bar span { width: 32%; } .bar i { flex: 1; height: 1.2vh; background: #2a2e36; border-radius: 1vh; overflow: hidden; }
+  .bar i em { display: block; height: 100%; width: 0; background: #ffc72c; transition: width 1.2s ease .5s; }
+  .cta { margin: auto; text-align: center; z-index: 1; }
+  .cta h1 { font-size: 7vh; font-weight: 800; } .cta h1 em { color: #ffc72c; font-style: normal; }
+  .chips { margin-top: 3vh; display: flex; gap: 2vh; justify-content: center; }
+  .chip { border: .3vh solid #ffc72c; border-radius: 4vh; padding: 1vh 3vh; font-size: 3.6vh; font-weight: 700; opacity: 0; transform: scale(.8); transition: all .5s ease; }
+  .on .chip { opacity: 1; transform: none; } .on .chip:nth-child(2) { transition-delay: .2s; } .on .chip:nth-child(3) { transition-delay: .4s; }
+  .cta p { margin-top: 3vh; font-size: 3.2vh; color: #c9ced6; }
+  .dots { position: absolute; bottom: 3%; left: 0; right: 0; display: flex; justify-content: center; gap: 1vh; z-index: 2; }
+  .dots b { width: 1.2vh; height: 1.2vh; border-radius: 50%; background: #3a3f48; } .dots b.on { background: #ffc72c; }
+
+  /* totem (retrato) */
+  body.totem .car .img { top: 10%; right: 5%; width: 90%; height: 34%; }
+  body.totem .car .floor { top: 40%; right: 15%; width: 70%; }
+  body.totem .car .info { top: 50%; left: 7%; width: 86%; }
+  body.totem .brand .l1 { font-size: 5vh; } body.totem .brand .l2 { font-size: 3.6vh; }
+  body.totem .name { font-size: 4.4vh; } body.totem .price b { font-size: 6vh; }
+  body.totem .tier { font-size: 2.4vh; } body.totem .blurb, body.totem .bar { font-size: 2vh; }
+  body.totem .cta h1 { font-size: 4.4vh; padding: 0 5%; } body.totem .chips { flex-direction: column; align-items: center; }
+  body.totem .chip { font-size: 2.6vh; } body.totem .cta p { font-size: 2.2vh; padding: 0 6%; }
+
+  /* cardápio do café */
+  .menu { display: flex; width: 100%; height: 100%; align-items: center; padding: 0 4%; gap: 4%; position: relative; z-index: 1; }
+  .menu .title { font-size: 13vh; font-weight: 800; color: #ffc72c; line-height: 1; }
+  .menu .title small { display: block; font-size: 6vh; color: #c9ced6; font-weight: 600; margin-top: 2vh; }
+  .menu ul { list-style: none; columns: 2; column-gap: 6vh; flex: 1; }
+  .menu li { font-size: 7.4vh; padding: 1.2vh 0; border-bottom: .3vh solid #2a2e36; opacity: .35; transition: opacity .6s; }
+  .menu li.hi { opacity: 1; color: #fff; }
+  .menu .free { position: absolute; right: 4%; bottom: 7%; font-size: 6vh; color: #ffc72c; font-weight: 700; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+const MODE = (new URLSearchParams(location.search).get('m') || 'tv');
+document.body.classList.add(MODE);
+let CARS = [
+  { model: 'asea', tier: 'Econômico', name: 'Declasse Asea', perHour: 15000, stats: { speed: 35, accel: 30, brake: 35 }, blurb: 'Simples e barato.' },
+  { model: 'premier', tier: 'Conforto', name: 'Declasse Premier', perHour: 25000, stats: { speed: 55, accel: 52, brake: 55 }, blurb: 'Sedã honesto para rodar a cidade.' },
+  { model: 'tailgater', tier: 'Executivo', name: 'Obey Tailgater', perHour: 40000, stats: { speed: 76, accel: 72, brake: 70 }, blurb: 'Firme, rápido e confortável.' },
+];
+let MAXDISC = 20;
+const root = document.getElementById('root');
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const brl = c => 'R$ ' + Math.round(c / 100).toLocaleString('pt-BR');
+// silhueta de sedã (se a foto do carro não carregar)
+const SIL = '<svg viewBox="0 0 400 150" xmlns="http://www.w3.org/2000/svg"><path d="M20 105 L40 80 Q70 70 110 66 L150 40 Q170 30 220 30 L270 32 Q300 36 325 62 L365 72 Q385 78 385 98 L385 108 L20 110 Z" fill="#c9ced6"/><path d="M160 46 L215 38 L262 40 L290 64 L150 66 Z" fill="#2a2f38"/><circle cx="95" cy="110" r="24" fill="#111"/><circle cx="95" cy="110" r="11" fill="#777"/><circle cx="315" cy="110" r="24" fill="#111"/><circle cx="315" cy="110" r="11" fill="#777"/></svg>';
+
+function scenes() {
+  if (MODE === 'menu') {
+    return [`<div class="scene"><div class="bg"></div><div class="menu"><div class="title">CAFÉ<small>Lounge Capital</small></div>
+      <ul><li>Espresso</li><li>Cappuccino</li><li>Café com leite</li><li>Chocolate quente</li><li>Água e chá</li><li>Pão de queijo</li></ul>
+      <div class="free">Cortesia para clientes</div></div><div class="stripe"></div></div>`];
+  }
+  const out = [`<div class="scene"><div class="bg"></div><div class="brand"><div class="l1">LOCADORA</div><div class="l2">CAPITAL</div>
+    <div class="l3">Carros para alugar aqui no aeroporto</div></div><div class="stripe"></div></div>`];
+  for (const c of CARS) {
+    const s = c.stats || {};
+    out.push(`<div class="scene"><div class="bg"></div><div class="car">
+      <div class="floor"></div>
+      <div class="img"><img src="https://docs.fivem.net/vehicles/${esc(c.model)}.webp" onerror="this.outerHTML=SIL"></div>
+      <div class="info"><span class="tier">${esc(c.tier)}</span><div class="name">${esc(c.name)}</div>
+        <div class="blurb">${esc(c.blurb || '')}</div>
+        <div class="price"><b>${brl(c.perHour)}</b> /hora</div>
+        <div class="bars">${[['Velocidade', s.speed], ['Aceleração', s.accel], ['Freio', s.brake]].map(([k, v]) =>
+          `<div class="bar"><span>${k}</span><i><em data-w="${Number(v) || 0}"></em></i></div>`).join('')}</div>
+      </div></div><div class="stripe"></div></div>`);
+  }
+  out.push(`<div class="scene"><div class="bg"></div><div class="cta"><h1>Alugue no <em>balcão</em></h1>
+    <div class="chips"><span class="chip">1 hora</span><span class="chip">2 horas</span><span class="chip">4 horas · até ${MAXDISC}% off</span></div>
+    <p>Retirada no estacionamento ao lado · pagamento no débito</p></div><div class="stripe"></div></div>`);
+  return out;
+}
+
+let timer = null;
+function build() {
+  const list = scenes();
+  root.innerHTML = list.join('') + (list.length > 1 ? `<div class="dots">${list.map(() => '<b></b>').join('')}</div>` : '');
+  const els = [...root.querySelectorAll('.scene')], dots = [...root.querySelectorAll('.dots b')];
+  const per = 10000 / els.length;        // ciclo completo em 10 s
+  let i = 0;
+  const show = () => {
+    els.forEach((e, k) => {
+      const on = k === i; e.classList.toggle('on', on);
+      e.querySelectorAll('em[data-w]').forEach(b => { b.style.width = on ? b.dataset.w + '%' : '0'; });
+    });
+    dots.forEach((d, k) => d.classList.toggle('on', k === i));
+    if (MODE === 'menu') {
+      const li = [...root.querySelectorAll('.menu li')]; const t = Math.floor(Date.now() / 1700) % li.length;
+      li.forEach((l, k) => l.classList.toggle('hi', k === t));
+    }
+    i = (i + 1) % els.length;
+  };
+  clearInterval(timer); show();
+  timer = setInterval(show, MODE === 'menu' ? 1700 : per);
+}
+window.addEventListener('message', ev => {
+  const d = ev.data || {};
+  if (Array.isArray(d.cars) && d.cars.length) { CARS = d.cars; if (d.maxDiscount) MAXDISC = d.maxDiscount; build(); }
+});
+build();
+</script>
+</body>
+</html>
