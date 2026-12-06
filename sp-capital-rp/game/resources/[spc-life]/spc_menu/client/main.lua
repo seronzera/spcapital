@@ -45,6 +45,7 @@ local function openMenu()
     lib.registerContext({
         id = 'spc_menu', title = 'Menu de interação',
         options = {
+            { title = 'Celular', description = 'Tecla K', icon = 'mobile-screen', onSelect = cmd('celular') },
             { title = 'Mostrar documentos', description = 'Tecla F9', icon = 'id-card', onSelect = cmd('documentos') },
             { title = 'Emotes', description = 'Tecla F3', icon = 'person-walking', onSelect = cmd('menuemotes') },
             { title = 'Veículo', icon = 'car', arrow = true, onSelect = vehicleMenu },
@@ -67,6 +68,7 @@ local HELP = [[
 | **F1** | Menu de interação |
 | **F3** | Emotes (`/e nome`, **Y** cancela) |
 | **F9** | Mostrar documentos |
+| **K** | Celular (ligações, Zap, banco/PIX, 190/192, Desapega, GPS) |
 | **F10** | Esta ajuda |
 | **Alt** | Olhar/interagir com objetos e pessoas |
 | **X** | Mãos pra cima |

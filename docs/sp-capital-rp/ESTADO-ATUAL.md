@@ -99,7 +99,8 @@ sp-capital-rp/
 | Veículos, garagens, combustível, concessionária | ⏳ **próximo** (spec `specs/veiculos.md`) |
 | Vida básica (`[spc-life]`: mundo/clima, carro Z/L/G, /me, emotes F3, RG F9, menu F1, aparência) | ✅ código + testes · ⏳ testar no jogo |
 | `spc_ems` — ferimentos por parte do corpo, sangramento, caído (10 min / 3 min sem médico), SAMU (G), respawn no hospital com perdas e taxa R$ 4.000, médico reanima (R$ 3.000, bônus 40%), Dr. Plantão R$ 800, itens atadura/kit/analgésico/tala | ✅ código + testes · ⏳ testar no jogo |
-| Polícia/MDT/prisão, DETRAN, celular | ⏳ especificado, a implementar |
+| `spc_phone` — celular próprio (ADR-0011), tecla K: ligações por voz (pma-voice, anti-escuta), contatos, Zap, banco/PIX, 190/192/193, Desapega (R$ 50), GPS; migração `0007_phone` | ✅ código + testes · ⏳ testar no jogo |
+| Polícia/MDT/prisão, DETRAN | ⏳ especificado, a implementar |
 
 ### Testes (todos passando em 2026-12-05)
 | Suíte | Resultado | Comando (a partir de `sp-capital-rp/`) |

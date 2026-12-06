@@ -141,12 +141,12 @@ quando chegar a vez dele (regra do projeto: spec antes de código).
 
 | App | Estado | Prioridade |
 |---|---|---|
-| Ligações, contatos, mensagens ("Zap"), grupos | 📝 | ⭐ |
+| Ligações, contatos, mensagens ("Zap"), grupos | 🧪 (sem grupos) | ⭐ |
 | Banco + PIX, faturas/boletos, multas | 📝 | ⭐ |
-| 190 / 192 / 193 / mecânico / táxi / advogado | 📝 | ⭐ |
+| 190 / 192 / 193 / mecânico / táxi / advogado | 🧪 190/192/193 | ⭐ |
 | Câmera, galeria, selfie | 📝 | ➕ |
 | Rede social, fotos, vídeos curtos, namoro | ❌ | ➕ |
-| Classificados ("Desapega"), Mercado de veículos usados | 📝 | ➕ |
+| Classificados ("Desapega"), Mercado de veículos usados | 🧪 Desapega | ➕ |
 | GPS, garagem (onde está meu carro), casas (minhas chaves) | ❌ | ⭐ |
 | Empregos (vagas, ponto, salário), empresas (gerenciar funcionários) | ❌ | ➕ |
 | Notícias (Jornal da Capital), e-mail, notas, calculadora, relógio/alarme, música | ❌ | ➕ |

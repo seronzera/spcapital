@@ -243,3 +243,15 @@ Para testar (spec `hospital-sistema.md` §6):
 - [ ] Médico (grupo `ems`) com kit: alvo caído → ox_target **Reanimar** (cobra R$ 3.000, médico ganha R$ 1.200).
 - [ ] Recepção do Pillbox: NPC **Dr. Plantão** cura por R$ 800 (só sem médico online).
 - [ ] Sair do jogo caído e voltar → continua caído. `/reviver` do staff levanta.
+
+## Celular v1 (`spc_phone`) (2026-12-06) — ⏳ testar no jogo
+Migração `0007_phone` aplicada; servidor sobe com `spc_phone` sem erro; 121 testes Lua passando.
+Precisa do item `phone` (kit inicial). Para testar com 2 pessoas (spec `celular.md`):
+- [ ] **K** abre/fecha (Esc fecha). Sem o item `phone`: "Você não tem um celular".
+- [ ] Contatos: criar, editar, apagar. "Meu número" mostra o seu.
+- [ ] Ligar para o outro: toca, aviso "aperte K para atender"; atender junta a voz; desligar solta. 30 s sem atender = "Não atendeu".
+- [ ] Zap: mandar mensagem (chega na hora); mandar para quem saiu do jogo e ver depois. Contador de não lidas.
+- [ ] Banco: saldo, extrato, PIX para o número do outro.
+- [ ] Emergência 192 sem médico: "Ninguém disponível… Dr. Plantão". Com alguém no grupo: aviso + ponto no mapa.
+- [ ] Desapega: anunciar cobra R$ 50; apagar o próprio anúncio. GPS marca o destino.
+- [ ] F1 → Celular e F10 mostra a tecla K.
