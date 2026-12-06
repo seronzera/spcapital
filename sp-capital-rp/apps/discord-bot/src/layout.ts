@@ -6,6 +6,7 @@ export interface RoleDef { name: string; color: number; hoist?: boolean; mention
 
 /** De cima para baixo (ordem de hierarquia). `@everyone` = Visitante. */
 export const ROLES: RoleDef[] = [
+  { name: 'Fundador', color: 0xff9f1a, hoist: true, staff: true },
   { name: 'Diretoria', color: 0xf1c40f, hoist: true, staff: true },
   { name: 'Head', color: 0xe67e22, hoist: true, staff: true },
   { name: 'Dev', color: 0x9b59b6, hoist: true, staff: true },
