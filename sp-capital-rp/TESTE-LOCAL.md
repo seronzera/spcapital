@@ -203,3 +203,5 @@ Para voltar: `/liberar 1` no Discord (ou `UPDATE accounts SET whitelist_status='
 - Achados das fotos no jogo: vidro espelhado funciona (de fora é opaco, de dentro dá para ver a rua); mictórios,
   pias, plantas e móveis no lugar. A conferir: telas (TV/totem) mostram só a imagem padrão, não o conteúdo animado;
   espelho do banheiro aparece branco liso; ponto `copa` da câmera fica dentro de um objeto azul.
+- Correções (v1.6.1): telas num `spc_locadora.ytd` próprio (para a animação aparecer), espelho escuro, câmera da
+  copa saiu de dentro do galão de água. Servidor reiniciado 08:55; ⏳ conferir com novas fotos do jogo.

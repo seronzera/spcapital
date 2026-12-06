@@ -61,6 +61,7 @@ TEX = {  # chave: (shader, gerador, metros por repetição, emissivo)
     'tvscreen': ('emissive.sps', T.screen_default, 1, 2.0), 'menu': ('emissive.sps', T.screen_default, 1, 2.0),
     'totem': ('emissive.sps', lambda: T.screen_default(portrait=True), 1, 2.0),
 }
+SCREEN_TXD = ('tvscreen', 'menu', 'totem')   # ficam num .ytd próprio: o AddReplaceTexture (telas DUI) precisa achar o dicionário pelo nome
 SPEC = {'tile': (1.0, 160.0, 0.97), 'bath': (1.0, 160.0, 0.97), 'walnut': (0.6, 60.0, 0.9), 'oak': (0.6, 60.0, 0.9),
         'mirror': (1.0, 400.0, 0.98), 'ceramic': (1.0, 220.0, 0.97), 'chrome': (1.0, 500.0, 0.99), 'glass_out': (1.0, 300.0, 0.98)}
 MATS = {}
@@ -83,7 +84,7 @@ def make_material(key):
     for n in mat.node_tree.nodes:
         if isinstance(n, bpy.types.ShaderNodeTexImage):
             if n.name == 'DiffuseSampler':
-                n.image = img; n.texture_properties.embedded = True
+                n.image = img; n.texture_properties.embedded = key not in SCREEN_TXD
             elif n.name == 'SpecSampler' and key in SPEC:
                 sp = os.path.join(TEXDIR, f'{NAME}_{key}_s.dds')
                 if not os.path.exists(sp): write_dds(sp, T.porcelain_spec() if key in ('tile', 'bath') else T.flat('f0f0f0'))
@@ -1388,11 +1389,18 @@ bmin = Vector((min(xs), min(ys), min(zs))); bmax = Vector((max(xs), max(ys), max
 center = (bmin + bmax) / 2; radius = (bmax - bmin).length / 2
 LOD = 450.0
 arch = Archetype(name=NAME, type=ArchetypeType.BASE, flags=0, lod_dist=LOD, special_attribute=0, hd_texture_dist=150.0,
-                 texture_dictionary='', clip_dictionary='', drawable_dictionary='', physics_dictionary='',
+                 texture_dictionary=NAME, clip_dictionary='', drawable_dictionary='', physics_dictionary='',
                  bb_min=bmin, bb_max=bmax, bs_center=center, bs_radius=radius, asset_name=NAME,
                  asset_type=ArchetypeAssetType.DRAWABLE, extensions=[])
 targets = [AssetTarget(AssetFormat.NATIVE, AssetVersion.GEN9), AssetTarget(AssetFormat.NATIVE, AssetVersion.GEN8)]
 save_asset(AssetMapTypes(name=NAME, archetypes=[arch]), targets, Path(BUILD), NAME)
+from szio.gta5 import AssetTextureDictionary, EmbeddedTexture  # noqa: E402
+from szio.types import DataSource  # noqa: E402
+_tx = {}
+for _k in SCREEN_TXD:
+    _n = f'{NAME}_{_k}'; _im = bpy.data.images[_n]
+    _tx[_n] = EmbeddedTexture(_n, _im.size[0], _im.size[1], DataSource.create(Path(os.path.join(TEXDIR, _n + '.dds')), _n + '.dds'))
+save_asset(AssetTextureDictionary(textures=_tx), targets, Path(BUILD), NAME)
 qrot = Quaternion((0, 0, 1), YAW).conjugated()          # ymap guarda a rotação conjugada
 ent = Entity(archetype_name=NAME, position=ORIGIN.copy(), rotation=qrot, scale_xy=1.0, scale_z=1.0,
              flags=EntityFlags.CAST_STATIC_SHADOWS | EntityFlags.CAST_DYNAMIC_SHADOWS, guid=0x5C10CA01, parent_index=-1,

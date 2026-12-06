@@ -128,3 +128,7 @@ Gerado por código (`tools/mapgen/locadora.py`, Blender + Sollumz), sem nenhum a
   balcões de atendimento e do café, colunas, totem, TVs, bancadas da copa e do banheiro, divisórias das cabines e
   dos mictórios e pilares externos; rodapé grafite de 8 cm em todas as faces internas das paredes; texturas das
   peças lisas projetadas pela direção de cada face.
+- **v1.6.1 (2026-12-06, conferido com fotos do jogo):** as texturas das telas (`spc_locadora_tvscreen/_totem/_menu`)
+  saem num `spc_locadora.ytd` próprio e o modelo aponta para esse dicionário — sem isso o `AddReplaceTexture` não
+  achava as telas e a animação (DUI) não aparecia. Espelho do banheiro com textura cinza-azulada escura (o GTA não
+  reflete de verdade fora de interior MLO; a clara aparecia como quadro branco).

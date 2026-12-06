@@ -235,10 +235,11 @@ def glass_out():
 
 
 def mirror():
-    """Espelho: claro, frio, com reflexos diagonais suaves."""
+    """Espelho: o GTA não reflete de verdade fora de interior (MLO), então imita um: cinza-azulado escuro
+    (cor de vidro espelhado com o banheiro refletido), mais claro em cima, com faixas de brilho em diagonal."""
     y = np.linspace(0, 1, S)[:, None, None]
-    img = np.broadcast_to(rgb('dfe6ea')[None, None] * (1 - 0.25 * y) + rgb('b9c4ca')[None, None] * 0.25 * y, (S, S, 3)).copy()
-    for off, w, a in ((60, 30, 0.10), (150, 12, 0.08), (330, 40, 0.07)):
+    img = np.broadcast_to(rgb('8a979f')[None, None] * (1 - y) + rgb('4c575e')[None, None] * y, (S, S, 3)).copy()
+    for off, w, a in ((60, 30, 0.22), (150, 12, 0.16), (330, 40, 0.12)):
         band = np.abs(np.arange(S)[None, :] - np.arange(S)[:, None] * 0.8 - off) < w
         img[band] = img[band] * (1 - a) + a
     return np.clip(img, 0, 1)
