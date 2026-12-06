@@ -121,6 +121,7 @@ class Builder:
 
     def __init__(self):
         self.V = []; self.UV = []; self.F = []; self.M = []
+        self.S = set()    # faces lisas (vértices compartilhados, normal suave): peças curvas como louça
         self.xf = [Matrix.Identity(4)]
         self.tiles = {}   # chave de material → metros por repetição da textura
 
@@ -226,6 +227,19 @@ class Builder:
             self.F.append(tuple(range(base, base + len(pts))))
             self.M.append(mk)
 
+    def add_smooth(self, me, mk, mat=None):
+        """Malha curva com vértices compartilhados e sombreamento suave (louça, cromados). As quinas vivas devem vir
+        já separadas na malha (modificador Edge Split), senão o sombreamento "derrete" nelas."""
+        m = self.xf[-1] @ (mat or Matrix.Identity(4))
+        t = self.tiles.get(mk, 1.0)
+        base = len(self.V)
+        for v in me.vertices:
+            p = m @ v.co
+            self.V.append(tuple(p)); self.UV.append((p[0] / t + p[1] / t, p[2] / t))
+        for poly in me.polygons:
+            self.S.add(len(self.F))
+            self.F.append(tuple(base + i for i in poly.vertices)); self.M.append(mk)
+
     def fix_zfight(self, tol=0.003, step=0.006, passes=4, log=print):
         """Acha faces no mesmo plano, viradas para o mesmo lado e sobrepostas (o jogo "pisca" entre elas)
         e afasta a MENOR alguns milímetros na direção da normal. Faces não compartilham vértices, então mover
@@ -234,6 +248,8 @@ class Builder:
         for _ in range(passes):
             info = []
             for fi, f in enumerate(self.F):
+                if fi in self.S:
+                    info.append(None); continue
                 P = [Vector(self.V[i]) for i in f]
                 n = Vector((0, 0, 0))
                 for k in range(1, len(P) - 1):
@@ -297,6 +313,8 @@ class Builder:
             for li in poly.loop_indices:
                 flat.extend(self.UV[me.loops[li].vertex_index])
         uv.data.foreach_set('uv', flat)
+        if self.S:
+            me.polygons.foreach_set('use_smooth', [i in self.S for i in range(len(self.F))])
         col = me.color_attributes.new('Color 1', 'BYTE_COLOR', 'CORNER')
         col.data.foreach_set('color', [1.0] * (4 * len(me.loops)))
         me.validate(); me.update()

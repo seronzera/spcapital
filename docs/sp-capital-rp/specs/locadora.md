@@ -121,4 +121,6 @@ Gerado por código (`tools/mapgen/locadora.py`, Blender + Sollumz), sem nenhum a
   grande com moldura e LED, saboneteiras, papel-toalha, lixeira e **portas nas cabines**; guarda-corpo de vidro nos
   patamares das escadas; máquina de café numa parede livre do lounge; tirados a barra solta do pódio e o
   porta-folhetos. Cadeiras do café viradas para a mesa. Conferências novas no `verify_locadora.py`: assento virado
-  para a mesa e beirada alta sem proteção. Não há mictório no catálogo do GTA (fica sem).
+  para a mesa e beirada alta sem proteção. O GTA não tem mictório: o masculino do térreo ganhou 3 **mictórios feitos no gerador** (louça curva e lisa com
+  bacia aberta, válvula cromada, divisórias), mais papel-toalha e lixeira perto da pia. O gerador agora aceita peças
+  lisas (`Builder.add_smooth`: vértices compartilhados + sombreamento suave, montadas com chanfro/booleana do Blender).

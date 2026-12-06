@@ -177,3 +177,6 @@ Para voltar: `/liberar 1` no Discord (ou `UPDATE accounts SET whitelist_status='
 - Verificador: **0 problemas**; fotos conferidas. Servidor reiniciado, recursos sobem sem erro. Testes Lua: 90 passando.
 - ⏳ Em jogo (dono): empurrar móveis (não podem mexer), olhar as TVs/totem, os vidros por fora e por dentro,
   banheiros e o brilho do piso.
+- Depois (pedido do dono): 3 mictórios feitos no gerador, curvos e lisos (não são mais caixas), com válvula cromada e
+  divisórias, no masculino do térreo; papel-toalha e lixeira no masculino. Verificador: 0 problemas; fotos
+  `mictorio.png` e `pia_masc.png` conferidas. Servidor reiniciado.

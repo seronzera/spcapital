@@ -57,11 +57,12 @@ TEX = {  # chave: (shader, gerador, metros por repetição, emissivo)
     'sign_white': ('emissive.sps', lambda: T.flat('ffffff'), 1, 10.0), 'sign_yellow': ('emissive.sps', lambda: T.flat('ffc22a'), 1, 12.0),
     'screen': ('emissive.sps', T.screen_brand, 1, 2.5), 'screen2': ('emissive.sps', T.screen_info, 1, 2.0),
     'glass': ('glass.sps', None, 1, 0),
+    'ceramic': ('spec.sps', lambda: T.flat('fbfbf9'), 1, 0), 'chrome': ('spec.sps', lambda: T.flat('c8ccd0'), 1, 0),
     'tvscreen': ('emissive.sps', T.screen_default, 1, 2.0), 'menu': ('emissive.sps', T.screen_default, 1, 2.0),
     'totem': ('emissive.sps', lambda: T.screen_default(portrait=True), 1, 2.0),
 }
 SPEC = {'tile': (1.0, 160.0, 0.97), 'bath': (1.0, 160.0, 0.97), 'walnut': (0.6, 60.0, 0.9), 'oak': (0.6, 60.0, 0.9),
-        'mirror': (1.0, 400.0, 0.98), 'glass_out': (1.0, 300.0, 0.98)}
+        'mirror': (1.0, 400.0, 0.98), 'ceramic': (1.0, 220.0, 0.97), 'chrome': (1.0, 500.0, 0.99), 'glass_out': (1.0, 300.0, 0.98)}
 MATS = {}
 _reported = set()
 
@@ -438,6 +439,82 @@ def sink_counter(w=2.2, extras=1):
     C.box(-w / 2, -0.28, 0.6, w / 2, 0.28, 0.9, 'MARBLE')
 
 
+_SMOOTH = {}
+
+
+def _smooth_mesh(key, build):
+    """Monta uma peça curva com modificadores do Blender (chanfro, booleana, quinas vivas) uma vez só e guarda a malha."""
+    if key not in _SMOOTH:
+        dg = bpy.context.evaluated_depsgraph_get()
+        objs = build()
+        dg.update()
+        ob = objs[0]
+        me = bpy.data.meshes.new_from_object(ob.evaluated_get(dg))
+        for o in objs: bpy.data.objects.remove(o, do_unlink=True)
+        _SMOOTH[key] = me
+    return _SMOOTH[key]
+
+
+def _mesh_obj(name, bm):
+    me = bpy.data.meshes.new(name); bm.to_mesh(me); bm.free()
+    ob = bpy.data.objects.new(name, me); bpy.context.scene.collection.objects.link(ob)
+    return ob
+
+
+def _urinal_body():
+    import bmesh
+    bm = bmesh.new(); bmesh.ops.create_cube(bm, size=1.0)
+    bmesh.ops.scale(bm, vec=(0.38, 0.34, 0.70), verts=bm.verts)
+    bmesh.ops.translate(bm, vec=(0, -0.17, 0.75), verts=bm.verts)
+    # costas retas na parede, frente mais estreita embaixo (louça afunila)
+    for v in bm.verts:
+        if v.co.y < -0.3 and v.co.z < 0.5: v.co.x *= 0.78
+    body = _mesh_obj('ur_body', bm)
+    bv = body.modifiers.new('bv', 'BEVEL'); bv.width = 0.07; bv.segments = 6; bv.limit_method = 'NONE'
+    sub = body.modifiers.new('sub', 'SUBSURF'); sub.levels = 1; sub.render_levels = 1
+    bm = bmesh.new(); bmesh.ops.create_uvsphere(bm, u_segments=40, v_segments=24, radius=1.0)
+    bmesh.ops.scale(bm, vec=(0.15, 0.22, 0.25), verts=bm.verts)
+    bmesh.ops.translate(bm, vec=(0, -0.30, 0.72), verts=bm.verts)
+    cav = _mesh_obj('ur_cav', bm); cav.hide_render = True
+    bo = body.modifiers.new('bo', 'BOOLEAN'); bo.operation = 'DIFFERENCE'; bo.object = cav; bo.solver = 'EXACT'
+    es = body.modifiers.new('es', 'EDGE_SPLIT'); es.split_angle = math.radians(40)
+    return [body, cav]
+
+
+def _pipe(r, h, seg=20):
+    import bmesh
+    def f():
+        bm = bmesh.new()
+        bmesh.ops.create_cone(bm, cap_ends=True, segments=seg, radius1=r, radius2=r, depth=h)
+        bmesh.ops.translate(bm, vec=(0, 0, h / 2), verts=bm.verts)
+        ob = _mesh_obj('pipe', bm)
+        es = ob.modifiers.new('es', 'EDGE_SPLIT'); es.split_angle = math.radians(40)
+        return [ob]
+    return f
+
+
+def urinal():
+    """Mictório suspenso de louça (curvo, liso, com bacia aberta na frente) + válvula cromada. Parede em y=0, frente -Y."""
+    G.add_smooth(_smooth_mesh('urinal', _urinal_body), 'ceramic')
+    v = _smooth_mesh('pipe_v', _pipe(0.016, 0.22)); hzt = _smooth_mesh('pipe_h', _pipe(0.016, 0.14))
+    G.add_smooth(v, 'chrome', Matrix.Translation((0, -0.11, 1.08)))
+    G.add_smooth(hzt, 'chrome', Matrix.Translation((0, -0.11, 1.28)) @ Matrix.Rotation(math.radians(-90), 4, 'X'))
+    G.add_smooth(_smooth_mesh('flush', _pipe(0.035, 0.06)), 'chrome', Matrix.Translation((0, -0.11, 1.22)))
+    G.box(-0.06, -0.006, 1.22, 0.06, 0.0, 1.34, 'chrome')               # espelho da válvula na parede
+    C.box(-0.19, -0.34, 0.4, 0.19, 0.0, 1.1, 'MARBLE')
+
+
+def urinal_row(n, step=0.8):
+    """n mictórios ao longo de +X a partir de x=0 (centros), com divisórias brancas entre eles; parede em y=0."""
+    for i in range(n):
+        with at(i * step, 0, 0):
+            urinal()
+    for i in range(n - 1):
+        x = (i + 0.5) * step
+        box(x - 0.015, -0.48, 0.5, x + 0.015, 0.0, 1.55, 'oak', 'WOOD_SOLID_POLISHED')
+        G.box(x - 0.025, -0.02, 0.6, x + 0.025, 0.0, 1.45, 'chrome')
+
+
 def stall(w=1.5, depth=1.55, h=2.3):
     """Cabine com divisórias brancas, painel frontal e porta do GTA. Fundo em y=0, abre para -Y; vaso no fundo."""
     for sx in (-1, 1):
@@ -758,6 +835,12 @@ for ry0, ry1, sink_y, extras in ((17.0, 21.5, 20.45, 0), (21.5, Y1 - 0.3, 24.0, 
             stall()
     with at(-1.8, sink_y, FG, -90):
         sink_counter(1.8, extras)
+    if ry1 <= 21.5:                       # masculino: 3 mictórios na parede do fundo, papel-toalha e lixeira
+        with at(-5.6, ry1 - 0.075, FG):
+            urinal_row(3)
+        with at(-2.5, ry1 - 0.075, FG):
+            prop('prop_handdry_01', 0, back_y('prop_handdry_01'), 1.15)
+            prop('hei_heist_kit_bin_01', 0, -0.3)
     ceiling_panels(-7.0, ry0 + 0.5, -2.0, ry1 - 0.5, CG, 2, 1)
     light(-4.5, (ry0 + ry1) / 2, CG - 0.3, (0.95, 0.97, 1.0), 2.5, 6.0)
 
