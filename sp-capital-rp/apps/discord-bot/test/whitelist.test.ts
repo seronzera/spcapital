@@ -168,3 +168,21 @@ describe('servidor do Discord (layout)', () => {
     expect(e[0]!.description).toContain('• **1** — 2');
   });
 });
+
+describe('apelido "Nome do Personagem | ID"', () => {
+  it('valida nome e sobrenome, só letras, até 24', () => {
+    expect(wl.validateCharacterName('Rafael Duarte')).toBeNull();
+    expect(wl.validateCharacterName('  João   D\'Ávila-Souza ')).toBeNull();
+    expect(wl.validateCharacterName('Rafael')).toMatch(/nome e sobrenome/);
+    expect(wl.validateCharacterName('xX_Sniper_Xx 99')).toMatch(/só letras/);
+    expect(wl.validateCharacterName('Maximiliano Bartolomeu Silva')).toMatch(/entre 5 e 24/);
+  });
+  it('monta o apelido dentro do limite de 32 do Discord', () => {
+    expect(wl.nicknameFor('Rafael Duarte', 12)).toBe('Rafael Duarte | 12');
+    expect(wl.nicknameFor('Rafael  Duarte | 3', 12)).toBe('Rafael Duarte | 12');
+    const long = wl.nicknameFor('Maximiliano Bartolomeu Silva Santos', 123456);
+    expect(long.length).toBeLessThanOrEqual(32);
+    expect(long.endsWith(' | 123456')).toBe(true);
+    expect(wl.nicknameFor('', 5)).toBe('Cidadão | 5');
+  });
+});

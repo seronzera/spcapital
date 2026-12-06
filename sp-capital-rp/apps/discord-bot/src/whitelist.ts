@@ -5,7 +5,7 @@
 export const FORM_FIELDS = [
   { id: 'idade', label: 'Qual a sua idade (real)?', style: 'short', max: 3 },
   { id: 'experiencia', label: 'Sua experiência com roleplay', style: 'paragraph', max: 500 },
-  { id: 'personagem', label: 'Nome do seu personagem', style: 'short', max: 60 },
+  { id: 'personagem', label: 'Nome e sobrenome do personagem', style: 'short', max: 24 },
   { id: 'historia', label: 'História do seu personagem', style: 'paragraph', max: 1000 },
 ] as const;
 
@@ -153,6 +153,22 @@ export function validateAge(value: string): string | null {
   if (!Number.isInteger(n) || n < 1 || n > 120) return 'Idade inválida.';
   if (n < 16) return 'A idade mínima para jogar na SP Capital é 16 anos.';
   return null;
+}
+
+/** Nome do personagem: nome e sobrenome, só letras (cabe no apelido "Nome | ID" do Discord). */
+export const CHARACTER_NAME_MAX = 24;
+export function validateCharacterName(value: string): string | null {
+  const v = value.trim().replace(/\s+/g, ' ');
+  if (!/^[A-Za-zÀ-ÖØ-öø-ÿ'-]+( [A-Za-zÀ-ÖØ-öø-ÿ'-]+)+$/.test(v)) return 'Nome do personagem: use nome e sobrenome, só letras (ex.: Rafael Duarte).';
+  if (v.length < 5 || v.length > CHARACTER_NAME_MAX) return `Nome do personagem: entre 5 e ${CHARACTER_NAME_MAX} letras.`;
+  return null;
+}
+
+/** Apelido no servidor: "Nome do Personagem | ID" (limite do Discord: 32). Tira um "| N" antigo se houver. */
+export function nicknameFor(name: string, accountId: number) {
+  const suffix = ` | ${accountId}`;
+  const base = name.replace(/\s*\|\s*\d+\s*$/, '').trim().replace(/\s+/g, ' ') || 'Cidadão';
+  return base.slice(0, 32 - suffix.length).trim() + suffix;
 }
 
 /** Linha do cartão de revisão com a nota da prova e as perguntas erradas. */

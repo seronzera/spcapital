@@ -106,6 +106,9 @@ async function submitForm(i: ModalSubmitInteraction) {
   const answers = Object.fromEntries(wl.FORM_FIELDS.map((f) => [f.id, i.fields.getTextInputValue(f.id).trim()]));
   const ageError = wl.validateAge(answers.idade ?? '');
   if (ageError) return i.editReply(ageError);
+  const nameError = wl.validateCharacterName(answers.personagem ?? '');
+  if (nameError) return i.editReply(nameError + ' Clique em **Preencher formulário** de novo.');
+  answers.personagem = answers.personagem!.replace(/\s+/g, ' ');
 
   const res = await api.createApplication(i.user.id, answers, sessionId);
   if (!res.ok) return i.editReply(wl.errorMessage(res.data.error, res.data));
@@ -140,12 +143,14 @@ async function closeCard(i: ButtonInteraction | ModalSubmitInteraction, result: 
 }
 
 /** Aprovado: cargo Cidadão (tira Em análise), DM com o ID e aviso público em #resultado. */
-async function welcome(discordId: string, accountId: number | null, reason: string) {
+async function welcome(discordId: string, accountId: number | null, reason: string, characterName?: string) {
   const m = await member(discordId);
   let roleOk = false;
   if (m) {
     roleOk = await m.roles.add(cfg.ROLE_CITIZEN_ID, reason).then(() => true, () => false);
     await m.roles.remove(cfg.ROLE_REVIEW_ID, reason).catch(() => {});
+    // Apelido "Nome do Personagem | ID" (o Discord não deixa bot mudar o apelido do dono do servidor)
+    if (accountId) await m.setNickname(wl.nicknameFor(characterName ?? m.displayName, accountId), reason).catch(() => {});
   }
   await dm(discordId, `✅ Sua whitelist da SP Capital foi **aprovada**!${accountId ? ` Seu ID **${accountId}** já está liberado.` : ''}\n`
     + 'Abra o Discord, depois o **FiveM for GTAV Enhanced**, e entre na cidade. Bom RP!');
@@ -167,7 +172,9 @@ async function review(i: ButtonInteraction) {
   await i.deferReply({ ephemeral: true });
   const res = await api.approve(id.appId, i.user.id);
   if (!res.ok) return i.editReply(wl.errorMessage(res.data.error));
-  const roleOk = await welcome(id.discordId, res.data.accountId, `Whitelist #${id.appId} aprovada por ${i.user.tag}`);
+  const nameField = i.message.embeds[0]?.fields.find((f) => f.name === wl.FORM_FIELDS.find((x) => x.id === 'personagem')!.label)?.value;
+  const roleOk = await welcome(id.discordId, res.data.accountId, `Whitelist #${id.appId} aprovada por ${i.user.tag}`,
+    nameField && !wl.validateCharacterName(nameField) ? nameField : undefined);
   await closeCard(i, `✅ Aprovada (ID ${res.data.accountId} liberado)`);
   return i.editReply(`Whitelist aprovada — ID **${res.data.accountId}** liberado no jogo.`
     + (roleOk ? '' : '\n⚠️ Não consegui dar o cargo Cidadão (a pessoa saiu do servidor?).'));

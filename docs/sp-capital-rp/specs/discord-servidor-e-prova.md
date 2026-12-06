@@ -17,17 +17,23 @@ Jogador clica "Fazer whitelist" (#formulário)
        ├─ tempo esgotado (3 min na pergunta ou 15 min no total) → espera 1 h
        ├─ < 8 acertos ou > 1 essencial errada                    → reprovado, espera 24 h
        └─ passou → botão "Preencher formulário" (válido por 30 min)
-  → FORMULÁRIO (modal): idade, experiência em RP, nome do personagem, história do personagem
+  → FORMULÁRIO (modal): idade, experiência em RP, nome e sobrenome do personagem, história do personagem
   → Candidatura `pending` + cartão em #revisão-whitelist (nota, essenciais, erros, respostas, ID do jogo)
        e cargo "Em análise"
   → ADMIN clica Aprovar → conta do jogo `approved` (pelo discord_id) + `account.refresh` → entra sem reinício;
-       cargo "Cidadão", DM com o ID liberado, aviso em #resultado
+       cargo "Cidadão", apelido "Nome | ID", DM com o ID liberado, aviso em #aprovados
      ADMIN clica Reprovar (motivo) → espera 7 dias, DM com o motivo
 ```
 
 O jogador **não precisa informar o ID**: a conta do jogo é ligada ao Discord na primeira tentativa de conexão
 (`accounts.discord_id`). Se ele fizer a whitelist antes de tentar entrar, a aprovação cria a conta já `approved`.
 `/liberar id` continua existindo como atalho manual da staff.
+
+**Apelido no Discord:** na aprovação o bot troca o apelido para **`Nome do Personagem | ID`** (ex.: `Rafael Duarte | 12`).
+O nome vem do formulário, que exige **nome e sobrenome, só letras, 5–24 caracteres** (cabe no limite de 32 do Discord).
+No `/liberar` (sem formulário) o bot mantém o nome atual e acrescenta `| ID`. O Discord não permite que bots mudem
+o apelido do **dono do servidor**. Fase seguinte: atualizar o apelido quando o jogador escolher outro personagem
+no jogo (evento `character.selected` do `spc_core` → Redis `spc:evt` → bot).
 
 ## 3. Prova
 
