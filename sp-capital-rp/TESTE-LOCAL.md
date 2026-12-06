@@ -402,3 +402,8 @@ Coordenadas de memória — **conferir**: Peixaria do Píer (-1820, -1200), Peix
 - Staff (admin+): vá ao local e digite `/evento criar Festa na praia` → todos recebem aviso e um blip.
 - Jogador: `/participar`. Staff: `/evento lista` (mostra id e nome), `/evento trazer` (leva os inscritos), `/evento premiar <id> 1500` (R$ 1.500 no banco).
 - Limites: R$ 10.000 por jogador e R$ 50.000 por evento. `/evento encerrar` fecha e mostra o resumo.
+
+## Justiça v1 (`spc_justice`) (2026-12-06) — ⏳ testar no jogo (2 pessoas)
+- Staff: `/grupo` para colocar alguém em `court` grau 3 (Juiz). Ele vai à Prefeitura (-545, -204 — **conferir**) e dá `/servico`.
+- Prenda alguém pela polícia. Juiz: `/fianca <id> 2000` → o preso vê a janela, aceita e paga do banco → sai do presídio.
+- `/soltar <id> erro na abordagem` solta na hora. `/oab <id>` (perto) entrega a carteira da OAB.

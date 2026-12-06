@@ -16,6 +16,8 @@ G.GROUPS = {
         grades = { 'Soldado', 'Cabo', 'Sargento', 'Tenente', 'Comandante' } },
     detran = { label = 'DETRAN', point = { x = 409.0, y = -1623.0, z = 29.29 }, min = 4500, max = 9000,
         grades = { 'Atendente', 'Examinador', 'Supervisor', 'Diretor' } },
+    court = { label = 'Tribunal de Justiça', point = { x = -545.0, y = -204.0, z = 38.2 }, min = 6000, max = 15000,
+        grades = { 'Escrivão', 'Defensor Público', 'Promotor', 'Juiz', 'Desembargador' } },
 }
 G.DUTY_RADIUS = 30.0
 G.PAY_INTERVAL_S = 15 * 60

@@ -40,6 +40,8 @@ local spc = {
     ['fish_pintado'] = { label = 'Pintado', weight = 4000 },
     ['fish_pirarucu'] = { label = 'Pirarucu', weight = 8000 },
     ['fish_boot'] = { label = 'Bota velha', weight = 800 },
+    -- Justiça v1 (specs/justica.md): nome e número no metadata
+    ['oab_card'] = { label = 'Carteira da OAB', weight = 10, stack = false },
     -- Caça (lazer v1.1): a licença leva nome e validade no metadata
     ['hunting_license'] = { label = 'Licença de caça', weight = 10, stack = false },
     ['hunt_meat'] = { label = 'Carne de caça', weight = 1500 },

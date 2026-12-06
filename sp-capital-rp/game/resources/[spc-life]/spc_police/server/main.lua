@@ -99,7 +99,7 @@ local function sendToJail(src, minutes)
     TriggerClientEvent('spc_police:jailed', src, minutes)
 end
 
-local function release(src)
+local function release(src, msg)
     jailed[src] = nil
     jailWork[src] = nil
     Player(src).state:set('jailed', nil, true)
@@ -109,9 +109,17 @@ local function release(src)
     local r = P.PRISON.release
     SetEntityCoords(GetPlayerPed(src), r.x, r.y, r.z, false, false, false, false)
     TriggerClientEvent('spc_police:jailed', src, 0)
-    notify(src, 'Você cumpriu a pena e foi solto.', 'success')
-    log('released', { src = src })
+    notify(src, msg or 'Você cumpriu a pena e foi solto.', 'success')
+    log('released', { src = src, why = msg and 'court' or 'served' })
 end
+
+-- Justiça (specs/justica.md): consulta e soltura por decisão judicial
+exports('GetJailMinutes', function(src) return jailed[src] end)
+exports('Release', function(src, msg)
+    if not jailed[src] then return false end
+    release(src, msg or 'Você foi solto por decisão judicial.')
+    return true
+end)
 
 lib.callback.register('spc_police:breath', function(src, target)
     target = tonumber(target)

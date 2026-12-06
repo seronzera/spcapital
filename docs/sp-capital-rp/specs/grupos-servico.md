@@ -11,6 +11,7 @@
 | `ems` | Hospital / SAMU | Estagiário, Socorrista, Enfermeiro, Médico, Cirurgião, Diretor | 5.500 → 13.000 | Recepção do Pillbox |
 | `fire` | Bombeiros | Soldado, Cabo, Sargento, Tenente, Comandante | 5.000 → 11.000 | Quartel (`199,-1644`) |
 | `detran` | DETRAN | Atendente, Examinador, Supervisor, Diretor | 4.500 → 9.000 | Pátio do DETRAN |
+| `court` | Tribunal de Justiça | Escrivão, Defensor Público, Promotor, Juiz, Desembargador | 6.000 → 15.000 | Prefeitura (Rockford Hills) — ver `justica.md` |
 
 - Salvo em `character_groups (citizenid, grp, grade)`; carregado ao entrar com o personagem (`SetGroup`).
 - Staff com `orgs.manage` (head): `/setgrupo <id> <grupo> <grau>` contrata/promove; `/setgrupo <id> <grupo> -1`

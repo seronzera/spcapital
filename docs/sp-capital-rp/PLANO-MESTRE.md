@@ -33,7 +33,7 @@
 | 4 | **Painel de staff** | Menu admin in-game, txAdmin, /report, ver inventário, logs | 🧪 painel F5 + /report F7 prontos (testar no jogo); falta txAdmin e report no Discord |
 | 5 | **Veículos** | Chaves, garagens, combustível, concessionária, pátio, mecânica, os ~70 carros | 🧪 v1: concessionária, 4 garagens, combustível/postos, pátio (testar no jogo); chaves no final; mecânica depois |
 | 6 | **Trabalho e comércio** | Agência de empregos, empregos iniciais, salário, lojas, postos | 🧪 v1: Agência + Entregador + Gari, níveis e anti-farm (testar no jogo); outros empregos e salário de governo depois |
-| 7 | **Polícia, DETRAN e justiça** | Algemas, revista, MDT, prisão, multas, CNH, porte | 🧪 grupos/serviço/salário + polícia v1 + DETRAN v1 (testar no jogo); porte e justiça depois |
+| 7 | **Polícia, DETRAN e justiça** | Algemas, revista, MDT, prisão, multas, CNH, porte | 🧪 grupos/serviço/salário + polícia v1 + DETRAN v1 (testar no jogo); justiça v1 (fiança, alvará, OAB) (testar no jogo); porte e julgamento depois |
 | 8 | **Ilegal** | Facções, drogas, armas, roubos, desmanche, lavagem | 🧪 v1: erva, roubo a loja, doleiro, alerta à polícia (testar no jogo); facções/armas/desmanche na v2 |
 | 9 | **Casas e empresas** | Imóveis, baús, empresas de jogador | 🧪 imóveis v1 + empresas v1 (testar no jogo); produção/cardápio e NPC cliente na v2 |
 | 10 | **Lazer e extremos** | Academia, pesca, caça, corrida, cassino, eventos, bombeiros… | 🧪 v1: pesca, academia, cassino, bombeiros, corridas, caça, eventos da staff (testar no jogo) |
@@ -207,7 +207,7 @@ Spec: `specs/veiculos.md`.
 | Polícia: bafômetro, teste de pólvora, digitais, evidências, radar | ❌ | |
 | Hospital / SAMU | 📝 | `09-hospital.md` |
 | DETRAN: auto-escola, provas, CNH, pontos, emplacamento | 🧪 provas + CNH A/B + multas | `10-detran.md` |
-| Justiça: juiz, promotor, advogado, julgamento, fiança | ❌ | spec própria |
+| Justiça: juiz, promotor, advogado, julgamento, fiança | 🧪 v1 tribunal, fiança, alvará, OAB (julgamento na v2) | spec própria |
 | Prefeitura: cartório, licenças, impostos, eleições | ❌ | |
 | Jornal da Capital | ❌ | |
 | Bombeiros (incêndios, resgate) | 🧪 v1 incêndios (resgate na v2) | extremo |
