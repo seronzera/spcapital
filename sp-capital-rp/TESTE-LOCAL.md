@@ -68,3 +68,9 @@ Os forks `CommunityOx/*` foram arquivados em 2026-04-28 — não usar.
 8. "Server list query returned an error" — a lista pública não alcança o IP (porta 30120 não liberada no roteador). Irrelevante para `localhost`.
 9. Nome, descrição, tags, banner e ícone agora são configurados no **Portal Cfx**, não no `server.cfg`.
    O portal não aceita hífen no nome.
+
+## Tela de carregamento (2026-12-06)
+- Recurso `spc_loadscreen` copiado para `server/data/resources/[spc-core]/` e `ensure spc_loadscreen` adicionado
+  (depois do `spc_multichar`) no `server.cfg` e no `server.cfg.example`. Servidor reiniciado: `Started resource spc_loadscreen`.
+- Prévia renderizada no Chrome headless: `server/branding/tela-carregamento-preview.png`.
+- ⏳ Falta testar no jogo: conectar em `localhost:30120`, ver a barra chegar a 100% e a tela sumir quando a escolha de personagem abrir.

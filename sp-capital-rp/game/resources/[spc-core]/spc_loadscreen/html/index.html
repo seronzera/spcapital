@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <title>SP Capital RP</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="sky"></div>
+  <div class="sun"></div>
+  <svg class="city far" viewBox="0 0 1920 420" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <path d="M0 420V300h60v-40h40v60h50v-120h70v150h40v-90h60v110h50V200h30v-50h14v50h30v270z M560 420V280h70v-90h80v230h50v-140h60v-150h30v-40h16v40h30v290h60v-200h80v200h50v-120h60v120z M1160 420V310h60v-80h50v190h40v-170h70v-100h40v270h60V250h40v-90h12v90h40v170h60v-180h70v180h50v-130h60v130z"/>
+  </svg>
+  <svg class="city near" viewBox="0 0 1920 420" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <path d="M0 420V340h90v-70h60v150h70v-210h90v210h40v-130h80v130h60V260h50v-60h20v60h50v220h70v-180h90v180h60v-100h70v100z M1060 420V320h80v-120h70v220h50v-160h90v-70h50v230h60V280h70v140h60v-210h40v-50h16v50h40v260h80v-160h90v160z"/>
+    <g id="windows"></g>
+  </svg>
+  <canvas id="rain"></canvas>
+  <div class="vignette"></div>
+
+  <main>
+    <header>
+      <div class="logo">SP <b>CAPITAL</b></div>
+      <div class="tagline">Roleplay sério <i>•</i> Whitelist <i>•</i> Português</div>
+    </header>
+
+    <section class="tip" aria-live="polite">
+      <div class="tip-label" id="tip-label">Dica</div>
+      <div class="tip-text" id="tip-text"></div>
+      <div class="tip-dots" id="tip-dots"></div>
+    </section>
+
+    <aside class="cards">
+      <div class="card"><span>🎧</span><div><b>Microfone obrigatório</b><small>A cidade é toda por voz</small></div></div>
+      <div class="card"><span>💬</span><div><b>discord.gg/Bgby2athTc</b><small>Avisos, whitelist e suporte</small></div></div>
+      <div class="card"><span>🎫</span><div><b>Precisa de ajuda?</b><small>Abra um ticket no Discord</small></div></div>
+      <div class="card"><span>🛡️</span><div><b>A staff nunca pede senha</b><small>Nem código, nem Pix</small></div></div>
+    </aside>
+
+    <footer>
+      <div class="status"><span id="stage">Conectando à cidade…</span><span id="pct">0%</span></div>
+      <div class="bar"><div class="fill" id="fill"></div></div>
+      <div class="hint">FiveM for GTAV Enhanced<span id="player"></span></div>
+    </footer>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
