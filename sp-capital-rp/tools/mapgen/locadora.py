@@ -187,8 +187,15 @@ def curtain_x(x0, x1, y, z0, z1, door=None, step=1.6):
     n = max(1, round((x1 - x0) / step))
     xs = [x0 + (x1 - x0) * i / n for i in range(n + 1)]
     for x in xs:
+        if door and door[0] - 0.05 < x < door[1] + 0.05: continue      # nada no meio da passagem
         box(x - 0.05, y - 0.08, z0, x + 0.05, y + 0.08, z1, 'steel', 'METAL_SOLID_MEDIUM')
-    box(x0, y - 0.1, z0, x1, y + 0.1, z0 + 0.08, 'steel', 'METAL_SOLID_MEDIUM')
+    if door:
+        for xd in door[:2]:
+            box(xd - 0.05, y - 0.08, z0, xd + 0.05, y + 0.08, z1, 'steel', 'METAL_SOLID_MEDIUM')
+        box(x0, y - 0.1, z0, door[0], y + 0.1, z0 + 0.08, 'steel', 'METAL_SOLID_MEDIUM')
+        box(door[1], y - 0.1, z0, x1, y + 0.1, z0 + 0.08, 'steel', 'METAL_SOLID_MEDIUM')
+    else:
+        box(x0, y - 0.1, z0, x1, y + 0.1, z0 + 0.08, 'steel', 'METAL_SOLID_MEDIUM')
     box(x0, y - 0.1, z1 - 0.1, x1, y + 0.1, z1, 'steel', 'METAL_SOLID_MEDIUM')
     for a, b in zip(xs[:-1], xs[1:]):
         if door and a < door[1] and b > door[0]:
@@ -258,10 +265,11 @@ DH = round(GP.BB[DOOR][1][2] - GP.BB[DOOR][0][2] + 0.02, 3)   # altura do vão d
 
 def door_y(x, y0, y1, z0, double=False):
     """Porta(s) de verdade do GTA (abrem com o empurrão) num vão de parede ao longo de Y."""
+    # a dobradiça fica 3 cm para dentro do vão: aberta a 90°, a folha não encosta no batente
     if double:
-        prop(DOOR, x, y0, z0, 90); prop(DOOR, x, y1, z0, -90)
+        prop(DOOR, x, y0 + 0.03, z0, 90); prop(DOOR, x, y1 - 0.03, z0, -90)
     else:
-        prop(DOOR, x, y0 - 0.01, z0, 90)
+        prop(DOOR, x, y0 + 0.03, z0, 90)
 
 
 # ------------------------------------------------------------------ mobília (de frente para -Y)
@@ -306,7 +314,7 @@ def office_chair(mk='black'):
 
 
 def plant_tall(h=1.9):
-    prop('ex_mp_h_acc_plant_tall_01' if h >= 1.95 else 'prop_plant_int_02a', 0, 0, 0, (h * 997) % 360)
+    prop('ex_mp_h_acc_plant_tall_01' if h >= 1.95 else 'prop_plant_int_02a')
 
 
 def plant_small():
@@ -349,7 +357,7 @@ def frame(w, h, mk):
         G.box(-w / 2, -0.04, 0, w / 2, 0, h, 'black')
         G.quad_uv([(-w / 2 + 0.05, -0.042, 0.05), (w / 2 - 0.05, -0.042, 0.05), (w / 2 - 0.05, -0.042, h - 0.05), (-w / 2 + 0.05, -0.042, h - 0.05)], mk)
         return
-    n = 'ex_mp_h_acc_artwalll_02' if w >= 2.2 else ('ex_mp_h_acc_artwallm_03' if mk == 'art3' else 'ex_mp_h_acc_artwallm_02')
+    n = 'ex_mp_h_acc_artwalll_02' if w >= 2.4 else ('ex_mp_h_acc_artwallm_03' if mk == 'art3' else 'ex_mp_h_acc_artwallm_02')
     bb = GP.BB[n]
     prop(n, 0, -0.005, h / 2 - (bb[1][2] - bb[0][2]) / 2)
 
@@ -559,15 +567,15 @@ win_lobby = [(-25.4, -21.4, 0.7, 3.9), (-20.4, -16.4, 0.7, 3.9), (-15.4, -11.4, 
 wall_y(Y0, Y1, -XW + 0.15, FG, CG, 0.3, EXT, INT, win_lobby + [
     (1.0, 5.0, 1.0, 2.6), (10.5, 14.5, 1.0, 2.6), (18.2, 20.6, 1.9, 2.6), (22.6, 25.0, 1.9, 2.6)])
 wall_y(Y0, Y1, XW - 0.15, FG, CG, 0.3, INT, EXT, [
-    (-25.4, -21.4, 0.7, 3.9), (-20.4, -16.4, 0.7, 3.9), (-15.4, -12.0, 0.7, 3.9), (-11.52, -9.28, FG, FG + DH),
-    (-8.8, -4.4, 0.7, 3.9), (0.0, 3.0, 1.0, 2.6), (4.14, 5.26, FG, FG + DH), (10.5, 14.5, 1.0, 2.6), (19.0, 22.0, 1.9, 2.6)])
+    (-25.4, -21.4, 0.7, 3.9), (-20.4, -16.4, 0.7, 3.9), (-15.4, -12.0, 0.7, 3.9), (-11.6, -9.2, FG, FG + DH),
+    (-8.8, -4.4, 0.7, 3.9), (0.0, 3.0, 1.0, 2.6), (4.1, 5.28, FG, FG + DH), (10.5, 14.5, 1.0, 2.6), (19.0, 22.0, 1.9, 2.6)])
 wall_x(-XW, XW, Y1 - 0.15, FG, CG, 0.3, INT, EXT)
 curtain_x(-XW, XW, Y0 + 0.1, FG, CG, door=(-1.6, 1.6, 2.9))
 # porta lateral (salão → estacionamento) e porta da vistoria: batentes
-door_frame_y(XW - 0.15, -11.52, -9.28, FG, h=DH, t=0.3)
-door_frame_y(XW - 0.15, 4.14, 5.26, FG, h=DH, t=0.3)
-door_y(XW - 0.15, -11.52, -9.28, FG, double=True)
-door_y(XW - 0.15, 4.14, 5.26, FG)
+door_frame_y(XW - 0.15, -11.6, -9.2, FG, h=DH, t=0.3)
+door_frame_y(XW - 0.15, 4.1, 5.28, FG, h=DH, t=0.3)
+door_y(XW - 0.15, -11.6, -9.2, FG, double=True)
+door_y(XW - 0.15, 4.1, 5.28, FG)
 G.box(XW, -11.8, 2.75, XW + 1.4, -9.0, 2.85, 'steel')            # marquise da porta lateral
 G.box(XW, 3.8, 2.55, XW + 1.2, 5.6, 2.65, 'steel')
 G.box(XW + 0.01, -11.8, 2.72, XW + 1.4, -9.0, 2.75, 'led_white')
@@ -575,16 +583,16 @@ G.box(XW + 0.01, -11.8, 2.72, XW + 1.4, -9.0, 2.75, 'led_white')
 # ---------- paredes internas do térreo
 wall_x(-XW + 0.3, XW - 0.3, -2.0, FG, CG, 0.2, 'walnut', INT, [(-1.4, 1.4, FG, FG + 2.8)], glass=False)
 wall_y(-2.0, Y1 - 0.3, -1.4, FG, CG, 0.15, INT, INT, [
-    (1.5, 2.6, FG, FG + DH), (3.2, 7.5, 1.0, 2.4), (11.0, 12.1, FG, FG + DH), (12.7, 16.3, 1.0, 2.4), (18.0, 19.1, FG, FG + DH), (21.9, 23.0, FG, FG + DH)])
-wall_y(-2.0, Y1 - 0.3, 1.4, FG, CG, 0.15, INT, INT, [(1.5, 2.6, FG, FG + DH), (11.0, 12.1, FG, FG + DH), (18.0, 19.1, FG, FG + DH)])
+    (1.5, 2.68, FG, FG + DH), (3.2, 7.5, 1.0, 2.4), (11.0, 12.18, FG, FG + DH), (12.7, 16.3, 1.0, 2.4), (18.0, 19.18, FG, FG + DH), (21.9, 23.08, FG, FG + DH)])
+wall_y(-2.0, Y1 - 0.3, 1.4, FG, CG, 0.15, INT, INT, [(1.5, 2.68, FG, FG + DH), (11.0, 12.18, FG, FG + DH), (18.0, 19.18, FG, FG + DH)])
 for y in (8.5, 17.0):
     wall_x(-XW + 0.3, -1.475, y, FG, CG, 0.15, INT, INT)
     wall_x(1.475, XW - 0.3, y, FG, CG, 0.15, INT, INT)
 wall_x(-XW + 0.3, -1.475, 21.5, FG, CG, 0.15, 'bath', 'bath')
-for y0, y1, plate in ((1.5, 2.6, 'CONTRATOS 1'), (11.0, 12.1, 'CONTRATOS 2'), (18.0, 19.1, 'SANITÁRIO MASC.'), (21.9, 23.0, 'SANITÁRIO FEM.')):
+for y0, y1, plate in ((1.5, 2.68, 'CONTRATOS 1'), (11.0, 12.18, 'CONTRATOS 2'), (18.0, 19.18, 'SANITÁRIO MASC.'), (21.9, 23.08, 'SANITÁRIO FEM.')):
     door_frame_y(-1.4, y0, y1, FG, h=DH, t=0.15, plate=plate, facing=1)
     door_y(-1.4, y0, y1, FG)
-for y0, y1, plate in ((1.5, 2.6, 'VISTORIA E CHAVES'), (11.0, 12.1, 'COPA'), (18.0, 19.1, 'DEPÓSITO')):
+for y0, y1, plate in ((1.5, 2.68, 'VISTORIA E CHAVES'), (11.0, 12.18, 'COPA'), (18.0, 19.18, 'DEPÓSITO')):
     door_frame_y(1.4, y0, y1, FG, h=DH, t=0.15, plate=plate, facing=-1)
     door_y(1.4, y0, y1, FG)
 door_frame_x(-2.0, -1.4, 1.4, FG, h=2.8, t=0.2)
@@ -611,25 +619,27 @@ G.cyl(0, -16.5, FG + 0.06, FG + 0.1, 2.92, 'led_yellow', seg=40, top=False)
 G.cyl(0, -16.5, FG + 0.22, FG + 0.225, 2.6, 'tile', seg=40)
 C.cyl(0, -16.5, FG, FG + 0.225, 2.9, 'MARBLE', seg=16, bottom=True)
 light(0, -16.5, CG - 0.2, (1.0, 0.97, 0.9), 6.0, 7.0)
-with at(3.4, -19.6, FG, 20):
+with at(7.3, -15.9, FG, -90):
     kiosk()
 G.box(-2.2, -20.3, FG + 0.225, 2.2, -20.25, FG + 0.4, 'steel')
 
 # balcão de atendimento
+# (duas metades: o vão de 2,4 m no meio leva ao corredor, sem passar por trás do balcão)
 with at(0, -6.0, FG):
-    box(-3.8, -0.45, 0, 3.8, 0.45, 1.05, {'-y': 'walnut', '-x': 'walnut', '+x': 'walnut', 'all': 'white'}, 'WOOD_SOLID_POLISHED')
-    G.box(-3.9, -0.55, 1.05, 3.9, 0.5, 1.1, 'white')
-    G.box(-3.8, -0.46, 0.04, 3.8, -0.45, 0.1, 'led_yellow')
-    text('LOCADORA CAPITAL', 0, -0.47, 0.45, 0.24, 'sign_yellow', depth=0.008)
-    G.box(-3.6, 0.45, 0.72, 3.6, 1.1, 0.76, 'oak')                 # bancada de trabalho
-    C.box(-3.6, 0.45, 0, 3.6, 1.1, 0.76, 'WOOD_SOLID_POLISHED')
-    with at(0, 0, 0.76):
-        for mx in (-2.4, 0, 2.4):
-            workstation(mx, 0.75, 180)
-    for mx in (-2.4, 2.4):
-        with at(mx, 1.5, 0, 0):
-            office_chair()
-    G.box(-3.4, -0.5, 1.1, -3.0, -0.2, 1.12, 'art1')
+    for sx, word in ((-1, 'LOCADORA'), (1, 'CAPITAL')):
+        a, b = sorted((sx * 1.2, sx * 4.2))
+        box(a, -0.45, 0, b, 0.45, 1.05, {'-y': 'walnut', '-x': 'walnut', '+x': 'walnut', 'all': 'white'}, 'WOOD_SOLID_POLISHED')
+        G.box(a - 0.1, -0.55, 1.05, b + 0.1, 0.5, 1.1, 'white')
+        G.box(a, -0.46, 0.04, b, -0.45, 0.1, 'led_yellow')
+        text(word, (a + b) / 2, -0.47, 0.45, 0.24, 'sign_yellow', depth=0.008)
+        G.box(a + 0.1, 0.45, 0.72, b - 0.1, 1.1, 0.76, 'oak')           # bancada de trabalho
+        C.box(a + 0.1, 0.45, 0.72, b - 0.1, 1.1, 0.76, 'WOOD_SOLID_POLISHED')
+        with at(0, 0, 0.76):
+            workstation(sx * 2.7, 0.75, 180)
+        if sx > 0:                       # do lado oeste fica a atendente do spc_rental (Points.clerk)
+            with at(sx * 2.7, 1.55, 0, 0):
+                office_chair()
+    G.box(-3.9, -0.5, 1.1, -3.5, -0.2, 1.12, 'art1')
 # parede de destaque atrás do balcão
 text('LOCADORA', 0, -2.12, 3.25, 0.55, 'sign_white', depth=0.03)
 text('CAPITAL', 0, -2.12, 2.85, 0.34, 'sign_yellow', depth=0.03)
@@ -650,26 +660,22 @@ for sy in (-22.0, -12.0):
         armchair()
     with at(0, 0, FG):
         rug(-6.0, sy)
-    with at(-7.68, sy, FG + 1.6, 90):
-        frame(2.0, 1.1, 'art1' if sy < -15 else 'art3')
     light(-6.5, sy, CG - 0.4, (1.0, 0.9, 0.75), 2.5, 6.0)
 for py in (-25.0, -17.2, -8.0, -3.0):
-    with at(-7.3, py, FG):
+    with at(-7.05, py, FG):
         plant_tall(1.8 + (py % 3) * 0.1)
 # lado leste: totem de informações, folhetos, TV e plantas
 with at(6.9, -7.0, FG, -90):
     brochure_rack()
-with at(7.68, -18.4, FG + 1.4, -90):
-    tv(2.2, 1.25, 'screen')
 with at(6.7, -24.8, FG):
     plant_tall(2.0)
 with at(6.8, -3.0, FG):
     plant_tall(1.7)
 with at(6.4, -13.0, FG, 90):
     bench()
-with at(-1.0, -24.2, FG):
+with at(-2.4, -25.3, FG):
     plant_small()
-with at(1.0, -24.2, FG):
+with at(2.4, -25.3, FG):
     plant_small()
 # tapete de entrada
 G.box(-1.5, -25.85, FG, 1.5, -23.8, FG + 0.012, 'black')
@@ -686,16 +692,16 @@ for ry0, ry1, art in ((-2.0, 8.5, 'art2'), (8.5, 17.0, 'art1')):
                 chair('leather')
         with at(0.2, 1.05, 0, 0):
             office_chair()
-    with at(-7.68, cy, FG + 1.5, 90):
-        frame(2.2, 1.2, art)
-    with at(-7.2, ry0 + 0.6, FG):
+    with at(-7.68, ry1 - 1.6, FG + 1.5, 90):     # parede cheia (a janela fica no meio da sala)
+        frame(1.3, 1.2, art)
+    with at(-7.05, ry0 + 0.6, FG):
         plant_tall(1.6)
     with at(-2.9, ry1 - 0.4, FG, 0):
         filing_cabinet()
     ceiling_panels(-7.0, ry0 + 1, -2.0, ry1 - 1, CG, 2, 2)
     light(-4.5, cy, CG - 0.3, (1.0, 0.94, 0.85), 3.0, 7.0)
     with at(0, 0, FG):
-        rug(-4.3, cy + 0.6)
+        rug(-4.3, cy - 1.35)          # longe do pilar (x -4,9)
 
 # ---------- sanitários do térreo (cabines na parede externa, pias na parede do corredor)
 for ry0, ry1, sink_y in ((17.0, 21.5, 20.35), (21.5, Y1 - 0.3, 24.4)):
@@ -723,8 +729,6 @@ with at(7.68, 6.8, FG + 0.4, -90):
     text('CHAVES', 0, -0.13, 1.85, 0.14, 'sign_yellow', depth=0.004)
 with at(2.2, 7.6, FG):
     tires(4)
-with at(2.9, 7.7, FG):
-    tires(3)
 for cx in (6.2, 6.7, 7.2):
     with at(cx, -1.3, FG):
         cone()
@@ -745,21 +749,19 @@ with at(4.5, 11.8, FG):
             chair('fabric')
 with at(2.0, 9.2, FG):
     water_cooler()
-with at(7.68, 11.8, FG + 1.5, -90):
+with at(7.68, 9.55, FG + 1.5, -90):
     frame(1.4, 0.9, 'art2')
 pendant(4.5, 11.8, CG, 1.4)
 light(4.5, 12.5, CG - 0.3, (1.0, 0.9, 0.75), 3.0, 7.0)
 ceiling_panels(2.0, 9.0, 7.2, 16.5, CG, 2, 2)
 
 # ---------- DEPÓSITO (leste)
-with at(7.4, 21.5, FG, 90):
+with at(7.4, 21.5, FG, -90):
     shelf_unit(4.0, 2.2, 0.5)
-with at(4.2, Y1 - 0.62, FG, 180):
+with at(4.2, Y1 - 0.62, FG, 0):
     shelf_unit(2.6, 2.2, 0.5)
 with at(2.2, 19.6, FG):
     tires(4)
-with at(2.2, 20.4, FG):
-    tires(2)
 with at(3.0, 18.0, FG):
     cone()
 light(4.5, 21.5, CG - 0.3, (1.0, 0.98, 0.95), 2.5, 7.0)
@@ -794,22 +796,22 @@ for sx in (-1, 1):
         for a in (0, 180):
             with at(0.7 * math.cos(math.radians(a)), 0, 0, a - 90):
                 chair('fabric')
-    with at(sx * 7.3, -21.6, FU):
+    with at(sx * 7.05, -21.6, FU):
         plant_tall(1.7)
     with at(sx * 3.0, -21.55, FU):
         planter(1.6, 0.6)
 
 # paredes internas do 1º andar
 wall_x(-XW + 0.3, XW - 0.3, -6.0, FU, CU, 0.2, 'walnut', INT, [(-1.4, 1.4, FU, 2.8 + FU)], glass=False)
-wall_y(-6.0, Y1 - 0.3, -1.4, FU, CU, 0.15, INT, INT, [(-2.0, -0.9, FU, FU + DH), (8.0, 9.1, FU, FU + DH), (18.0, 19.1, FU, FU + DH), (9.6, 15.4, FU + 0.9, FU + 2.4)])
-wall_y(-6.0, Y1 - 0.3, 1.4, FU, CU, 0.15, INT, INT, [(-2.0, -0.9, FU, FU + DH), (8.0, 9.1, FU, FU + DH), (18.0, 19.1, FU, FU + DH)])
+wall_y(-6.0, Y1 - 0.3, -1.4, FU, CU, 0.15, INT, INT, [(-2.0, -0.82, FU, FU + DH), (8.0, 9.18, FU, FU + DH), (18.0, 19.18, FU, FU + DH), (9.6, 15.4, FU + 0.9, FU + 2.4)])
+wall_y(-6.0, Y1 - 0.3, 1.4, FU, CU, 0.15, INT, INT, [(-2.0, -0.82, FU, FU + DH), (8.0, 9.18, FU, FU + DH), (18.0, 19.18, FU, FU + DH)])
 for y in (6.0, 16.0):
     wall_x(-XW + 0.3, -1.475, y, FU, CU, 0.15, INT, INT)
     wall_x(1.475, XW - 0.3, y, FU, CU, 0.15, INT, INT)
-for y0, y1, plate in ((-2.0, -0.9, 'DIRETORIA'), (8.0, 9.1, 'SALA DE REUNIÃO'), (18.0, 19.1, 'SANITÁRIOS')):
+for y0, y1, plate in ((-2.0, -0.82, 'DIRETORIA'), (8.0, 9.18, 'SALA DE REUNIÃO'), (18.0, 19.18, 'SANITÁRIOS')):
     door_frame_y(-1.4, y0, y1, FU, h=DH, t=0.15, plate=plate, facing=1)
     door_y(-1.4, y0, y1, FU)
-for y0, y1, plate in ((-2.0, -0.9, 'SALA VIP'), (8.0, 9.1, 'DESCANSO'), (18.0, 19.1, 'ARQUIVO')):
+for y0, y1, plate in ((-2.0, -0.82, 'SALA VIP'), (8.0, 9.18, 'DESCANSO'), (18.0, 19.18, 'ARQUIVO')):
     door_frame_y(1.4, y0, y1, FU, h=DH, t=0.15, plate=plate, facing=-1)
     door_y(1.4, y0, y1, FU)
 door_frame_x(-6.0, -1.4, 1.4, FU, h=2.8, t=0.2)
@@ -841,9 +843,7 @@ with at(-6.8, -8.6, FU, 90):
     sofa(2.6, 0.9, 'leather')
 with at(-5.3, -8.6, FU, 90):
     coffee_table(1.2, 0.6)
-with at(-7.68, -8.6, FU + 1.4, 90):
-    frame(2.4, 1.3, 'art3')
-for px, py in ((-7.3, -20.4), (7.3, -20.4), (-7.3, -6.6), (2.0, -6.6)):
+for px, py in ((-7.05, -20.2), (7.05, -20.2), (-7.05, -6.75), (2.05, -6.75)):
     with at(px, py, FU):
         plant_tall(1.6)
 for lx, ly in ((-4.0, -17.0), (4.0, -17.0), (0, -10.0), (-5.0, -9.0), (5.0, -9.5)):
@@ -883,8 +883,6 @@ with at(-4.4, 11.0, FU):
                 office_chair()
 with at(-4.4, 15.92, FU + 1.0, 0):
     tv(2.6, 1.45, 'screen')
-with at(-7.68, 11.0, FU + 1.0, 90):
-    frame(2.6, 1.2, 'board')
 with at(-2.0, 6.6, FU):
     plant_tall(1.5)
 light(-4.4, 11.0, CU - 0.4, (1.0, 0.94, 0.85), 3.5, 8.0)
@@ -943,7 +941,7 @@ ceiling_panels(2.2, 6.8, 7.2, 15.2, CU, 2, 2)
 for i in range(5):
     with at(2.4 + i * 0.62, 16.4, FU, 180):
         filing_cabinet()
-with at(7.4, 21.0, FU, 90):
+with at(7.4, 21.0, FU, -90):
     shelf_unit(3.6, 2.2, 0.5)
 with at(4.2, 21.5, FU, 0):
     desk(1.4, 0.7, 1)
@@ -1096,14 +1094,15 @@ for sx in (-1, 1):
          (p0[0], LA[1], p0[1]), (p1[0], LA[1], p1[1]), (p1[0], LB[0], p1[1]), (p0[0], LB[0], p0[1])]
     G.hexa(D, 'white'); C.hexa(D, 'CONCRETE')
     rail_y(LA[0] - 0.05, LB[1] + 0.05, xl - sx * 0.05, ZL)
-    G.box(min(xa, xb), LA[0] - 0.06, -0.1, max(xa, xb), LB[1] + 0.06, 0.12, 'paver')   # base
+    box(min(xa, xb), LA[0] - 0.06, -0.35, max(xa, xb), LB[1] + 0.06, 0.12, {'+z': 'paver', 'all': 'white'}, 'CONCRETE')   # base
+    box(xa - sx * 0.35, LA[0] - 0.06, -0.35, xa, LB[1] + 0.06, -0.05, {'+z': 'paver', 'all': 'white'}, 'CONCRETE')     # degrau
     light(sx * 6.0, -31.2, FU + 1.0, (1.0, 0.9, 0.75), 2.0, 6.0)
 
 # ---------- área externa: floreiras, bancos, balizadores, bandeiras
 for sx in (-1, 1):
     with at(sx * 5.0, -27.6, 0.0):
         planter(3.0, 0.8)
-    for y in (-24.0, -16.0, -8.0):
+    for y in (-24.0, -16.0, -5.5):     # longe das portas laterais (folhas abrem para fora)
         with at(sx * (XW + 0.45), y, 0.0, 90):
             planter(3.4, 0.6)
     for i in range(4):
@@ -1111,7 +1110,7 @@ for sx in (-1, 1):
             bollard()
     with at(sx * 9.2, -27.2, 0.0):
         flag_pole(7.5)
-with at(XW + 1.5, -6.0, 0.0, 90):
+with at(XW + 1.5, -6.0, 0.13, 90):     # calçada do jogo fica 13 cm acima
     bench()
 
 # ---------- estacionamento: totem de retirada

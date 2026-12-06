@@ -27,7 +27,7 @@ end
 
 -- Pontos de uso (locais)
 L.Points = {
-    clerk = { 0.0, -4.6, L.FloorGround },              -- atendente atrás do balcão
+    clerk = { -2.7, -4.6, L.FloorGround },             -- atendente atrás da metade oeste do balcão
     showroom = { 0.0, -16.5, L.FloorGround + 0.23 },   -- pódio do carro em exposição
     elevatorGround = { 0.0, 22.9, L.FloorGround },     -- na frente da porta do elevador
     elevatorUpper = { 0.0, 22.9, L.FloorUpper },
@@ -40,6 +40,8 @@ L.Hide = {
     { model = 'prop_sign_road_05a', x = -1024.63, y = -2701.80, z = 12.75, radius = 2.0 },     -- placa ao lado da escada
     { model = 'ap1_01_b_ivy03', x = -1051.53, y = -2698.08, z = 18.27, radius = 2.0 },         -- hera atravessando a passarela
     { model = 'ap1_01_b_ivy08_noshadb', x = -1040.97, y = -2712.06, z = 17.80, radius = 2.0 }, -- hera atravessando a passarela
+    { model = 'ap1_03_hedge_cut_02', x = -977.22, y = -2634.09, z = 13.89, radius = 2.0 },     -- cerca-viva colada nas portas laterais
+    { model = 'ap1_03_nuhedges08', x = -977.22, y = -2634.09, z = 13.57, radius = 2.0 },       -- (sem colisão no jogo; só visual)
 }
 
 return L

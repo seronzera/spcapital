@@ -3,8 +3,8 @@ SPCRental = SPCRental or {}
 
 SPCRental.Config = {
     -- Balcão dentro do prédio da Locadora Capital (térreo), recurso spc_locadora.
-    -- z = piso + 1,0 (o ped nasce em z - 1). Valores saem de SPCLocadora.toWorld(0, -4.6, 1.2).
-    Counter = { x = -1006.73, y = -2678.81, z = 13.98, h = 150.0 },
+    -- z = piso + 1,0 (o ped nasce em z - 1). Valores saem de SPCLocadora.toWorld(-2.7, -4.6, 1.2).
+    Counter = { x = -1009.07, y = -2677.46, z = 13.98, h = 150.0 },
     ClerkModel = 'a_f_y_business_02',
     MaxDistance = 5.0,          -- metros do balcão para alugar/devolver
     CooldownMs = 1500,

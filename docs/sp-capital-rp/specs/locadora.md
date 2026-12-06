@@ -99,3 +99,13 @@ Gerado por código (`tools/mapgen/locadora.py`, Blender + Sollumz), sem nenhum a
   mesa. Começo da passarela passa **por cima** da floreira do jogo (rampa → trecho plano a z 6,97 → rampa até o
   terraço), com guarda-corpos acompanhando a rampa e pórtico "BEM-VINDO". Guarda-corpo do meio das escadas trocado
   por divisória branca. Escoras em "A" retiradas (cruzavam a passarela). Carpete cinza quente no lugar do azul.
+- **v1.4 (conferência automática, 2026-12-06):** `tools/mapgen/verify_locadora.py` monta o prédio + props do GTA +
+  o aeroporto (modelos e colisão `.ybn` do próprio jogo, lidos localmente) e acusa: passagem bloqueada, buraco/degrau
+  no piso, móvel dentro da parede, flutuando ou um dentro do outro, quadro/TV em cima de janela, porta que não abre,
+  vaga ocupada. Também tira fotos de 23 pontos. **Rodar depois de todo `locadora.py`, antes de mandar ao jogo.**
+  Correções que ela achou: montante de vidro no meio das portas de entrada (térreo e 1º andar); balcão dividido em
+  duas metades com passagem de 2,4 m para o corredor (atendente na metade oeste, `Points.clerk` = (-2,7; -4,6));
+  dobradiças 3 cm para dentro e vãos de 1,18 m (portas abriam contra o batente); prateleiras viradas para a parede;
+  quadros/TV/quadro branco que estavam em cima de janelas; cerca-viva do jogo (`ap1_03_hedge_cut_02`,
+  `ap1_03_nuhedges08`, sem colisão) colada nas portas laterais agora escondida; floreira e banco externos
+  realinhados; base da escada até a calçada com um degrau.

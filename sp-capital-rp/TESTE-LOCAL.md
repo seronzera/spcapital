@@ -150,3 +150,15 @@ Para voltar: `/liberar 1` no Discord (ou `UPDATE accounts SET whitelist_status='
 - Prédio regerado e copiado; servidor reiniciado, `spc_locadora` e `spc_rental` sobem sem erro. Testes Lua: 90 passando.
 - ⏳ Em jogo (dono): reconectar; ver se os móveis aparecem e têm colisão, se as portas abrem empurrando, o começo da
   passarela, a escada, e alugar um carro para ver se ele nasce dentro da vaga.
+
+## Prédio da locadora — conferência automática antes do jogo (2026-12-06)
+- Dono pediu para não chegar mais erro no jogo. Criado `tools/mapgen/verify_locadora.py` (Blender): junta prédio,
+  props do GTA e o aeroporto com a colisão real do jogo e confere caminhos, pisos, móveis, portas, janelas e vagas,
+  e tira 23 fotos (`C:\SPCapital	ools\locadora_outerificacao\`).
+- 1ª rodada: 69 avisos (≈20 erros reais + falsos alarmes da própria ferramenta, que foram corrigidos nela).
+  Erros reais corrigidos: poste de vidro no meio da porta de entrada (2 andares), balcão fechando o caminho para o
+  corredor, portas sem conseguir abrir, prateleiras viradas, pneus um dentro do outro, cerca-viva do jogo na frente
+  das portas laterais, floreira no giro da porta, banco afundado, tapetes sob o pilar, quadros e TVs em cima de janelas.
+- Última rodada: **0 problemas**; fotos conferidas. Atendente do aluguel mudou para a metade oeste do balcão
+  (`Counter` no `spc_rental` atualizado). Servidor reiniciado; recursos sobem sem erro. Testes Lua: 90 passando.
+- ⏳ Em jogo (dono): reconectar e andar pelo prédio; alugar um carro (balcão da esquerda).
