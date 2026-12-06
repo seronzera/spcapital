@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { SpcApi } from '../src/api.js';
 import * as wl from '../src/whitelist.js';
+import { contentFor } from '../src/content.js';
+import { CATEGORIES, ROLES, ROLE_ENV, STAFF_ROLES, overwritesFor } from '../src/layout.js';
+import { docToEmbeds } from '../src/markdown.js';
 
 describe('customId', () => {
   it('codifica e decodifica', () => {
@@ -26,12 +29,12 @@ describe('regras', () => {
     expect(wl.validateAge('22')).toBeNull();
   });
   it('mensagens de erro em português com data de nova tentativa', () => {
-    expect(wl.errorMessage('retry_later', { retryAfter: '2026-11-17T15:00:00Z' })).toContain('17/11/2026');
+    expect(wl.errorMessage('retry_later', { retryAfter: '2026-11-17T15:00:00Z' })).toContain(`<t:${Date.UTC(2026, 10, 17, 15) / 1000}:R>`);
     expect(wl.errorMessage('qualquer')).toMatch(/Algo deu errado/);
   });
-  it('perguntas cabem no modal do Discord (máx. 5, rótulo ≤ 45)', () => {
-    expect(wl.QUESTIONS.length).toBeLessThanOrEqual(5);
-    for (const q of wl.QUESTIONS) expect(q.label.length).toBeLessThanOrEqual(45);
+  it('formulário cabe no modal do Discord (máx. 5, rótulo ≤ 45)', () => {
+    expect(wl.FORM_FIELDS.length).toBeLessThanOrEqual(5);
+    for (const q of wl.FORM_FIELDS) expect(q.label.length).toBeLessThanOrEqual(45);
   });
 });
 
@@ -42,11 +45,11 @@ describe('cliente da API', () => {
       seen = { url, init };
       return new Response(JSON.stringify({ id: 7 }), { status: 201 });
     }) as unknown as typeof fetch;
-    const r = await new SpcApi('http://api', 'tok', fake).createApplication('123456789012345678', { a: 'b' });
+    const r = await new SpcApi('http://api', 'tok', fake).createApplication('123456789012345678', { a: 'b' }, 9);
     expect(r).toEqual({ ok: true, status: 201, data: { id: 7 } });
     expect(seen.url).toBe('http://api/v1/whitelist/applications');
     expect(seen.init.headers.authorization).toBe('Bearer tok');
-    expect(JSON.parse(seen.init.body)).toEqual({ discordId: '123456789012345678', answers: { a: 'b' } });
+    expect(JSON.parse(seen.init.body)).toEqual({ discordId: '123456789012345678', answers: { a: 'b' }, quizSessionId: 9 });
   });
 });
 
@@ -72,5 +75,91 @@ describe('liberação por ID', () => {
     expect(r.ok).toBe(true);
     expect(seen.url).toBe('http://api/v1/whitelist/accounts/57/approve');
     expect(JSON.parse(seen.init.body)).toEqual({ staffDiscordId: '123456789012345678' });
+  });
+});
+
+describe('prova no Discord', () => {
+  const q: wl.QuizQuestionView = { sessionId: 12, status: 'in_progress', index: 2, total: 10,
+    question: { text: 'O que é RDM?', options: ['a', 'b', 'c', 'd'] },
+    questionDeadline: '2030-01-01T12:03:00Z', deadline: '2030-01-01T12:15:00Z' };
+
+  it('ids das respostas: só A–D, sessão e índice numéricos', () => {
+    expect(wl.decodeAnswer(wl.answerId(12, 2, 3))).toEqual({ sessionId: 12, index: 2, choice: 3 });
+    expect(wl.decodeAnswer('wlq:12:2:4')).toBeNull();
+    expect(wl.decodeAnswer('wlq:x:2:1')).toBeNull();
+    expect(wl.decodeSession(wl.formButtonId(12), 'wlf')).toBe(12);
+    expect(wl.decodeSession(wl.formModalId(12), 'wlf')).toBeNull();
+  });
+
+  it('pergunta mostra número, alternativas com letra e prazos', () => {
+    const b = wl.questionBody(q);
+    expect(b.title).toContain('pergunta 3 de 10');
+    expect(b.description).toContain('**A)** a');
+    expect(b.description).toContain('**D)** d');
+    expect(b.timer).toContain(`<t:${Date.UTC(2030, 0, 1, 12, 3) / 1000}:R>`);
+  });
+
+  it('resultados explicam o próximo passo', () => {
+    expect(wl.resultText({ sessionId: 1, status: 'passed', score: 9, total: 10, essentialWrong: 0, formDeadline: '2030-01-01T12:45:00Z' })).toMatch(/passou.*9\/10/s);
+    expect(wl.resultText({ sessionId: 1, status: 'failed', score: 8, total: 10, essentialWrong: 2, retryAfter: '2030-01-02T12:00:00Z' })).toMatch(/Reprovado.*essenciais/s);
+    expect(wl.resultText({ sessionId: 1, status: 'timeout', retryAfter: '2030-01-01T13:00:00Z' })).toMatch(/Tempo esgotado/);
+  });
+
+  it('cartão destaca essenciais erradas com ⭐', () => {
+    const s = wl.quizSummary({ score: 8, total: 10, essentialWrong: 1, wrong: [{ text: 'O que é RDM?', essential: true }, { text: 'Idade?', essential: false }] });
+    expect(s).toContain('**8/10**');
+    expect(s).toContain('⭐ O que é RDM?');
+    expect(s).toContain('• Idade?');
+    expect(wl.quizSummary({ score: 10, total: 10, essentialWrong: 0, wrong: [] })).toContain('Gabaritou');
+  });
+});
+
+describe('servidor do Discord (layout)', () => {
+  it('nomes únicos e IDs necessários ao bot', () => {
+    expect(new Set(ROLES.map((r) => r.name)).size).toBe(ROLES.length);
+    const envKeys = CATEGORIES.flatMap((c) => c.channels.map((ch) => ch.envKey)).filter(Boolean);
+    expect(envKeys.sort()).toEqual(['CHANNEL_FORM_ID', 'CHANNEL_RESULT_ID', 'CHANNEL_REVIEW_ID']);
+    for (const name of Object.keys(ROLE_ENV)) expect(ROLES.some((r) => r.name === name)).toBe(true);
+  });
+
+  it('staff vê tudo; @everyone não vê STAFF nem COMUNIDADE; Suspenso perde a comunidade', () => {
+    const staff = CATEGORIES.find((c) => c.name.includes('STAFF'))!;
+    const ow = overwritesFor(staff.access, 'text');
+    expect(ow.find((o) => o.role === 'everyone')!.deny).toContain('ViewChannel');
+    for (const r of STAFF_ROLES) expect(ow.find((o) => o.role === r)!.allow).toContain('ViewChannel');
+    const com = overwritesFor(CATEGORIES.find((c) => c.name.includes('COMUNIDADE'))!.access, 'text');
+    expect(com.find((o) => o.role === 'everyone')!.deny).toContain('ViewChannel');
+    expect(com.find((o) => o.role === 'Cidadão')!.allow).toContain('SendMessages');
+    expect(com.find((o) => o.role === 'Suspenso')!.deny).toContain('ViewChannel');
+    const info = overwritesFor(CATEGORIES[0]!.access, 'text');
+    expect(info.find((o) => o.role === 'everyone')).toMatchObject({ allow: ['ViewChannel', 'ReadMessageHistory'] });
+    expect(info.find((o) => o.role === 'everyone')!.deny).toContain('SendMessages');
+  });
+
+  it('todas as mensagens fixas cabem nos limites do Discord', () => {
+    const keys = CATEGORIES.flatMap((c) => c.channels.map((ch) => ch.content)).filter(Boolean) as any[];
+    for (const k of keys) {
+      const embeds = contentFor(k, (n) => `#${n}`);
+      expect(embeds.length).toBeGreaterThan(0);
+      for (const e of embeds) {
+        expect(e.title.length).toBeLessThanOrEqual(256);
+        expect(e.description.length).toBeLessThanOrEqual(4096);
+        expect(e.description).not.toMatch(/\|---/); // nenhuma tabela crua
+      }
+    }
+  });
+
+  it('regulamento vira uma mensagem por seção; código penal lista artigos', () => {
+    const regras = contentFor('regras', (n) => n);
+    expect(regras.map((e) => e.title)).toContain('2. Roleplay');
+    const cp = contentFor('codigo-penal', (n) => n).map((e) => e.description).join('\n');
+    expect(cp).toContain('**Art. 101** — Homicídio doloso · 60 meses');
+  });
+
+  it('markdown: links relativos viram texto e tabelas genéricas viram lista', () => {
+    const e = docToEmbeds('# T\n\n## S\nVer [doc](../x.md) e [site](https://a.b).\n\n| A | B |\n|---|---|\n| 1 | 2 |');
+    expect(e[0]!.title).toBe('S');
+    expect(e[0]!.description).toContain('Ver doc e [site](https://a.b).');
+    expect(e[0]!.description).toContain('• **1** — 2');
   });
 });

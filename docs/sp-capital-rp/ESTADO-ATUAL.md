@@ -44,12 +44,12 @@ sp-capital-rp/
 
 | Tema | Decisão |
 |------|---------|
-| Plataforma | FiveM + OneSync Infinity, `sv_entityLockdown strict` |
+| Plataforma | **FiveM for GTAV Enhanced** (servidor `cfx-server`, OneSync sempre ligado), `sv_entityLockdown strict`. Jogadores do FiveM Legacy não conectam |
 | Núcleo | Core próprio `spc_core` sobre `ox_lib`, `oxmysql`, `ox_inventory`, `ox_target` |
 | Linguagens | Lua 5.4 no jogo; TypeScript (Node 22) na API e no bot |
 | Banco | MariaDB 11 (InnoDB, utf8mb4, UTC). Dinheiro **em centavos** (`BIGINT`) |
 | Mensageria | Redis 7: `spc:cmd` (comandos assinados HMAC), `spc:ack:<id>`, `spc:evt`, stream `spc:logs`, set `spc:online` |
-| Voz | pma-voice |
+| Voz | pma-voice via compatibilidade Mumble (`setr sv_mumble true`) — **provisório**; migrar para a voz nativa do Enhanced (`voice_internal` + `CreateVoiceChannel`) |
 | Dinheiro | Ledger de dupla entrada: toda movimentação passa por `exports.spc_core:Execute/Pay/Charge/Transfer`. Contas de sistema `MINT_*` (cria), `SINK_*` (destrói), `CASH_VAULT` (espécie) |
 | Espécie | Item `money` do ox_inventory (1 unidade = R$ 1). `dirty_money` nunca entra no banco |
 | Autoridade | Servidor decide tudo (dinheiro, itens, status, permissões). Cliente só exibe |
@@ -59,7 +59,11 @@ sp-capital-rp/
 
 ### Fase 0 — Documentação: ✅ concluída
 
-### Fase 1 — Fundação: ✅ código concluído (falta boot real)
+### Fase 1 — Fundação: ✅ código concluído · ✅ primeiro boot local (Enhanced, 2026-12-05) — ver `sp-capital-rp/TESTE-LOCAL.md`
+
+**Whitelist v1.2 (2026-12-05):** prova de múltipla escolha corrigida pela API (7 essenciais + 3 gerais, ≥ 8 acertos e
+≤ 1 essencial errada, 3 min/pergunta, 15 min total) → formulário curto → admin aprova → conta do jogo liberada pelo
+`discord_id` automaticamente. Servidor do Discord montado por script (`npm run setup`). Spec: `specs/discord-servidor-e-prova.md`.
 | Recurso | O que faz | Spec |
 |---------|-----------|------|
 | `spc_core` | Conexão (ban por license/discord/steam/fivem/**token de hardware**; whitelist; vínculo license↔discord); **conta pendente com "Seu ID: N"** para liberação por ID; personagens (2 slots, CPF fictício nunca válido pela regra real, RG, telefone `(11) 9XXXX-XXXX`, R$ 5.000 iniciais via ledger); permissões de staff com herança (`helper<mod<admin<head<dev<owner`); grupos; salvamento em lote a cada 5 min; comandos externos `player.kick`, `account.refresh` | `specs/spc_core.md`, `specs/ledger.md` |
@@ -86,27 +90,34 @@ sp-capital-rp/
 |-------|-----------|----------------------------------------|
 | Unitários Lua | 61 | `lua5.4 tests/lua/run.lua` |
 | Integração (Lua real + MariaDB) | 53 | `cd tests/integration && npm ci && npm test` (precisa MariaDB; `DB_HOST/DB_USER/DB_PASSWORD` ou socket) |
-| API (MariaDB + Redis reais) | 16 | `cd services/api && npm ci && npm test` (`REDIS_URL`) |
-| Bot | 10 | `cd apps/discord-bot && npm ci && npm test` |
+| API (MariaDB + Redis reais) | 24 | `cd services/api && npm ci && npm test` (`REDIS_URL`) |
+| Bot | 19 | `cd apps/discord-bot && npm ci && npm test` |
 | Protocolo da ponte | 7 | `node 'game/resources/[spc-core]/spc_bridge/protocol.test.js'` (não usar `node --test` com o caminho: `[spc-core]` vira glob) |
 
 ## 5. Pendências e riscos conhecidos
 
-1. **Nunca executado num FXServer real nem num Discord real.** O primeiro boot é o próximo critério de aceite da Fase 1.
-   Espera-se encontrar erros de integração (API real do oxmysql/ox_inventory, natives).
+1. **Primeiro boot feito** (Enhanced build 182, 2026-12-05): todos os recursos sobem; conexão → "Seu ID" → liberação OK.
+   Falta testar em jogo: personagem, HUD, inventário, banco, comandos de staff (NUI agora é *strict* no Enhanced).
+   Bot/Discord: código pronto, **primeira execução num Discord real pendente**.
+   **Voz:** `sv_mumble` permite canais controlados pelo cliente (escuta indevida) — não abrir ao público assim.
+   **ox_lib 3.43 × Enhanced:** checagem de convars quebra (`"FilterAll" is not valid JSON`); só o aviso é afetado.
 2. **CI do GitHub não inicia** (job termina em ~2 s sem logs) — provável Actions desativado ou limite de cobrança da conta.
 3. **PR #1** (branch → `main`) ainda **não foi mergeado**: a `main` ainda contém o app antigo FC 26.
 4. **Chave do Gemini** do app antigo está no histórico do git → **revogar** no Google AI Studio.
-5. Versões de `oxmysql`, `ox_lib`, `ox_inventory`, `ox_target`, `pma-voice` **ainda não fixadas** — registrar no primeiro boot.
+5. Versões fixadas no primeiro boot (ver `TESTE-LOCAL.md`): oxmysql 2.14.4, ox_lib 3.43.0 (+ `cfxlua-require` 1.0.2),
+   ox_inventory 2.48.2, ox_target 1.18.1, pma-voice 6.6.2.
 6. Caixas eletrônicos: servidor confia na posição do caixa informada pelo cliente (limitação documentada em `specs/banco.md`).
 7. Partições do ledger criadas até 2027-03; worker que cria partições mensais ainda não existe.
 8. Comida/bebida só têm efeito com a sobreposição do `ox_inventory` instalada.
 
 ## 6. Como montar um servidor de teste local (Windows)
 
-1. Instalar: Git, Node.js 22 LTS, MariaDB 11, Redis (Memurai ou via WSL).
-2. Criar banco `spcapital` e aplicar `sp-capital-rp/packages/db/migrations/*.sql` em ordem.
-3. Baixar FXServer (Windows) e `oxmysql`, `ox_lib`, `ox_inventory`, `ox_target`, `pma-voice`.
+> Passo a passo real, com versões e correções: **`sp-capital-rp/TESTE-LOCAL.md`**.
+
+1. Instalar: Git, Node.js 22+ e Docker Desktop (`infra/docker-compose.dev.yml` sobe MariaDB 11.4 + Redis 7.4).
+2. Aplicar migrações: `MYSQL="docker exec -i infra-mariadb-1 mariadb -uroot -pdev" bash infra/scripts/migrate.sh`.
+3. Baixar o servidor **FiveM for GTAV Enhanced** (docs.fivem.net/docs/server-download → Enhanced → Windows,
+   `cfx-server.exe`) e `oxmysql`, `ox_lib` (repo `overextended/ox`, inclui `cfxlua-require`), `ox_inventory`, `ox_target`, `pma-voice`.
 4. No `ox_inventory`: renomear `data/items.lua` → `data/items_upstream.lua` e copiar `sp-capital-rp/game/overlays/ox_inventory/*` para dentro.
 5. Copiar `sp-capital-rp/game/resources/[spc-core]` para `resources/`; `npm ci --omit=dev` em `spc_bridge`.
 6. `server.cfg` a partir de `server.cfg.example`; `secrets.cfg` (fora do git) com `sv_licenseKey`, `mysql_connection_string`,
@@ -117,7 +128,8 @@ sp-capital-rp/
 9. Registrar resultados em `sp-capital-rp/TESTE-LOCAL.md` (versões, o que funcionou, erros, correções).
 
 API e bot: copiar `.env.example` → `.env` em `services/api` e `apps/discord-bot`; `SPC_API_TOKEN` igual nos dois;
-`SPC_BRIDGE_SECRET` da API = convar `spc_bridge_secret`. O bot precisa de "Gerenciar cargos" e do cargo dele acima de "Cidadão".
+`SPC_BRIDGE_SECRET` da API = convar `spc_bridge_secret`. Bot convidado com **Administrator** e *Server Members Intent*;
+`npm run setup` monta o servidor do Discord e grava os IDs no `.env`; depois `npm start` (bot) e `npm start` (API).
 
 ## 7. Próximos passos (ordem sugerida)
 

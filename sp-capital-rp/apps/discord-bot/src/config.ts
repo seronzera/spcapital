@@ -6,7 +6,9 @@ export const Config = z.object({
   DISCORD_GUILD_ID: Snowflake,
   CHANNEL_FORM_ID: Snowflake,
   CHANNEL_REVIEW_ID: Snowflake,
+  CHANNEL_RESULT_ID: Snowflake,
   ROLE_CITIZEN_ID: Snowflake,
+  ROLE_REVIEW_ID: Snowflake,
   SPC_API_URL: z.string().url(),
   SPC_API_TOKEN: z.string().min(32),
 });

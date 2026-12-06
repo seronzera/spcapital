@@ -4,6 +4,7 @@ import { timingSafeEqual } from 'node:crypto';
 import type { Pool } from 'mysql2/promise';
 import { z, ZodError } from 'zod';
 import { sendCommand, type Publisher } from './bridge.js';
+import * as quiz from './quiz.js';
 import * as wl from './whitelist.js';
 
 export interface Deps {
@@ -11,6 +12,8 @@ export interface Deps {
   redis: Publisher & { sCard(key: string): Promise<number> };
   apiToken: string;
   bridgeSecret: string;
+  /** Relógio injetável (testes de prazo da prova). */
+  now?: () => Date;
 }
 
 const DiscordId = z.string().regex(/^\d{17,20}$/, 'discordId inválido');
@@ -48,9 +51,28 @@ export function buildApp(deps: Deps): FastifyInstance {
   const refresh = (discordId: string, actor: string) =>
     sendCommand(deps.redis, deps.bridgeSecret, 'account.refresh', { discordId }, actor);
 
+  const now = deps.now ?? (() => new Date());
+
+  // Prova (discord-servidor-e-prova.md §3.1) --------------------------------
+  app.post('/v1/whitelist/quiz/start', async (req) => {
+    const body = z.object({ discordId: DiscordId }).parse(req.body);
+    return quiz.startQuiz(deps.db, body.discordId, now());
+  });
+
+  app.post('/v1/whitelist/quiz/:id/answer', async (req) => {
+    const body = z.object({ discordId: DiscordId, index: z.number().int().min(0).max(quiz.QUIZ.total - 1),
+      choice: z.number().int().min(0).max(3) }).parse(req.body);
+    return quiz.answerQuiz(deps.db, Id.parse((req.params as any).id), body.discordId, body.index, body.choice, now());
+  });
+
+  app.get('/v1/whitelist/quiz/:id', async (req) => {
+    const q = z.object({ discordId: DiscordId }).parse(req.query);
+    return quiz.getQuiz(deps.db, Id.parse((req.params as any).id), q.discordId, now());
+  });
+
   app.post('/v1/whitelist/applications', async (req, reply) => {
-    const body = z.object({ discordId: DiscordId, answers: Answers }).parse(req.body);
-    const created = await wl.createApplication(deps.db, body.discordId, body.answers);
+    const body = z.object({ discordId: DiscordId, answers: Answers, quizSessionId: Id }).parse(req.body);
+    const created = await wl.createApplication(deps.db, body.discordId, body.answers, body.quizSessionId, now());
     return reply.code(201).send(created);
   });
 

@@ -1,10 +1,10 @@
 // Regras de whitelist. Spec: docs/sp-capital-rp/specs/api-e-bot-whitelist.md · fila-whitelist.md
 import type { Pool, PoolConnection, RowDataPacket, ResultSetHeader } from 'mysql2/promise';
+import { HttpError } from './errors.js';
 import { roleHas } from './permissions.js';
+import * as quiz from './quiz.js';
 
-export class HttpError extends Error {
-  constructor(public status: number, public code: string, public extra: Record<string, unknown> = {}) { super(code); }
-}
+export { HttpError };
 
 export const RETRY_DAYS = 7;
 
@@ -27,23 +27,27 @@ async function audit(conn: Pool | PoolConnection, staff: Staff, action: string, 
     [staff.accountId, action, target, JSON.stringify(after)]);
 }
 
-export async function createApplication(db: Pool, discordId: string, answers: Record<string, string>) {
-  const [acc] = await db.query<Row[]>('SELECT whitelist_status FROM accounts WHERE discord_id = ?', [discordId]);
-  if (acc[0]?.whitelist_status === 'approved') throw new HttpError(409, 'already_approved');
-  if (acc[0]?.whitelist_status === 'suspended') throw new HttpError(409, 'suspended');
-
-  const [open] = await db.query<Row[]>(
-    "SELECT id FROM whitelist_applications WHERE discord_id = ? AND status IN ('pending','interview') LIMIT 1", [discordId]);
-  if (open[0]) throw new HttpError(409, 'already_pending', { applicationId: Number(open[0].id) });
-
-  const [wait] = await db.query<Row[]>(
-    `SELECT DATE_FORMAT(retry_after, '%Y-%m-%dT%H:%i:%sZ') AS retry_after FROM whitelist_applications
-     WHERE discord_id = ? AND status = 'rejected' AND retry_after > NOW() ORDER BY retry_after DESC LIMIT 1`, [discordId]);
-  if (wait[0]) throw new HttpError(409, 'retry_later', { retryAfter: wait[0].retry_after });
-
-  const [res] = await db.query<ResultSetHeader>(
-    'INSERT INTO whitelist_applications (discord_id, answers) VALUES (?, ?)', [discordId, JSON.stringify(answers)]);
-  return { id: res.insertId };
+/** Candidatura (v1.2): exige prova aprovada (discord-servidor-e-prova.md §3.1). */
+export async function createApplication(db: Pool, discordId: string, answers: Record<string, string>, quizSessionId: number, now: Date) {
+  const conn = await db.getConnection();
+  try {
+    await conn.beginTransaction();
+    await quiz.assertEligible(conn, discordId);
+    const q = await quiz.consumePassedSession(conn, quizSessionId, discordId, now);
+    const [res] = await conn.query<ResultSetHeader>(
+      `INSERT INTO whitelist_applications (discord_id, answers, quiz_session_id, quiz_score, quiz_essential_wrong)
+       VALUES (?, ?, ?, ?, ?)`, [discordId, JSON.stringify(answers), q.sessionId, q.score, q.essentialWrong]);
+    await conn.query('UPDATE whitelist_quiz_sessions SET application_id = ? WHERE id = ?', [res.insertId, q.sessionId]);
+    const [acc] = await conn.query<Row[]>('SELECT id FROM accounts WHERE discord_id = ?', [discordId]);
+    await conn.commit();
+    return { id: res.insertId, accountId: acc[0] ? Number(acc[0].id) : null,
+      quiz: { score: q.score, total: quiz.QUIZ.total, essentialWrong: q.essentialWrong, wrong: q.wrong } };
+  } catch (e) {
+    await conn.rollback().catch(() => {});
+    throw e;
+  } finally {
+    conn.release();
+  }
 }
 
 export async function listApplications(db: Pool, status: string, limit = 25) {
@@ -91,8 +95,10 @@ export function approve(db: Pool, staff: Staff, id: number) {
       `INSERT INTO accounts (discord_id, whitelist_status) VALUES (?, 'approved')
        ON DUPLICATE KEY UPDATE whitelist_status = 'approved'`, [app.discord_id]);
     await conn.query("UPDATE whitelist_applications SET status = 'approved', reviewer_account_id = ? WHERE id = ?", [staff.accountId, id]);
-    await audit(conn, staff, 'whitelist.approve', `application:${id}`, { discordId: app.discord_id });
-    return { discordId: app.discord_id as string };
+    const [acc] = await conn.query<Row[]>('SELECT id FROM accounts WHERE discord_id = ?', [app.discord_id]);
+    const accountId = Number(acc[0]!.id);
+    await audit(conn, staff, 'whitelist.approve', `application:${id}`, { discordId: app.discord_id, accountId });
+    return { discordId: app.discord_id as string, accountId };
   });
 }
 

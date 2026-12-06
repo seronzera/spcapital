@@ -1,69 +1,126 @@
-// Bot de whitelist da SP Capital. Spec: docs/sp-capital-rp/specs/api-e-bot-whitelist.md
+// Bot de whitelist da SP Capital.
+// Specs: docs/sp-capital-rp/specs/api-e-bot-whitelist.md · discord-servidor-e-prova.md
 import {
   ActionRowBuilder, ButtonBuilder, ButtonStyle, ChannelType, Client, EmbedBuilder, Events, GatewayIntentBits, PermissionFlagsBits,
   ModalBuilder, TextInputBuilder, TextInputStyle,
   type ButtonInteraction, type ChatInputCommandInteraction, type ModalSubmitInteraction, type TextChannel,
 } from 'discord.js';
-import { SpcApi } from './api.js';
+import { SpcApi, type QuizSummary } from './api.js';
 import { Config } from './config.js';
+import { COLORS } from './content.js';
 import * as wl from './whitelist.js';
 
 const cfg = Config.parse(process.env);
 const api = new SpcApi(cfg.SPC_API_URL, cfg.SPC_API_TOKEN);
 const client = new Client({ intents: [GatewayIntentBits.Guilds] });
 
-const START_ID = 'wl:start';
-const MODAL_ID = 'wl:form';
+// ---------------------------------------------------------------------------
+// Prova
+// ---------------------------------------------------------------------------
+
+/** Avisa "tempo esgotado" na mensagem da prova quando o prazo da pergunta passa sem resposta. */
+const timers = new Map<number, NodeJS.Timeout>();
+
+function quizMessage(v: wl.QuizView) {
+  if (v.status === 'in_progress') {
+    const b = wl.questionBody(v);
+    return {
+      content: b.timer,
+      embeds: [new EmbedBuilder().setColor(COLORS.brand).setTitle(b.title).setDescription(b.description).setFooter({ text: b.footer })],
+      components: [new ActionRowBuilder<ButtonBuilder>().addComponents(wl.LETTERS.map((l, i) =>
+        new ButtonBuilder().setCustomId(wl.answerId(v.sessionId, v.index, i)).setLabel(l).setStyle(ButtonStyle.Primary)))],
+    };
+  }
+  const components = v.status === 'passed'
+    ? [new ActionRowBuilder<ButtonBuilder>().addComponents(
+      new ButtonBuilder().setCustomId(wl.formButtonId(v.sessionId)).setLabel('Preencher formulário').setStyle(ButtonStyle.Success))]
+    : [];
+  return { content: wl.resultText(v), embeds: [], components };
+}
+
+async function showQuiz(i: ButtonInteraction, v: wl.QuizView) {
+  await i.editReply(quizMessage(v));
+  const old = timers.get(v.sessionId);
+  if (old) clearTimeout(old);
+  timers.delete(v.sessionId);
+  if (v.status !== 'in_progress') return;
+  const ms = new Date(v.questionDeadline).getTime() - Date.now() + 1500;
+  timers.set(v.sessionId, setTimeout(async () => {
+    timers.delete(v.sessionId);
+    const now = await api.getQuiz(v.sessionId, i.user.id).catch(() => null);
+    if (now?.ok && now.data.status === 'timeout') await i.editReply(quizMessage(now.data)).catch(() => {});
+  }, Math.max(ms, 1000)));
+}
+
+async function startQuiz(i: ButtonInteraction) {
+  await i.deferReply({ ephemeral: true });
+  const res = await api.startQuiz(i.user.id);
+  if (!res.ok) return i.editReply(wl.errorMessage(res.data.error, res.data));
+  return showQuiz(i, res.data);
+}
+
+async function answer(i: ButtonInteraction) {
+  const a = wl.decodeAnswer(i.customId);
+  if (!a) return;
+  await i.deferUpdate();
+  const res = await api.answerQuiz(a.sessionId, i.user.id, a.index, a.choice);
+  if (!res.ok) return i.followUp({ content: wl.errorMessage(res.data.error, res.data), ephemeral: true });
+  return showQuiz(i, res.data);
+}
+
+// ---------------------------------------------------------------------------
+// Formulário e cartão de revisão
+// ---------------------------------------------------------------------------
+
+async function showForm(i: ButtonInteraction) {
+  const sessionId = wl.decodeSession(i.customId, 'wlf');
+  if (!sessionId) return;
+  const modal = new ModalBuilder().setCustomId(wl.formModalId(sessionId)).setTitle('Whitelist — SP Capital');
+  for (const f of wl.FORM_FIELDS) {
+    modal.addComponents(new ActionRowBuilder<TextInputBuilder>().addComponents(
+      new TextInputBuilder().setCustomId(f.id).setLabel(f.label).setRequired(true).setMaxLength(f.max)
+        .setStyle(f.style === 'short' ? TextInputStyle.Short : TextInputStyle.Paragraph)));
+  }
+  await i.showModal(modal);
+}
 
 function reviewButtons(appId: number, discordId: string, disabled = false) {
   return new ActionRowBuilder<ButtonBuilder>().addComponents(
-    new ButtonBuilder().setCustomId(wl.encodeId('interview', appId, discordId)).setLabel('Chamar p/ entrevista').setStyle(ButtonStyle.Secondary).setDisabled(disabled),
     new ButtonBuilder().setCustomId(wl.encodeId('approve', appId, discordId)).setLabel('Aprovar').setStyle(ButtonStyle.Success).setDisabled(disabled),
     new ButtonBuilder().setCustomId(wl.encodeId('reject', appId, discordId)).setLabel('Reprovar').setStyle(ButtonStyle.Danger).setDisabled(disabled),
   );
 }
 
-async function ensureFormMessage() {
-  const channel = await client.channels.fetch(cfg.CHANNEL_FORM_ID);
-  if (!channel || channel.type !== ChannelType.GuildText) throw new Error('CHANNEL_FORM_ID não é um canal de texto');
-  const recent = await channel.messages.fetch({ limit: 20 });
-  if (recent.some((m) => m.author.id === client.user?.id && m.components.length > 0)) return;
-  await channel.send({
-    embeds: [new EmbedBuilder().setColor(0xf2b705).setTitle('Whitelist da SP Capital')
-      .setDescription('Leia as #regras e clique no botão abaixo. Depois do formulário, a staff pode chamar você para uma entrevista rápida por voz.')],
-    components: [new ActionRowBuilder<ButtonBuilder>().addComponents(
-      new ButtonBuilder().setCustomId(START_ID).setLabel('Fazer whitelist').setStyle(ButtonStyle.Primary))],
-  });
-}
-
-async function showForm(i: ButtonInteraction) {
-  const modal = new ModalBuilder().setCustomId(MODAL_ID).setTitle('Whitelist — SP Capital');
-  for (const q of wl.QUESTIONS) {
-    modal.addComponents(new ActionRowBuilder<TextInputBuilder>().addComponents(
-      new TextInputBuilder().setCustomId(q.id).setLabel(q.label).setRequired(true).setMaxLength(q.max)
-        .setStyle(q.style === 'short' ? TextInputStyle.Short : TextInputStyle.Paragraph)));
-  }
-  await i.showModal(modal);
+async function member(discordId: string) {
+  const guild = await client.guilds.fetch(cfg.DISCORD_GUILD_ID);
+  return guild.members.fetch(discordId).catch(() => null);
 }
 
 async function submitForm(i: ModalSubmitInteraction) {
+  const sessionId = wl.decodeSession(i.customId, 'wlm');
+  if (!sessionId) return;
   await i.deferReply({ ephemeral: true });
-  const answers = Object.fromEntries(wl.QUESTIONS.map((q) => [q.id, i.fields.getTextInputValue(q.id).trim()]));
+  const answers = Object.fromEntries(wl.FORM_FIELDS.map((f) => [f.id, i.fields.getTextInputValue(f.id).trim()]));
   const ageError = wl.validateAge(answers.idade ?? '');
   if (ageError) return i.editReply(ageError);
 
-  const res = await api.createApplication(i.user.id, answers);
+  const res = await api.createApplication(i.user.id, answers, sessionId);
   if (!res.ok) return i.editReply(wl.errorMessage(res.data.error, res.data));
 
   const ageDays = wl.accountAgeDays(i.user.id);
-  const embed = new EmbedBuilder().setColor(0x4aa3ff).setTitle(`Whitelist #${res.data.id}`)
-    .setDescription(`<@${i.user.id}> (${i.user.tag}) · conta Discord com ${ageDays} dia(s)`)
-    .addFields(wl.QUESTIONS.map((q) => ({ name: q.label, value: answers[q.id]?.slice(0, 1024) || '—' })));
+  const embed = new EmbedBuilder().setColor(COLORS.info).setTitle(`Whitelist #${res.data.id}`)
+    .setDescription(`<@${i.user.id}> (${i.user.tag}) · conta Discord com ${ageDays} dia(s)\n`
+      + (res.data.accountId ? `ID no jogo: **${res.data.accountId}** (já tentou entrar)` : 'Ainda não tentou entrar no jogo — a conta será criada na aprovação.'))
+    .addFields(
+      { name: '📝 Prova', value: wl.quizSummary(res.data.quiz as QuizSummary) },
+      ...wl.FORM_FIELDS.map((f) => ({ name: f.label, value: answers[f.id]?.slice(0, 1024) || '—' })),
+    );
   if (ageDays < wl.RECENT_ACCOUNT_DAYS) embed.addFields({ name: '⚠️ Conta recente', value: 'Revisão extra: possível conta alternativa.' });
 
   const review = (await client.channels.fetch(cfg.CHANNEL_REVIEW_ID)) as TextChannel;
   await review.send({ embeds: [embed], components: [reviewButtons(res.data.id, i.user.id)] });
-  await i.editReply('Whitelist enviada! Você receberá o resultado por mensagem direta.');
+  await (await member(i.user.id))?.roles.add(cfg.ROLE_REVIEW_ID, `Whitelist #${res.data.id} enviada`).catch(() => {});
+  await i.editReply('📨 **Whitelist enviada!** Um admin vai analisar. Você recebe o resultado por mensagem direta (deixe as DMs abertas).');
 }
 
 async function dm(discordId: string, text: string) {
@@ -77,6 +134,21 @@ async function closeCard(i: ButtonInteraction | ModalSubmitInteraction, result: 
   await i.message.edit({ embeds: [embed], components: parsed ? [reviewButtons(parsed.appId, parsed.discordId, true)] : [] });
 }
 
+/** Aprovado: cargo Cidadão (tira Em análise), DM com o ID e aviso público em #resultado. */
+async function welcome(discordId: string, accountId: number | null, reason: string) {
+  const m = await member(discordId);
+  let roleOk = false;
+  if (m) {
+    roleOk = await m.roles.add(cfg.ROLE_CITIZEN_ID, reason).then(() => true, () => false);
+    await m.roles.remove(cfg.ROLE_REVIEW_ID, reason).catch(() => {});
+  }
+  await dm(discordId, `✅ Sua whitelist da SP Capital foi **aprovada**!${accountId ? ` Seu ID **${accountId}** já está liberado.` : ''}\n`
+    + 'Abra o Discord, depois o **FiveM for GTAV Enhanced**, e entre na cidade. Bom RP!');
+  const result = await client.channels.fetch(cfg.CHANNEL_RESULT_ID).catch(() => null) as TextChannel | null;
+  await result?.send(`✅ <@${discordId}> foi aprovado(a) na whitelist. Bem-vindo(a) à SP Capital!`).catch(() => {});
+  return roleOk;
+}
+
 async function review(i: ButtonInteraction) {
   const id = wl.decodeId(i.customId);
   if (!id) return;
@@ -88,22 +160,12 @@ async function review(i: ButtonInteraction) {
   }
 
   await i.deferReply({ ephemeral: true });
-  if (id.action === 'interview') {
-    const res = await api.interview(id.appId, i.user.id);
-    if (!res.ok) return i.editReply(wl.errorMessage(res.data.error));
-    await dm(id.discordId, 'Sua whitelist da SP Capital avançou! Entre na sala de espera de entrevistas no Discord.');
-    return i.editReply('Candidato avisado para a entrevista.');
-  }
-
   const res = await api.approve(id.appId, i.user.id);
   if (!res.ok) return i.editReply(wl.errorMessage(res.data.error));
-  try {
-    const guild = await client.guilds.fetch(cfg.DISCORD_GUILD_ID);
-    await (await guild.members.fetch(id.discordId)).roles.add(cfg.ROLE_CITIZEN_ID, `Whitelist #${id.appId} aprovada`);
-  } catch { await i.followUp({ content: 'Aprovado, mas não consegui dar o cargo (o candidato saiu do servidor?).', ephemeral: true }); }
-  await dm(id.discordId, '✅ Sua whitelist foi **aprovada**! Bem-vindo(a) à SP Capital. Você já pode entrar na cidade.');
-  await closeCard(i, '✅ Aprovada');
-  return i.editReply('Whitelist aprovada.');
+  const roleOk = await welcome(id.discordId, res.data.accountId, `Whitelist #${id.appId} aprovada por ${i.user.tag}`);
+  await closeCard(i, `✅ Aprovada (ID ${res.data.accountId} liberado)`);
+  return i.editReply(`Whitelist aprovada — ID **${res.data.accountId}** liberado no jogo.`
+    + (roleOk ? '' : '\n⚠️ Não consegui dar o cargo Cidadão (a pessoa saiu do servidor?).'));
 }
 
 async function rejectWithReason(i: ModalSubmitInteraction) {
@@ -113,26 +175,22 @@ async function rejectWithReason(i: ModalSubmitInteraction) {
   const reason = i.fields.getTextInputValue('reason').trim();
   const res = await api.reject(id.appId, i.user.id, reason);
   if (!res.ok) return i.editReply(wl.errorMessage(res.data.error));
+  await (await member(id.discordId))?.roles.remove(cfg.ROLE_REVIEW_ID, `Whitelist #${id.appId} reprovada`).catch(() => {});
   await dm(id.discordId, `❌ Sua whitelist da SP Capital foi reprovada.\nMotivo: ${reason}\nVocê pode tentar novamente em 7 dias.`);
   await closeCard(i, '❌ Reprovada');
   return i.editReply('Whitelist reprovada.');
 }
 
-async function giveCitizen(discordId: string, reason: string) {
-  try {
-    const guild = await client.guilds.fetch(cfg.DISCORD_GUILD_ID);
-    await (await guild.members.fetch(discordId)).roles.add(cfg.ROLE_CITIZEN_ID, reason);
-    return true;
-  } catch { return false; }
-}
+// ---------------------------------------------------------------------------
+// Comandos de barra
+// ---------------------------------------------------------------------------
 
 async function liberar(i: ChatInputCommandInteraction) {
   const id = i.options.getInteger('id', true);
   await i.deferReply();
   const res = await api.approveAccount(id, i.user.id);
   if (!res.ok) return i.editReply(wl.accountErrorMessage(res.data.error, res.data));
-  const role = await giveCitizen(res.data.discordId, `Whitelist ID ${id} liberada por ${i.user.tag}`);
-  await dm(res.data.discordId, '✅ Sua whitelist da SP Capital foi **liberada**! Já pode entrar na cidade.');
+  const role = await welcome(res.data.discordId, id, `Whitelist ID ${id} liberada por ${i.user.tag}`);
   return i.editReply(`✅ ID **${id}** liberado (<@${res.data.discordId}>).` + (role ? '' : '\n⚠️ Não consegui dar o cargo Cidadão (a pessoa está no servidor?).'));
 }
 
@@ -157,8 +215,34 @@ async function consultar(i: ChatInputCommandInteraction) {
 }
 
 async function status(i: ChatInputCommandInteraction) {
-  const res = await api.status();
-  await i.reply({ content: res.ok ? `🏙️ SP Capital online — **${res.data.online}** jogador(es) na cidade.` : 'Servidor indisponível no momento.', ephemeral: true });
+  const res = await api.status().catch(() => null);
+  await i.reply({ content: res?.ok ? `🏙️ SP Capital online — **${res.data.online}** jogador(es) na cidade.` : 'Servidor indisponível no momento.', ephemeral: true });
+}
+
+// ---------------------------------------------------------------------------
+
+async function ensureFormMessage() {
+  const channel = await client.channels.fetch(cfg.CHANNEL_FORM_ID);
+  if (!channel || channel.type !== ChannelType.GuildText) throw new Error('CHANNEL_FORM_ID não é um canal de texto');
+  const recent = await channel.messages.fetch({ limit: 20 });
+  // Republica se a mensagem antiga é de uma versão anterior (sem a prova)
+  for (const m of recent.filter((m) => m.author.id === client.user?.id).values()) {
+    if (m.embeds[0]?.footer?.text === 'v1.2') return;
+    await m.delete().catch(() => {});
+  }
+  await channel.send({
+    embeds: [new EmbedBuilder().setColor(COLORS.brand).setTitle('🎫 Whitelist da SP Capital')
+      .setDescription([
+        'Clique em **Fazer whitelist** para começar a **prova**: 10 perguntas sobre o regulamento',
+        '(3 min por pergunta · 15 min no total). Passou? Preencha o formulário curto e aguarde um admin.',
+        '',
+        '• Para passar: **8 acertos** e no máximo **1 erro** nas perguntas essenciais.',
+        '• Reprovou: nova tentativa em 24 h · Tempo esgotado: em 1 h.',
+        '• Leia o regulamento antes. As perguntas mudam a cada tentativa.',
+      ].join('\n')).setFooter({ text: 'v1.2' })],
+    components: [new ActionRowBuilder<ButtonBuilder>().addComponents(
+      new ButtonBuilder().setCustomId(wl.START_ID).setLabel('Fazer whitelist').setStyle(ButtonStyle.Primary).setEmoji('📝'))],
+  });
 }
 
 client.once(Events.ClientReady, async (c) => {
@@ -166,18 +250,27 @@ client.once(Events.ClientReady, async (c) => {
   const guild = await c.guilds.fetch(cfg.DISCORD_GUILD_ID);
   await guild.commands.set(wl.slashCommands(PermissionFlagsBits.ManageRoles) as any);
   await ensureFormMessage();
+  console.log('[bot] pronto');
 });
 
 client.on(Events.InteractionCreate, async (i) => {
   try {
-    if (i.isButton() && i.customId === START_ID) return await showForm(i);
-    if (i.isButton() && i.customId.startsWith('wl:')) return await review(i);
-    if (i.isModalSubmit() && i.customId === MODAL_ID) return await submitForm(i);
-    if (i.isModalSubmit() && i.customId.startsWith('wl:rejectReason:')) return await rejectWithReason(i);
-    if (i.isChatInputCommand() && i.commandName === 'status') return await status(i);
-    if (i.isChatInputCommand() && i.commandName === 'liberar') return await liberar(i);
-    if (i.isChatInputCommand() && i.commandName === 'negar') return await negar(i);
-    if (i.isChatInputCommand() && i.commandName === 'wl') return await consultar(i);
+    if (i.isButton()) {
+      if (i.customId === wl.START_ID) return await startQuiz(i);
+      if (i.customId.startsWith('wlq:')) return await answer(i);
+      if (i.customId.startsWith('wlf:')) return await showForm(i);
+      if (i.customId.startsWith('wl:')) return await review(i);
+    }
+    if (i.isModalSubmit()) {
+      if (i.customId.startsWith('wlm:')) return await submitForm(i);
+      if (i.customId.startsWith('wl:rejectReason:')) return await rejectWithReason(i);
+    }
+    if (i.isChatInputCommand()) {
+      if (i.commandName === 'status') return await status(i);
+      if (i.commandName === 'liberar') return await liberar(i);
+      if (i.commandName === 'negar') return await negar(i);
+      if (i.commandName === 'wl') return await consultar(i);
+    }
   } catch (e) {
     console.error('[bot] erro na interação', e);
     if (i.isRepliable()) {

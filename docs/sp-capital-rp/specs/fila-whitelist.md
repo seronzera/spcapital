@@ -5,8 +5,9 @@
 
 ## 1. Whitelist (fonte da verdade: banco)
 
-1. O bot coleta o formulário e grava `whitelist_applications` (`pending`).
-2. Staff revisa no painel → `interview` → entrevista por voz → `approved` ou `rejected`.
+1. O bot aplica a **prova** (v1.2, [discord-servidor-e-prova.md](discord-servidor-e-prova.md)) e, se aprovada, coleta o
+   formulário e grava `whitelist_applications` (`pending`).
+2. Admin revisa o cartão no Discord → `approved` ou `rejected` (a entrevista por voz `interview` é opcional, fora do bot).
 3. Na aprovação, a API cria/atualiza `accounts` (`discord_id`, `whitelist_status = 'approved'`) e publica o
    comando `account.refresh` para o jogo. O bot dá o cargo `Cidadão`.
 4. O servidor de jogo **nunca** consulta a API do Discord: só o banco (com cache do `spc_core`).
