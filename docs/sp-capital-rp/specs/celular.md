@@ -14,6 +14,8 @@ Celular próprio, `spc_phone` (ADR-0011). Abre com **K** (ou F1 → Celular), s�
 | 190 / 192 / 193 | Despacho | ✅ 190 → polícia (`pmc`/`pciv`/`prc`), 192 → `ems`, 193 → `fire` — só quem está **em serviço**; local aproximado (±40 m) |
 | Classificados ("Desapega") | `phone_ads` | ✅ taxa R$ 50 (dreno `SINK_FEE`), 3 dias, máx. 3 por pessoa |
 | GPS | Lista de lugares | ✅ marca no mapa |
+| Garagem | `exports.spc_vehicles:MyVehicles` | ✅ lista os veículos e onde estão (garagem, pátio, na rua); toque marca no GPS |
+| CNH e multas | `exports.spc_detran:GetLicenses/GetOpenFines` | ✅ só consulta; pagar continua no totem do DETRAN |
 | Câmera e galeria | URLs de imagem em CDN | ⏳ depois (precisa do serviço de upload) |
 
 ## 3. Regras

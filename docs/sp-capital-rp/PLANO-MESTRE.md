@@ -145,8 +145,8 @@ fazer apps próprios, ou escrever do zero. Recomendação: avaliar o NPWD primei
 | Rede social ("Chirp") e fotos ("Insta" fictício) | ❌ | 🐕 |
 | Classificados ("Desapega") | 📝 | 🐕 |
 | GPS / marcar local | ❌ | 🐜 |
-| Garagem (onde está meu carro) | ❌ | 🐜 |
-| Multas e CNH (DETRAN) | ❌ (por enquanto no totem do DETRAN) | 🐜 |
+| Garagem (onde está meu carro) | 🧪 | 🐜 |
+| Multas e CNH (DETRAN) | 🧪 consulta (pagar no totem) | 🐜 |
 | Empregos / serviços (pedir táxi, entrega) | ❌ | 🐕 |
 | Notícias (Jornal da Capital), e-mail, notas, calculadora, relógio | ❌ | 🐕 |
 | Deep web (só com item especial) | ❌ | 🐕 |

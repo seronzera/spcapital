@@ -263,3 +263,33 @@ AddEventHandler('onResourceStop', function(res)
 end)
 
 AddEventHandler('playerDropped', function() busy[source] = nil end)
+
+--- veículos do personagem com onde estão (app Garagem do celular). Spec: specs/celular.md §apps
+exports('MyVehicles', function(src)
+    local p = me(src); if not p then return {} end
+    local rows = MySQL.query.await([[SELECT id, model, plate, state, garage FROM vehicles
+        WHERE owner_type = 'character' AND owner_id = ? ORDER BY id]], { p.character.id }) or {}
+    local out = {}
+    for _, e in ipairs(GetAllVehicles()) do
+        local vid = Entity(e).state.spc_vid
+        if vid then out[vid] = GetEntityCoords(e) end
+    end
+    local list = {}
+    for _, r in ipairs(rows) do
+        local c = V.findModel(D.CATALOG, r.model)
+        local item = { plate = r.plate, label = c and c.label or r.model, state = r.state }
+        if r.state == 'garage' and r.garage and D.GARAGES[r.garage] then
+            local g = D.GARAGES[r.garage]
+            item.where, item.x, item.y = g.label, g.point.x, g.point.y
+        elseif r.state == 'impound' then
+            item.where, item.x, item.y = D.IMPOUND.label .. ' (taxa)', D.IMPOUND.point.x, D.IMPOUND.point.y
+        elseif out[r.id] then
+            item.where, item.x, item.y = 'Na rua', out[r.id].x, out[r.id].y
+        else
+            item.where = 'Fora da garagem (sumido — vá ao pátio)'
+        end
+        list[#list + 1] = item
+    end
+    return list
+end)
+

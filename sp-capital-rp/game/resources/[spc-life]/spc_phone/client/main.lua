@@ -52,6 +52,7 @@ exports('Open', openPhone)
 local ALLOWED = {
     saveContact = true, deleteContact = true, conversations = true, thread = true, send = true, call = true,
     recents = true, emergency = true, bank = true, pix = true, ads = true, postAd = true, deleteAd = true,
+    garage = true, docs = true,
 }
 RegisterNUICallback('req', function(d, cb)
     if type(d) ~= 'table' or not ALLOWED[d.name] then return cb({ ok = false }) end

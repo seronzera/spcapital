@@ -21,6 +21,10 @@ local function licenses(cid)
 end
 
 exports('GetLicenses', licenses)
+exports('GetOpenFines', function(cid)
+    return MySQL.query.await([[SELECT id, reason, amount, DATE_FORMAT(created_at, '%d/%m %H:%i') AS at FROM fines
+        WHERE citizenid = ? AND paid_at IS NULL ORDER BY id]], { cid }) or {}
+end)
 exports('HasLicense', function(src, cat)
     local c = char(src); if not c then return false end
     local l = licenses(c.citizenid)[cat]

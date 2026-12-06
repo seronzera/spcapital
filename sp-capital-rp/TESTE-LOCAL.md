@@ -363,3 +363,6 @@ Coordenadas de memória — **conferir**: Peixaria do Píer (-1820, -1200), Peix
 - Mire na pessoa → **Carregar no ombro** (acordada precisa aceitar; caída/algemada vai direto). `/largar` solta; quem é carregado aperta **X** para se soltar.
 - Carregando: mire na traseira de um carro destrancado → **Colocar no porta-malas**. Quem está dentro aperta **E** para sair (não sai algemado nem com o carro trancado). Fora: **Tirar do porta-malas**.
 - Conferir se a pessoa fica bem posicionada no ombro e dentro do porta-malas (ajusto os números se ficar estranho).
+
+## Celular: apps Garagem e CNH/multas (2026-12-06) — ⏳ testar no jogo
+- **Garagem**: lista seus veículos e onde estão; tocar marca no GPS. **CNH e multas**: mostra sua habilitação e multas em aberto.

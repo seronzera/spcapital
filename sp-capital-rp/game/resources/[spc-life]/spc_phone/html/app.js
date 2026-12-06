@@ -38,6 +38,8 @@ const APPS = [
   { id: 'sos', label: 'Emergência', ic: '🚨', bg: '#e5484d' },
   { id: 'ads', label: 'Desapega', ic: '🏷️', bg: '#f59e0b' },
   { id: 'gps', label: 'GPS', ic: '🗺️', bg: '#14b8a6' },
+  { id: 'garage', label: 'Garagem', ic: '🚗', bg: '#0ea5e9' },
+  { id: 'docs', label: 'CNH e multas', ic: '🪪', bg: '#64748b' },
   { id: 'about', label: 'Meu número', ic: '📱', bg: '#6366f1' },
 ];
 
@@ -117,6 +119,23 @@ const VIEWS = {
   newad: async () => header('Novo anúncio') + `<input id="at" maxlength="48" placeholder="Título"><div style="height:8px"></div>
     <textarea id="ab" maxlength="300" placeholder="Descrição"></textarea><div style="height:8px"></div><input id="ap" placeholder="Preço em reais (opcional)" inputmode="numeric">
     <button class="full" id="postad">Publicar por ${brl(S.adFee)}</button><div class="muted" style="margin-top:8px">Fica 3 dias no ar. Máximo 3 anúncios.</div>`,
+
+  garage: async () => {
+    const r = await req('garage');
+    S.cars = r.list || [];
+    return header('Garagem') + `<div class="list">${S.cars.map((v, i) => `<div class="item" ${v.x ? `data-car="${i}"` : ''}><div class="t">🚗 ${esc(v.label)} <span class="muted">${esc(v.plate)}</span></div>
+      <div class="s">${esc(v.where)}${v.x ? ' · toque para marcar no GPS' : ''}</div></div>`).join('') || '<div class="muted">Você não tem veículos.</div>'}</div>`;
+  },
+
+  docs: async () => {
+    const r = await req('docs');
+    if (!r.ok) return header('CNH e multas') + '<div class="muted">Indisponível.</div>';
+    const ST = { valid: 'válida', theory: 'teórica aprovada — falta a prática', suspended: 'suspensa', revoked: 'cassada' };
+    const lic = Object.entries(r.licenses || {}).map(([cat, l]) => `<div class="item"><div class="t">CNH categoria ${esc(cat)}</div><div class="s">${esc(ST[l.status] || l.status)}${l.number ? ' · nº ' + esc(l.number) : ''}</div></div>`).join('');
+    const fines = (r.fines || []).map((f) => `<div class="item"><div class="t">${brl(Number(f.amount))} <span class="muted">${esc(f.at)}</span></div><div class="s">${esc(f.reason)}</div></div>`).join('');
+    return header('CNH e multas') + `<div class="muted">Habilitação</div><div class="list">${lic || '<div class="muted">Sem CNH. Tire no DETRAN.</div>'}</div>
+      <div class="muted" style="margin-top:10px">Multas em aberto (pague no totem do DETRAN)</div><div class="list">${fines || '<div class="muted">Nenhuma multa. 👍</div>'}</div>`;
+  },
 
   gps: async () => header('GPS') + `<div class="list">${S.gps.map((g, i) => `<div class="item" data-gps="${i}"><div class="t">📍 ${esc(g.label)}</div></div>`).join('')}</div>`,
 
@@ -208,6 +227,7 @@ const BIND = {
       toast('Anúncio publicado.'); back();
     };
   },
+  garage: () => screen.querySelectorAll('[data-car]').forEach((e) => (e.onclick = () => { const v = S.cars[e.dataset.car]; post('gps', { x: v.x, y: v.y }); })),
   gps: () => screen.querySelectorAll('[data-gps]').forEach((e) => (e.onclick = () => { post('gps', S.gps[e.dataset.gps]); })),
 };
 

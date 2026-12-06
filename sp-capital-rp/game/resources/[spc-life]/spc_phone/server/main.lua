@@ -224,6 +224,19 @@ lib.callback.register('spc_phone:emergency', function(src, code, text)
 end)
 
 -- ===== banco =====
+lib.callback.register('spc_phone:garage', function(src)
+    if not canUse(src) then return { ok = false } end
+    local ok, list = pcall(function() return exports.spc_vehicles:MyVehicles(src) end)
+    return { ok = ok, list = ok and list or {} }
+end)
+lib.callback.register('spc_phone:docs', function(src)
+    if not canUse(src) then return { ok = false } end
+    local p = exports.spc_core:GetPlayer(src); local c = p and p.character
+    if not c then return { ok = false } end
+    local okL, lic = pcall(function() return exports.spc_detran:GetLicenses(c.citizenid) end)
+    local okF, fines = pcall(function() return exports.spc_detran:GetOpenFines(c.citizenid) end)
+    return { ok = true, licenses = okL and lic or {}, fines = okF and fines or {} }
+end)
 lib.callback.register('spc_phone:bank', function(src)
     if not canUse(src) then return { ok = false } end
     return exports.spc_bank:Info(src)
