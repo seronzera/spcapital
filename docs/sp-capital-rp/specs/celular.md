@@ -11,7 +11,7 @@ Celular próprio, `spc_phone` (ADR-0011). Abre com **K** (ou F1 → Celular), s�
 | Telefone e Contatos | `phone_contacts`, `phone_calls` | ✅ discar, atender/recusar, desligar, recentes, contatos |
 | Mensagens ("Zap") | `phone_messages` | ✅ conversas, enviar, não lidas |
 | Banco Capital | `spc_bank` (saldo, extrato, PIX) | ✅ mesmas validações do caixa, sem exigir proximidade |
-| 190 / 192 / 193 | Despacho | ✅ 190 → `police`, 192 → `ems`, 193 → `fire`; local aproximado (±40 m) |
+| 190 / 192 / 193 | Despacho | ✅ 190 → polícia (`pmc`/`pciv`/`prc`), 192 → `ems`, 193 → `fire` — só quem está **em serviço**; local aproximado (±40 m) |
 | Classificados ("Desapega") | `phone_ads` | ✅ taxa R$ 50 (dreno `SINK_FEE`), 3 dias, máx. 3 por pessoa |
 | GPS | Lista de lugares | ✅ marca no mapa |
 | Câmera e galeria | URLs de imagem em CDN | ⏳ depois (precisa do serviço de upload) |

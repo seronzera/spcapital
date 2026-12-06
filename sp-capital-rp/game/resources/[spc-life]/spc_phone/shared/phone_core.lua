@@ -10,9 +10,9 @@ P.AD_TITLE_MAX, P.AD_BODY_MAX = 48, 300
 P.CHANNEL_MIN, P.CHANNEL_MAX = 100000, 2000000000
 P.FUZZ_METERS = 40
 P.EMERGENCY = {
-    ['190'] = { group = 'police', label = 'Polícia (190)' },
-    ['192'] = { group = 'ems', label = 'SAMU (192)' },
-    ['193'] = { group = 'fire', label = 'Bombeiros (193)' },
+    ['190'] = { groups = { pmc = true, pciv = true, prc = true }, label = 'Polícia (190)' },
+    ['192'] = { groups = { ems = true }, label = 'SAMU (192)' },
+    ['193'] = { groups = { fire = true }, label = 'Bombeiros (193)' },
 }
 
 -- (11) 9XXXX-XXXX a partir de qualquer texto com os dígitos

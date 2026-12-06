@@ -224,6 +224,23 @@ local function sell(src, shopId, item, qty, method)
     return { ok = true, item = item, qty = qty, total = q.total, tax = q.tax, method = method }
 end
 
+--- Salário de servidor público (spec grupos-servico.md §3 · 05-economia.md: "Mint só se o cofre estiver abaixo do piso").
+--- Retorna ok, resultado, fonte ('gov' | 'mint').
+exports('PayFromGovernment', function(src, cents, reason, ref)
+    local p = core:GetPlayer(src)
+    if not p or not p.character or math.type(cents) ~= 'integer' or cents <= 0 then return false, 'invalid', nil end
+    local floor = Cfg.GovernmentFloor or 10000000
+    local bal = govAccountId and core:GetBalance(govAccountId) or 0
+    if govAccountId and bal - cents >= floor then
+        local ok, res = core:Execute({ legs = { { from = { id = govAccountId }, to = { id = p.character.bankAccountId }, amount = cents,
+            reason = reason, ref = ref } } }, 'system')
+        if ok then return true, res, 'gov' end
+    end
+    log('gov_below_floor', { balance = bal, floor = floor, cents = cents, reason = reason }, 'warn')
+    local ok, res = core:Pay(src, cents, 'MINT_SALARY', reason, ref)
+    return ok, res, 'mint'
+end)
+
 exports('Quote', function(item) return quote(item) end)
 exports('GetQuotes', function(items)
     local out = {}

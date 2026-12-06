@@ -40,4 +40,5 @@ SPCEconomy.Config = {
     ActiveDays = 7,                           -- personagem "ativo" = entrou nos últimos 7 dias
 
     GovernmentAccount = '0001-000001',
+    GovernmentFloor = 10000000, -- R$ 100.000: abaixo disso salário de servidor vira mint (05-economia.md §4)
 }

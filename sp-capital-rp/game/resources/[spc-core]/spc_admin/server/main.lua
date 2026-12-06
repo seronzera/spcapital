@@ -391,4 +391,7 @@ AddEventHandler('playerDropped', function()
     if id then reports[id].text = reports[id].text .. ' (saiu do jogo)' end
 end)
 
+-- para outros recursos gravarem no audit_log (este recurso é o dono da tabela)
+exports('Audit', function(staffSrc, action, target, before, after) audit(staffSrc, action, target, before, after) end)
+
 AddEventHandler('playerDropped', function() staffMode[source] = nil end)

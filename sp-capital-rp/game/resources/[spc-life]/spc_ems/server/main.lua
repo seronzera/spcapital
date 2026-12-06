@@ -18,9 +18,9 @@ local function loaded(src)
     return p and p.character and p or nil
 end
 
+-- médico = grupo ems EM SERVIÇO (spec grupos-servico.md §2)
 local function isMedic(src)
-    local g = core:GetGroups(src)
-    return g and g.ems ~= nil
+    return Player(src).state.duty == 'ems'
 end
 
 local function medicsOnline()

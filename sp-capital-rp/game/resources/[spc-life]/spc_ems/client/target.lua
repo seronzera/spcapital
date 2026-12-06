@@ -2,8 +2,7 @@
 local E = SPCEms
 
 local function isMedic()
-    local g = LocalPlayer.state.groups
-    return type(g) == 'table' and g.ems ~= nil
+    return LocalPlayer.state.duty == 'ems'
 end
 
 exports.ox_target:addGlobalPlayer({

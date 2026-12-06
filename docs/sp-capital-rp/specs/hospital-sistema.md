@@ -35,7 +35,7 @@ Hospital mais próximo; perde itens configurados (ilegais e espécie acima de R$
   **tala** (cura perna/braço) · **kit de primeiros socorros** (vida cheia e limpa tudo, 8 s de animação).
 
 **Caído (servidor decide):** vida zerou → o cliente avisa `spc_ems:down`; o servidor grava `is_dead = 1`,
-`downed = true` e `respawnAt`. Respawn liberado após **10 min**, ou **3 min se não houver médico** (grupo `ems`)
+`downed = true` e `respawnAt`. Respawn liberado após **10 min**, ou **3 min se não houver médico** (grupo `ems` **em serviço**, ver `grupos-servico.md`)
 online. Caído não anda, não usa itens nem rádio; pode falar e apertar **G** para chamar o SAMU (avisa os médicos
 com o local). Desconectar caído → volta caído. Só o servidor levanta o jogador.
 
@@ -44,7 +44,7 @@ com o local). Desconectar caído → volta caído. Só o servidor levanta o joga
 ledger, para o caixa bater); taxa **R$ 4.000** (`SINK_FEE`, `ems.respawn`); aviso de **esquecer os últimos 15 min**.
 Sem saldo para a taxa: respawn acontece mesmo assim e fica registrado no log como `debt` (cobrança de dívida = pendente).
 
-**Médico (grupo `ems`) pelo olho (Alt) no paciente:** *Reanimar* (paciente caído, ≤ 3 m, gasta 1 kit) e
+**Médico (grupo `ems` em serviço) pelo olho (Alt) no paciente:** *Reanimar* (paciente caído, ≤ 3 m, gasta 1 kit) e
 *Ver ferimentos*. Reanimação cobra **R$ 3.000** do paciente (`SINK_FEE`) e paga **40% de bônus** ao médico
 (`MINT_SALARY`, `ems.bonus`). Sem saldo: reanima e registra `debt`.
 
@@ -54,4 +54,4 @@ se **não houver médico online** (regra de neutralidade: com médico, quem aten
 **Staff:** `/reviver` do `spc_admin` → `spc_admin:server:revive` levanta e limpa tudo, sem cobrança.
 
 **Critérios de aceite extra:** 3. Respawn cobra uma vez só, mesmo apertando E várias vezes. 4. Reanimação exige
-grupo `ems`, distância e paciente caído (tudo no servidor).
+grupo `ems` em serviço, distância e paciente caído (tudo no servidor).

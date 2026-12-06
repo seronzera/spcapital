@@ -287,3 +287,13 @@ Migração `0009_jobs` aplicada; servidor sobe sem erro; 137 testes Lua passando
 - [ ] Gari: caminhão de lixo; com o caminhão perto, **E** no ponto recolhe.
 - [ ] "Sair do emprego" some com o veículo. Nível aparece no menu e sobe a cada 20 tarefas.
 - [ ] Conferir se algum destino cai em lugar impossível (me mande a área que aparece no blip).
+
+## Grupos, serviço e salário (`spc_groups`) (2026-12-06) — ⏳ testar no jogo
+Migração `0010_groups` aplicada; servidor sobe sem erro; 142 testes Lua passando.
+**Atenção:** a conta do Governo está com R$ 0 (só recebe ICMS das lojas). Pela regra do `05-economia.md`, abaixo do
+piso (R$ 100.000) o salário de servidor é criado (mint) com alerta no log. Decisão sua depois: dar um orçamento inicial ao Governo?
+- [ ] `/setgrupo <seu id> ems 3` (precisa ser head/owner) → aviso "Médico em Hospital / SAMU". Sair e voltar: continua médico.
+- [ ] Na recepção do Pillbox: Alt → "Entrar/sair de serviço" (ou `/servico`). Longe do posto: recusa.
+- [ ] 15 min em serviço andando: salário no banco. Parado 10 min: "Sem salário… AFK".
+- [ ] Médico em serviço: Reanimar aparece; fora de serviço: não aparece. 192 do celular só chama quem está em serviço.
+- [ ] `/setgrupo <id> ems -1` demite.

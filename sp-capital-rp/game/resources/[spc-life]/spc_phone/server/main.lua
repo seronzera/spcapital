@@ -210,8 +210,8 @@ lib.callback.register('spc_phone:emergency', function(src, code, text)
     local n = 0
     for _, sid in ipairs(GetPlayers()) do
         local s = tonumber(sid)
-        local g = core:GetGroups(s)
-        if g and g[e.group] ~= nil then
+        local d = Player(s).state.duty        -- só quem está em serviço (spc_groups)
+        if d and e.groups[d] then
             n = n + 1
             TriggerClientEvent('spc_phone:dispatch', s, { label = e.label, text = text, number = me.number, pos = pos })
         end

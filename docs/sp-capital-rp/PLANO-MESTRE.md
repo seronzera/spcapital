@@ -170,7 +170,7 @@ fazer apps próprios, ou escrever do zero. Recomendação: avaliar o NPWD primei
 |------|--------|------|-----------|
 | Ledger em centavos, contas MINT/SINK | ✅ | | |
 | Banco: 8 agências, caixas, PIX, extrato | 🧪 | | |
-| Salário de empregos públicos / auxílio inicial | ❌ | 🐜 | |
+| Salário de empregos públicos / auxílio inicial | 🧪 salário de governo (`spc_groups`) | 🐜 | `specs/grupos-servico.md` |
 | Impostos (veículo, imóvel) | ❌ | 🐕 | |
 | **Economia inteligente** (preço por oferta/procura/custo/imposto/juros/transporte/risco; governo com Fazenda, Banco Central, Abastecimento, Procon; app Capital Gov) | 🔨 E1 pronta (falta teste em jogo); E2–E4 a seguir | 🐘 | `specs/economia-inteligente.md` — E1: `spc_economy` + `spc_shops` |
 | Lojas: conveniência 24 h, ferramentas, eletrônicos, armas (com porte) | ❌ | 🐕 | |
