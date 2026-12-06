@@ -1,6 +1,6 @@
 # Spec: Economia inteligente e Governo econômico (`spc_economy`)
 
-**Status:** RASCUNHO — aguardando aprovação do dono · **Versão:** 0.1 · **Fase:** F3 · **Prioridade:** P1
+**Status:** APROVADO (dono, 2026-12-06: "faz tudo isso") · **Versão:** 1.1 · **Fase:** F3 · **Prioridade:** P1
 **Pedido do dono (2026-12-06):** "economia inteligente, com absolutamente tudo o que influencia um valor na vida
 real; pessoas do governo responsáveis por isso; e quem trabalha pro governo tem um sisteminha completo de mercado."
 
@@ -100,7 +100,75 @@ O **povo** vê uma versão resumida no celular (app "Capital Hoje": preços da c
 4. A staff vê inflação, cesta e cofre num painel; os números batem com o ledger.
 5. Mandar preço pelo cliente não muda nada (o servidor calcula tudo).
 
-## 8. Decisões pendentes do dono
-1. Aprovar a lista de órgãos/cargos da §3 (ou trocar nomes).
-2. Ordem: seguir o plano (E1 junto com as lojas na Etapa 6) **ou** adiantar a E1 agora.
-3. Os limites da §3 (ex.: ICMS até 25%, Selic até 5% ao mês) estão bons?
+## 8. Decisões do dono (2026-12-06)
+1. Órgãos/cargos da §3 aprovados como estão.
+2. Começar já, na ordem E1 → E2 → E3 → E4, criando junto o que faltar (lojas, cofre, etc.).
+3. Limites da §3 mantidos.
+
+## 9. E1 em detalhe (`spc_economy` + `spc_shops`)
+
+### 9.1 Produtos (preço base sem imposto, em centavos no código)
+| Item | Base | Categoria de imposto | Venda normal/h | Estoque alvo (cidade) | Reposição/h | Cesta |
+|------|------|----------------------|----------------|-----------------------|-------------|-------|
+| Água mineral `water` | R$ 8 | alimento | 40 | 400 | 60 | peso 2 |
+| Refrigerante `soda` | R$ 12 | alimento | 30 | 300 | 45 | peso 1 |
+| Café coado `coffee` | R$ 9 | alimento | 25 | 250 | 40 | peso 1 |
+| Misto-quente `sandwich` | R$ 35 | alimento | 25 | 250 | 35 | peso 3 |
+| Pastel de feira `pastel` | R$ 18 | alimento | 20 | 200 | 30 | peso 1 |
+| Atadura `bandage` | R$ 25 | geral | 10 | 120 | 15 | — |
+| Kit de primeiros socorros `medkit` | R$ 600 | geral | 3 | 40 | 5 | — |
+| Kit de reparo `repairkit` | R$ 1.800 | geral | 3 | 40 | 4 | peso 1 |
+| Galão de combustível `fuelcan` | R$ 450 | combustível | 4 | 50 | 6 | peso 2 |
+| Celular `phone` | R$ 1.500 | eletrônico | 2 | 30 | 3 | — |
+| Rádio `radio` | R$ 2.500 | eletrônico | 1 | 20 | 2 | — |
+
+Piso 50% e teto 200% da base para todos (E1).
+
+### 9.2 Preço
+- `fator_estoque = 1 + 0,6 × (1 − estoque/alvo)`, limitado a 0,7–1,6 (sem estoque → +60%; sobrando → até −30%).
+- `fator_procura = 1 + 0,25 × (vendas_última_hora/normal − 1)`, limitado a 0,85–1,4.
+- `alvo = base × fator_estoque × fator_procura × fator_evento` (evento = 1 na E1), entre piso e teto.
+- O preço anda em direção ao alvo no máximo **10% por hora** (proporcional ao tempo, calculado a cada minuto).
+- **Preço final = preço + imposto da categoria**, arredondado para centavos.
+- Estoque: cada compra tira do estoque da cidade; a reposição automática (fornecedor NPC) devolve devagar.
+  Sem estoque, a loja avisa "em falta". Na E3 a reposição passa a depender de caminhoneiros.
+
+### 9.3 Impostos (ICMS da Capital, configurável pela staff na E1 e pela Fazenda na E2)
+alimento 7% · geral 18% · eletrônico 20% · combustível 25% (limites 0–25%). Guardados em `economy_settings`.
+
+### 9.4 Pagamento (servidor)
+- Cartão (débito na conta) ou dinheiro em espécie (item `money`, só reais inteiros: arredonda para cima).
+- Uma transação do ledger: cliente → `SINK_SHOP` (valor sem imposto, `shop.purchase`) + cliente → conta do
+  Governo `0001-000001` (imposto, `tax.icms`). Em espécie: o item sai antes, depois `CASH_VAULT` → mesmo destino;
+  se o ledger falhar, as notas voltam. Item entregue depois do pagamento; se não couber, estorno completo.
+- O servidor confere: loja existe, jogador a até 4 m do balcão, quantidade 1–20, estoque, limite de 1 compra/s.
+
+### 9.5 Lojas (atendente NPC local + ox_target; menu ox_lib com preço, seta ▲▼ e estoque)
+- **Conveniência 24 h** (10 unidades do mapa): água, refrigerante, café, misto, pastel, atadura, galão.
+- **Ferramentas** (Senora): kit de reparo, galão, kit de primeiros socorros, atadura.
+- **Eletrônicos** (Mirror Park): celular, rádio.
+Coordenadas dos balcões em `spc_shops/shared/config.lua` (calibrar em jogo).
+As lojas padrão do `ox_inventory` ficam **desligadas** (`game/overlays/ox_inventory/data/shops.lua` = `{}`): elas
+cobravam o item `money` com preço fixo, fora do ledger. Toda venda da cidade passa por `spc_shops` → `spc_economy`.
+
+### 9.6 Painel da staff (`/economia`, permissão `economy.read`)
+Inflação 24 h, índice da Cesta Capital (base 100), cofre do governo, emissão × destruição nas últimas 24 h,
+dinheiro em conta por personagem ativo (7 dias), impostos atuais e cotação de cada produto (preço, alvo, estoque).
+`/imposto <categoria> <porcentagem>` (permissão `economy.manage`, owner/dev/head) muda o ICMS dentro de 0–25% e
+registra em `economy_settings` e no log.
+
+### 9.7 Dados (migração 0006)
+`economy_products` (item, preço atual, estoque), `economy_settings` (chave/valor), `economy_sales` (cada venda),
+`economy_prices` (foto por hora, 30 dias), `economy_indicators` (foto por hora).
+
+### 9.8 Implementação (v1.1)
+- `spc_economy`: `shared/config.lua` (produtos, ICMS, fatores), `shared/economy_core.lua` (lógica pura, testada em
+  `tests/lua/test_economy.lua`), `server/main.lua` (relógio de 1 min, foto de hora em hora, venda, `/economia`,
+  `/imposto`), `client/main.lua` (painel em menu ox_lib).
+- Exports: `Quote(item)`, `GetQuotes(items)`, `Sell(src, shopId, item, qty, method)`, `GetTaxes()`.
+- Categorias no código sem acento: `alimento`, `geral`, `eletronico`, `combustivel` (o `/imposto` aceita com acento).
+- Em espécie, a sobra do arredondamento para reais inteiros entra na parte sem imposto (`SINK_SHOP`).
+- O estoque é reservado antes do débito e devolvido se o pagamento ou a entrega falhar.
+- Permissão nova `economy.manage` (head, dev, owner).
+- 12 lojas: 10 conveniências 24 h, Ferramentas (Senora) e Eletrônicos (Mirror Park). Atendente só aparece com o
+  jogador a até 60 m.

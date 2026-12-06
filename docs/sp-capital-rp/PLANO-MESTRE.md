@@ -170,7 +170,7 @@ fazer apps próprios, ou escrever do zero. Recomendação: avaliar o NPWD primei
 | Banco: 8 agências, caixas, PIX, extrato | 🧪 | | |
 | Salário de empregos públicos / auxílio inicial | ❌ | 🐜 | |
 | Impostos (veículo, imóvel) | ❌ | 🐕 | |
-| **Economia inteligente** (preço por oferta/procura/custo/imposto/juros/transporte/risco; governo com Fazenda, Banco Central, Abastecimento, Procon; app Capital Gov) | 📝 rascunho | 🐘 | `specs/economia-inteligente.md` — E1 junto com as lojas |
+| **Economia inteligente** (preço por oferta/procura/custo/imposto/juros/transporte/risco; governo com Fazenda, Banco Central, Abastecimento, Procon; app Capital Gov) | 🔨 E1 pronta (falta teste em jogo); E2–E4 a seguir | 🐘 | `specs/economia-inteligente.md` — E1: `spc_economy` + `spc_shops` |
 | Lojas: conveniência 24 h, ferramentas, eletrônicos, armas (com porte) | ❌ | 🐕 | |
 | Roupas, barbearia, tatuagem, cirurgia plástica | ❌ | 🐕 | vem com a aparência |
 | Agência de Empregos + emprego livre | 📝 | 🐕 | `04-empregos.md` |

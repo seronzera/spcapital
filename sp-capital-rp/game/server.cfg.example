@@ -59,6 +59,8 @@ ensure spc_multichar
 ensure spc_loadscreen
 ensure spc_rental
 ensure spc_locadora
+ensure spc_economy
+ensure spc_shops
 # Voz do Enhanced (substitui o Mumble). pma-voice ainda usa natives do Mumble → modo compatibilidade.
 # ATENÇÃO: sv_mumble permite canais de voz controlados pelo cliente (escuta indevida). Só para teste;
 # produção precisa migrar para a API de voz do servidor (CreateVoiceChannel etc.).

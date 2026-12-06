@@ -118,3 +118,14 @@ Para voltar: `/liberar 1` no Discord (ou `UPDATE accounts SET whitelist_status='
 - `ensure spc_locadora` depois do `spc_rental`; servidor reiniciado, recurso sobe sem erro. Testes Lua: 73 passando.
 - ⏳ Em jogo (dono): ver se o prédio aparece, se dá para andar na passarela/escadas sem cair ou travar, se o toldo
   antigo sumiu, se o atendente está atrás do balcão, se o carro alugado nasce no estacionamento e o elevador.
+
+## Economia inteligente E1 (`spc_economy` + `spc_shops`) (2026-12-06)
+- Migração `0006_economy` aplicada (5 tabelas). Permissão nova `economy.manage` (head/dev/owner).
+- Lojas padrão do `ox_inventory` desligadas pela sobreposição `data/shops.lua` (cobravam fora do ledger); o original
+  ficou guardado fora do git. `ensure spc_economy` e `ensure spc_shops` depois do `spc_locadora`.
+- Servidor reiniciado: os dois recursos sobem sem erro; 11 produtos gravados com preço base e estoque alvo;
+  primeira foto de indicadores: cesta 100,00, cofre R$ 0, 1 personagem ativo com R$ 5.000 em conta.
+- Testes Lua: 89 passando.
+- ⏳ Em jogo (dono): ir a uma conveniência 24 h (ícone verde no mapa), falar com o atendente, comprar 1 água no cartão
+  e 1 em dinheiro; conferir se o item chega, se o saldo cai e se `/economia` mostra o cofre com o ICMS.
+  Testar `/imposto alimento 10`. Se o atendente estiver fora do lugar, usar `/coords` e me passar a posição.
