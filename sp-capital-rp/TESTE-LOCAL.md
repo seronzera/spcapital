@@ -358,3 +358,8 @@ Coordenadas de memória — **conferir**: Peixaria do Píer (-1820, -1200), Peix
 - Conveniência agora vende **cerveja** e **cachaça**. Beba 2–3: o andar fica torto, a câmera balança; passa sozinho (−4/min).
 - Polícia em serviço: mire na pessoa → **Bafômetro** → mostra mg/L e se é infração ou crime.
 - F9: o cartão agora mostra a **CNH** (categorias e número) ou "Não habilitado".
+
+## Carregar no ombro e porta-malas (2026-12-06) — ⏳ testar no jogo (2 pessoas)
+- Mire na pessoa → **Carregar no ombro** (acordada precisa aceitar; caída/algemada vai direto). `/largar` solta; quem é carregado aperta **X** para se soltar.
+- Carregando: mire na traseira de um carro destrancado → **Colocar no porta-malas**. Quem está dentro aperta **E** para sair (não sai algemado nem com o carro trancado). Fora: **Tirar do porta-malas**.
+- Conferir se a pessoa fica bem posicionada no ombro e dentro do porta-malas (ajusto os números se ficar estranho).

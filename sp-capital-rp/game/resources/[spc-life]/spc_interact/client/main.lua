@@ -153,3 +153,115 @@ CreateThread(function()
         Wait(any and 0 or 300)
     end
 end)
+
+-- ===== carregar no ombro e porta-malas (specs/vida-basica.md §3b) =====
+local I = SPCInteract
+local function inotify(msg, kind) lib.notify({ title = 'Interação', description = msg, type = kind or 'inform' }) end
+local function sidOf(ent) return GetPlayerServerId(NetworkGetPlayerIndexFromPed(ent)) end
+local function stOf(ent) return Player(sidOf(ent)).state end
+
+exports.ox_target:addGlobalPlayer({
+    { name = 'spc_interact_carry', icon = 'fa-solid fa-person-carry-box', label = 'Carregar no ombro', distance = I.CARRY_DIST,
+        canInteract = function(e)
+            local me = LocalPlayer.state
+            return not me.carrying and not me.handcuffed and not IsPedInAnyVehicle(cache.ped, false) and I.carryCheck(me, stOf(e)) ~= nil
+        end,
+        onSelect = function(d)
+            local r = lib.callback.await('spc_interact:carry', false, sidOf(d.entity))
+            if r and r.ok then inotify('Carregando. /largar para soltar; mire num carro para pôr no porta-malas.') elseif r and r.error then inotify(r.error, 'error') end
+        end },
+})
+
+local function trunkOccupied(veh)
+    local net = VehToNet(veh)
+    for _, pid in ipairs(GetActivePlayers()) do
+        if Player(GetPlayerServerId(pid)).state.inTrunk == net then return true end
+    end
+    return false
+end
+
+exports.ox_target:addGlobalVehicle({
+    { name = 'spc_interact_trunk_in', icon = 'fa-solid fa-car-rear', label = 'Colocar no porta-malas', distance = I.TRUNK_DIST, bones = { 'boot' },
+        canInteract = function() return LocalPlayer.state.carrying ~= nil end,
+        onSelect = function(d)
+            local r = lib.callback.await('spc_interact:toTrunk', false, VehToNet(d.entity))
+            if r and r.error then inotify(r.error, 'error') end
+        end },
+    { name = 'spc_interact_trunk_out', icon = 'fa-solid fa-person-walking-arrow-right', label = 'Tirar do porta-malas', distance = I.TRUNK_DIST, bones = { 'boot' },
+        canInteract = function(e) return not LocalPlayer.state.carrying and trunkOccupied(e) end,
+        onSelect = function(d)
+            local r = lib.callback.await('spc_interact:fromTrunk', false, VehToNet(d.entity))
+            if r and r.error then inotify(r.error, 'error') end
+        end },
+})
+
+RegisterCommand('largar', function()
+    if LocalPlayer.state.carrying then TriggerServerEvent('spc_interact:drop')
+    elseif LocalPlayer.state.carriedBy then TriggerServerEvent('spc_interact:breakFree') end
+end, false)
+
+lib.callback.register('spc_interact:askCarry', function(from)
+    local answer = nil
+    SetTimeout(10000, function() if answer == nil then lib.closeAlertDialog() end end)
+    answer = lib.alertDialog({ header = 'Carregar', content = ('A pessoa (ID %d) quer te carregar no ombro. Aceita?'):format(from),
+        centered = true, cancel = true, labels = { confirm = 'Aceitar', cancel = 'Não' } }) == 'confirm'
+    return answer
+end)
+
+-- animações e prender ao outro / ao carro
+CreateThread(function()
+    local mode, attachedTo = nil, nil
+    while true do
+        local sleep = 400
+        local me = LocalPlayer.state
+        local ped = cache.ped
+        if me.carriedBy then
+            sleep = 0
+            if mode ~= 'carried' or attachedTo ~= me.carriedBy then
+                local pl = GetPlayerFromServerId(me.carriedBy)
+                if pl ~= -1 then
+                    lib.requestAnimDict('nm')
+                    AttachEntityToEntity(ped, GetPlayerPed(pl), 0, 0.27, 0.15, 0.63, 0.5, 0.5, 180.0, false, false, false, false, 2, false)
+                    mode, attachedTo = 'carried', me.carriedBy
+                end
+            end
+            if not IsEntityPlayingAnim(ped, 'nm', 'firemans_carry', 3) then TaskPlayAnim(ped, 'nm', 'firemans_carry', 8.0, -8.0, -1, 33, 0, false, false, false) end
+            for _, c in ipairs({ 21, 22, 23, 24, 25, 44, 37, 140, 141, 142 }) do DisableControlAction(0, c, true) end
+            if not me.handcuffed and not me.downed and IsControlJustReleased(0, 73) then TriggerServerEvent('spc_interact:breakFree') end -- X: se soltar
+        elseif me.inTrunk then
+            sleep = 0
+            local veh = NetToVeh(me.inTrunk)
+            if veh ~= 0 and (mode ~= 'trunk' or attachedTo ~= me.inTrunk) then
+                lib.requestAnimDict('timetable@floyd@cryingonbed@base')
+                local bone = GetEntityBoneIndexByName(veh, 'boot')
+                AttachEntityToEntity(ped, veh, bone ~= -1 and bone or 0, 0.0, -0.4, 0.2, 0.0, 0.0, 0.0, false, false, false, false, 20, true)
+                mode, attachedTo = 'trunk', me.inTrunk
+                inotify('Você está no porta-malas. E para tentar sair.')
+            end
+            if not IsEntityPlayingAnim(ped, 'timetable@floyd@cryingonbed@base', 'base', 3) then
+                TaskPlayAnim(ped, 'timetable@floyd@cryingonbed@base', 'base', 8.0, -8.0, -1, 1, 0, false, false, false)
+            end
+            for _, c in ipairs({ 21, 22, 23, 24, 25, 44, 37, 140, 141, 142, 75 }) do DisableControlAction(0, c, true) end
+            if IsControlJustReleased(0, 38) then TriggerServerEvent('spc_interact:leaveTrunk') end
+        elseif me.carrying then
+            sleep = 0
+            if not IsEntityPlayingAnim(ped, 'missfinale_c2mcs_1', 'fin_c2_mcs_1_camman', 3) then
+                lib.requestAnimDict('missfinale_c2mcs_1')
+                TaskPlayAnim(ped, 'missfinale_c2mcs_1', 'fin_c2_mcs_1_camman', 8.0, -8.0, -1, 49, 0, false, false, false)
+            end
+            DisableControlAction(0, 21, true); DisableControlAction(0, 22, true); DisableControlAction(0, 24, true)
+            mode = 'carrying'
+        elseif mode then
+            if mode ~= 'carrying' then
+                DetachEntity(ped, true, false)
+                if mode == 'trunk' then
+                    local v = attachedTo and NetToVeh(attachedTo) or 0
+                    if v ~= 0 then SetEntityCoords(ped, GetOffsetFromEntityInWorldCoords(v, 0.0, -3.5, 0.0), false, false, false, false) end
+                end
+            end
+            ClearPedTasks(ped)
+            mode, attachedTo = nil, nil
+        end
+        Wait(sleep)
+    end
+end)

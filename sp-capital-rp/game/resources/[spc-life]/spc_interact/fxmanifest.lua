@@ -4,7 +4,7 @@ game 'gta5'
 lua54 'yes'
 name 'spc_interact'
 version '1.0.0'
-dependencies { 'spc_core', 'ox_lib' }
+dependencies { 'spc_core', 'ox_lib', 'ox_target' }
 shared_scripts { '@ox_lib/init.lua', 'shared/interact_core.lua' }
 server_script 'server/main.lua'
 client_script 'client/main.lua'

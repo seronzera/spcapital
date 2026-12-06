@@ -34,6 +34,14 @@ Pacote de sistemas pequenos que fazem a cidade parecer viva logo no primeiro min
 - `/me texto` e `/do texto`: o **servidor** manda só para quem está a ≤ 15 m; aparece como texto 3D sobre a cabeça por 7 s.
   Máximo 120 caracteres, 1 por 2 s por jogador.
 
+## 3b. Carregar no ombro e porta-malas (2026-12-06)
+- Olhando para um jogador (≤ 2,5 m): **Carregar no ombro**. Caído ou algemado vai direto; acordado e solto precisa
+  **aceitar** (10 s). O servidor confere distância e estados (statebags `carrying` / `carriedBy`). **/largar** solta;
+  quem é carregado sem algema aperta **X** para se soltar.
+- Carregando alguém, olhando para a traseira de um carro destrancado: **Colocar no porta-malas** (1 pessoa por carro,
+  statebag `inTrunk`). Qualquer um com o carro destrancado pode **Tirar do porta-malas**; quem está dentro aperta **E**
+  para sair se não estiver algemado e o carro não estiver trancado. Carro sumiu = a pessoa sai.
+
 ## 4. `spc_emotes` — animações
 - **F3** abre o menu de emotes por categoria (ox_lib); `/e nome` faz direto; `/e c` ou **Y** cancela; `/emotes` lista.
 - ~60 emotes do próprio GTA (sem baixar nada): gestos, dança, sentar, deitar, trabalho, objetos na mão (café,

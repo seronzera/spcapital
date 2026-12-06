@@ -101,8 +101,8 @@
 | Emotes (`/e` + menu com busca, F3) | 🧪 | | `spc_emotes`: 78 emotes do próprio GTA, sem baixar nada |
 | Mãos pra cima (X), agachar (Ctrl), apontar (B), cair/ragdoll (U) | 🧪 | | `spc_interact` |
 | Estilos de andar e expressões faciais | ❌ | 🐜 | |
-| Carregar no ombro / carregar ferido / arrastar | ❌ | 🐕 | |
-| Colocar e tirar do veículo, porta-malas (sequestro) | ❌ | 🐕 | |
+| Carregar no ombro / carregar ferido / arrastar | 🧪 ombro | 🐕 | |
+| Colocar e tirar do veículo, porta-malas (sequestro) | 🧪 | 🐕 | |
 | Dar dinheiro / itens a outro jogador | 🧪 | | ox_inventory dá |
 | Abrir portas, capô, porta-malas, vidros | 🧪 | | menu F1 → Veículo |
 | `/me` e `/do` em texto 3D sobre a cabeça | 🧪 | | `spc_interact` (servidor manda só a ≤ 15 m) |

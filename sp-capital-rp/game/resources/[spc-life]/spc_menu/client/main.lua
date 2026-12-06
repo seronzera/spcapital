@@ -53,6 +53,7 @@ local function openMenu()
             { title = 'Mãos pra cima', description = 'Tecla X', icon = 'hand', onSelect = cmd('maos') },
             { title = 'Agachar', description = 'Ctrl', icon = 'person', onSelect = cmd('agachar') },
             { title = 'Cair / levantar', description = 'Tecla U', icon = 'person-falling', onSelect = cmd('cair') },
+            { title = 'Largar quem carrego / me soltar', description = '/largar', icon = 'hand', onSelect = cmd('largar') },
             { title = 'Teclas e comandos', description = 'Tecla F10', icon = 'keyboard', onSelect = cmd('ajuda') },
         },
     })
