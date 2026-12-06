@@ -74,3 +74,14 @@ Os forks `CommunityOx/*` foram arquivados em 2026-04-28 — não usar.
   (depois do `spc_multichar`) no `server.cfg` e no `server.cfg.example`. Servidor reiniciado: `Started resource spc_loadscreen`.
 - Prévia renderizada no Chrome headless: `server/branding/tela-carregamento-preview.png`.
 - ⏳ Falta testar no jogo: conectar em `localhost:30120`, ver a barra chegar a 100% e a tela sumir quando a escolha de personagem abrir.
+
+## TAB, HUD e banco não funcionavam no jogo (2026-12-06)
+Log do cliente: `%APPDATA%\FiveM for GTAV Enhanced\logs\fivem-for-gtav-enhanced.log-*.log` (o F8 mostra o mesmo).
+1. **ox_lib 3.43 × cliente Enhanced:** `@ox_lib/init.lua:243: attempt to call a nil value (global 'GetEntitiesInRadius')`.
+   O native não existe no cliente do Enhanced e o ox_lib o chama sem checar → **todos** os recursos com ox_lib
+   quebravam no cliente (spc_core, ox_inventory, ox_target, spc_bank, spc_admin, spc_multichar).
+   Correção: `infra/scripts/patch-ox-lib.sh <caminho do ox_lib>` (usa o substituto em Lua do próprio ox_lib). Aplicado.
+   `No such export addModel in resource ox_target` e `module 'Ox.Game.Player' not found` eram consequência.
+2. **pma-voice × `sv_stateBagStrictMode true`:** `StateBags can't be modified from the client` — a voz não inicializa.
+   ⏳ Decisão do dono pendente (desligar o strict mode reabre um risco de segurança).
+3. `Failed to fetch NUI callback uiLoaded` — consequência do item 1 (o script que responde ao NUI tinha quebrado).
