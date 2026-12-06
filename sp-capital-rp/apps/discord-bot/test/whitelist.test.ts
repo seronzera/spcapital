@@ -3,6 +3,7 @@ import { SpcApi } from '../src/api.js';
 import * as wl from '../src/whitelist.js';
 import { contentFor } from '../src/content.js';
 import { CATEGORIES, ROLES, ROLE_ENV, STAFF_ROLES, overwritesFor } from '../src/layout.js';
+import { Config } from '../src/config.js';
 import { docToEmbeds } from '../src/markdown.js';
 
 describe('customId', () => {
@@ -117,13 +118,17 @@ describe('prova no Discord', () => {
 describe('servidor do Discord (layout)', () => {
   it('nomes únicos e IDs necessários ao bot', () => {
     expect(new Set(ROLES.map((r) => r.name)).size).toBe(ROLES.length);
-    const envKeys = CATEGORIES.flatMap((c) => c.channels.map((ch) => ch.envKey)).filter(Boolean);
-    expect(envKeys.sort()).toEqual(['CHANNEL_FORM_ID', 'CHANNEL_RESULT_ID', 'CHANNEL_REVIEW_ID']);
+    // Todo ID de canal/categoria que o bot exige na config sai do layout, uma vez só
+    const envKeys = CATEGORIES.flatMap((c) => [c.envKey, ...c.channels.map((ch) => ch.envKey)]).filter(Boolean);
+    const needed = Object.keys(Config.shape).filter((k) => /^(CHANNEL|CATEGORY)_/.test(k));
+    expect([...envKeys].sort()).toEqual(needed.sort());
+    const names = CATEGORIES.flatMap((c) => c.channels.map((ch) => ch.name));
+    expect(new Set(names).size).toBe(names.length);
     for (const name of Object.keys(ROLE_ENV)) expect(ROLES.some((r) => r.name === name)).toBe(true);
   });
 
   it('staff vê tudo; @everyone não vê STAFF nem COMUNIDADE; Suspenso perde a comunidade', () => {
-    const staff = CATEGORIES.find((c) => c.name.includes('STAFF'))!;
+    const staff = CATEGORIES.find((c) => c.name === '🛡️✦ STAFF')!;
     const ow = overwritesFor(staff.access, 'text');
     expect(ow.find((o) => o.role === 'everyone')!.deny).toContain('ViewChannel');
     for (const r of STAFF_ROLES) expect(ow.find((o) => o.role === r)!.allow).toContain('ViewChannel');

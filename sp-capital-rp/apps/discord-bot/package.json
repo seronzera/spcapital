@@ -7,7 +7,8 @@
     "start": "tsx --env-file=.env src/index.ts",
     "setup": "tsx --env-file=.env src/setup.ts",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "audit": "tsx --env-file=.env src/audit.ts"
   },
   "dependencies": {
     "discord.js": "14.16.3",

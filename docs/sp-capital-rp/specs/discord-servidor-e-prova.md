@@ -1,6 +1,6 @@
 # Spec: Servidor do Discord e Prova de Whitelist
 
-**Status:** APROVADO (dono, 2026-12-05) · **Versão:** 1.0 · **Dono:** Dev Web · **Fase:** F1 · **Prioridade:** P0
+**Status:** APROVADO (dono, 2026-12-05) · **Versão:** 1.1 · **Dono:** Dev Web · **Fase:** F1 · **Prioridade:** P0
 **Complementa:** [api-e-bot-whitelist.md](api-e-bot-whitelist.md) (v1.2), [fila-whitelist.md](fila-whitelist.md), [11-discord.md](../11-discord.md)
 
 ## 1. Objetivo
@@ -67,34 +67,78 @@ Erros novos: `quiz_cooldown` (com `retryAfter` e `reason`: `failed`/`timeout`), 
 
 ## 4. Servidor do Discord (script `npm run setup` em `apps/discord-bot`)
 
-Idempotente: procura por **nome**; cria só o que falta; atualiza permissões e as mensagens do bot.
-Grava os IDs que o bot usa no `.env` do bot. `@everyone` faz o papel de **Visitante**.
+Idempotente: procura cada canal/categoria pelo **nome atual ou por um nome antigo** (`aliases` em `src/layout.ts`)
+no servidor inteiro e **renomeia/move** em vez de duplicar. Grava os IDs que o bot usa no `.env` do bot.
+`@everyone` faz o papel de **Visitante**. Visual: canais `emoji┊nome・parte`, categorias `emoji✦ NOME`.
 
-**Cargos** (de cima para baixo): Diretoria, Head, Dev, Admin, Moderador, Helper, Streamer, Apoiador Ouro/Prata/Bronze,
+**Modo Comunidade** do Discord é ativado pelo setup (obrigatório para fóruns): canal de regras = 📜┊regras,
+avisos do Discord = 📂┊logs・admin (só staff).
+
+**Permissões base do `@everyone`** (fixadas pelo setup): ver, ler histórico, escrever, reagir, links, anexos,
+emojis externos, comandos de barra, voz (conectar/falar/transmitir), apelido e convite. **Sem** @everyone/@here,
+sem criar threads, sem gerenciar nada. Quem vê/escreve em cada canal é decidido por sobrescrita no canal.
+
+**Cargos** (de cima para baixo): Diretoria, Head, Dev, Admin, Moderador, Helper, Streamer, Booster, Apoiador Ouro/Prata/Bronze,
 PMC, PCiv, Hospital, DETRAN, Justiça, Prefeitura, Cidadão, Em análise, Suspenso.
-Cargos de staff no Discord só dão **visão dos canais**; o poder de aprovar vem da tabela `staff` do banco
+Cargos de staff no Discord só dão **visão dos canais**; o poder de aprovar whitelist vem da tabela `staff` do banco
 (API confere a cada clique).
 
-| Categoria | Canais | Quem vê / escreve |
-|-----------|--------|-------------------|
-| 📢 INFORMAÇÕES | boas-vindas, regras, código-penal, anúncios, changelog, status-servidor, faq | todos leem; só staff escreve |
-| 🎫 WHITELIST | como-entrar, formulário, resultado | todos leem; ninguém escreve (bot publica) |
-| 🆘 SUPORTE | abrir-ticket | todos leem (tickets por bot: fase seguinte) |
-| 💬 COMUNIDADE | geral, mídia, clips, sugestões, off-topic | Cidadão e staff |
-| 🏙️ CIDADE | jornal-da-capital, classificados, eventos | Cidadão lê; staff escreve em eventos |
-| 🚓 INSTITUIÇÕES | pmc, pciv, hospital, detran, justiça, prefeitura | só o cargo da instituição + staff |
-| 🏴 ORGANIZAÇÕES | (vazia: canal por facção/empresa aprovada) | staff |
-| 🎙️ VOZ | Lobby, Eventos, Suporte | Cidadão e staff |
-| 🛡️ STAFF | staff-chat, revisão-whitelist, punições, logs-admin, alertas-anticheat, alertas-economia | só staff |
+| Categoria | Canais (# texto · 🗨 fórum · 🔊 voz) | Quem vê / escreve |
+|-----------|--------------------------------------|-------------------|
+| (topo, sem categoria) | # ⚠️┊cuidado・golpes | todos leem |
+| 💛✦ BEM-VINDO À SP CAPITAL | # bem・vindos, liberar・wl, connect, status・servidor, faq | todos leem; só bot/staff escrevem |
+| 📢✦ IMPORTANTE | # avisos, anúncios, atualizações, regras, código・penal | todos leem; só staff escreve |
+| 👑✦ STAFF SP CAPITAL | # seja・staff, aprovados | todos leem |
+| 🚀✦ BENEFÍCIOS | # boosters, streamers, seja・vip (só cosméticos — Regulamento 8.1) | todos leem |
+| 💬✦ COMUNIDADE | # geral, mídia, clips, off・topic · 🗨 sugestões | Cidadão vê e escreve (sugestão = 1 postagem) |
+| 💀✦ ORGS E FACÇÕES | # recrutamento・facções, recrutamento・organizações | Cidadão vê e escreve |
+| 💼✦ RECRUTAMENTOS | 🗨 polícia, hospital, detran, prefeitura | Cidadão lê; postagens da staff (trancadas) |
+| 📰✦ JORNAL | # jornal・da・capital, eventos (Cidadão lê) · # classificados (Cidadão escreve) | Cidadão |
+| 🚓✦ INSTITUIÇÕES | # 🔒┊pmc, pciv, hospital, detran, justiça, prefeitura | só o cargo da instituição + staff |
+| 🧭✦ AJUDAS E COMANDOS | 🗨 comandos・rp, tutorial・empregos | Cidadão lê |
+| 🆘✦ SUPORTE | # abrir・ticket (painel do bot) | todos leem |
+| 🎫✦ TICKETS | canais criados pelo bot (§5) | autor do ticket + staff |
+| 🔊✦ VOZ | 🔊 Lobby, Eventos, Suporte · ⏳ Aguardando suporte (público) | Cidadão; sala de espera aberta a todos |
+| 🛡️✦ STAFF | # staff・chat, revisão・whitelist, punições, logs・admin, logs・tickets, alertas・anticheat, alertas・economia | só staff |
 
-Cargo **Suspenso** perde acesso a COMUNIDADE, CIDADE e VOZ (negação explícita).
-Mensagens publicadas: boas-vindas, Regulamento Geral (de `docs/sp-capital-rp/publico/regulamento-geral.md`,
-uma mensagem por seção), Código Penal (de `publico/codigo-penal.md`), como-entrar, FAQ, abrir-ticket e o botão da whitelist.
+Cargo **Suspenso** perde acesso a tudo que é de Cidadão (negação explícita). Ninguém além da staff cria threads.
+Todo canal de texto/fórum tem conteúdo publicado (documentos públicos, textos do bot ou apresentação curta do canal);
+fóruns recebem uma postagem por assunto, trancada. Os dados vêm dos documentos
+([04-empregos](../04-empregos.md), [08-policia](../08-policia.md), [09-hospital](../09-hospital.md), [10-detran](../10-detran.md)).
 
-## 5. Critérios de aceite
+**Auditoria:** `npm run audit` (só leitura) lista, canal a canal, o que o Visitante e o Cidadão veem/escrevem e aponta
+cargo fora da staff com permissão perigosa, canal fora do layout, staff/instituição visível, visitante escrevendo,
+@everyone liberado e membros criando threads. Os mesmos invariantes rodam como teste em `npm test`.
+
+## 5. Tickets (bot)
+
+1. Painel em #🎫┊abrir・ticket: menu com **Dúvida · Denúncia · Bug · Revisão de punição · Doação · Facção/Empresa**.
+2. Escolheu → formulário (descrição, 10–1000 caracteres) → o bot cria um canal privado em 🎫✦ TICKETS
+   (`emoji・tipo・usuário`), visível só para o autor e a staff. **Um ticket aberto por pessoa.**
+3. Estado no tópico do canal: `ticket:<discordId>:<tipo>:<abertoEm>` (sem banco nesta fase).
+4. Botões: **Assumir** (só staff) e **Fechar** (autor ou staff, com confirmação).
+5. Ao fechar: transcrição `.txt` (até 1000 mensagens) vai para #🎫┊logs・tickets e por DM ao autor, com
+   avaliação de 1 a 5 ⭐ (registrada nos logs). O canal é apagado 5 s depois.
+6. Revisão de punição deve ser atendida por staff diferente de quem aplicou (regra de conduta, não forçada pelo bot).
+7. Fase seguinte: transcrição salva no painel web (11-discord §5).
+
+## 6. Status da cidade (bot)
+
+1. A cada **60 s** o bot lê `<FIVEM_URL>/dynamic.json` (dado público do servidor FiveM, timeout 5 s).
+2. Mantém **uma** mensagem fixa em #🟢┊status・servidor (editada, não reenviada): online/offline, jogadores X/Y,
+   desde quando, como entrar e botão **Entrar na cidade** se `CONNECT_URL` (https, ex.: cfx.re/join) estiver configurado.
+3. Presença do bot: “Assistindo X/Y na cidade” ou “cidade offline”.
+4. Queda só é declarada após **2 falhas seguidas** (evita alarme em soluço); ao cair/voltar o bot posta um aviso
+   no canal (apagado após 6 h).
+5. `/status` responde com o último estado medido.
+
+## 7. Critérios de aceite
 1. `npm run setup` num servidor vazio cria tudo; rodar de novo não duplica nada.
 2. Jogador faz prova + formulário; admin aprova; jogador entra no jogo sem reinício e recebe o cargo Cidadão.
 3. Prova com tempo esgotado bloqueia por 1 h; reprovação por nota, por 24 h; ≥ 2 essenciais erradas reprovam mesmo com 8 acertos.
 4. Responder fora de ordem/prazo ou sessão de outro Discord é recusado.
 5. Clique de Aprovar de quem não está na tabela `staff` é recusado.
 6. Testes da API (prova) contra MariaDB e Redis reais; testes unitários da correção e do sorteio.
+7. Ticket: só autor + staff veem; segundo ticket do mesmo autor é recusado; ao fechar, a transcrição chega aos logs e à DM.
+8. Status: derrubar o FiveM muda a mensagem para offline em até 2 min; religar volta para online.
+9. `npm run audit` sem problemas depois do setup.

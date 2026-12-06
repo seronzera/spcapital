@@ -1,13 +1,17 @@
 // Bot de whitelist da SP Capital.
 // Specs: docs/sp-capital-rp/specs/api-e-bot-whitelist.md · discord-servidor-e-prova.md
 import {
-  ActionRowBuilder, ButtonBuilder, ButtonStyle, ChannelType, Client, EmbedBuilder, Events, GatewayIntentBits, PermissionFlagsBits,
-  ModalBuilder, TextInputBuilder, TextInputStyle,
-  type ButtonInteraction, type ChatInputCommandInteraction, type ModalSubmitInteraction, type TextChannel,
+  ActionRowBuilder, ActivityType, AttachmentBuilder, ButtonBuilder, ButtonStyle, ChannelType, Client, EmbedBuilder, Events,
+  GatewayIntentBits, PermissionFlagsBits, ModalBuilder, StringSelectMenuBuilder, TextInputBuilder, TextInputStyle,
+  type ButtonInteraction, type ChatInputCommandInteraction, type GuildMember, type ModalSubmitInteraction,
+  type StringSelectMenuInteraction, type TextChannel,
 } from 'discord.js';
 import { SpcApi, type QuizSummary } from './api.js';
 import { Config } from './config.js';
 import { COLORS } from './content.js';
+import { STAFF_ROLES } from './layout.js';
+import * as st from './status.js';
+import * as tk from './tickets.js';
 import * as wl from './whitelist.js';
 
 const cfg = Config.parse(process.env);
@@ -215,8 +219,182 @@ async function consultar(i: ChatInputCommandInteraction) {
 }
 
 async function status(i: ChatInputCommandInteraction) {
-  const res = await api.status().catch(() => null);
-  await i.reply({ content: res?.ok ? `🏙️ SP Capital online — **${res.data.online}** jogador(es) na cidade.` : 'Servidor indisponível no momento.', ephemeral: true });
+  const s = tracker.last;
+  await i.reply({ ephemeral: true, content: !s ? 'Ainda verificando a cidade, tente em alguns segundos.'
+    : s.online ? `🟢 SP Capital online — **${s.players}/${s.max}** na cidade.` : '🔴 A cidade está offline no momento.' });
+}
+
+// ---------------------------------------------------------------------------
+// Status da cidade (mensagem fixa + presença do bot)
+// ---------------------------------------------------------------------------
+
+const tracker = new st.StatusTracker();
+let statusMessageId: string | null = null;
+
+async function checkStatus() {
+  const at = Date.now();
+  const snap = await fetch(`${cfg.FIVEM_URL}/dynamic.json`, { signal: AbortSignal.timeout(5000) })
+    .then((r) => (r.ok ? r.json() : null)).then((j) => st.parseDynamic(j, at)).catch(() => st.parseDynamic(null, at));
+  const change = tracker.push(snap);
+  client.user?.setActivity(st.presenceText(tracker.last), { type: ActivityType.Watching });
+
+  const channel = await client.channels.fetch(cfg.CHANNEL_STATUS_ID).catch(() => null) as TextChannel | null;
+  if (!channel) return;
+  const e = st.statusEmbed(tracker.last, tracker.since, cfg.CONNECT_URL);
+  const payload = {
+    embeds: [new EmbedBuilder().setColor(e.color).setTitle(e.title).setDescription(e.description).setFooter({ text: 'status' })],
+    components: cfg.CONNECT_URL ? [new ActionRowBuilder<ButtonBuilder>().addComponents(
+      new ButtonBuilder().setStyle(ButtonStyle.Link).setURL(cfg.CONNECT_URL).setLabel('Entrar na cidade').setEmoji('🎮'))] : [],
+  };
+  if (!statusMessageId) {
+    const recent = await channel.messages.fetch({ limit: 20 });
+    const mine = recent.filter((m) => m.author.id === client.user?.id && m.embeds[0]?.footer?.text === 'status');
+    statusMessageId = mine.first()?.id ?? null;
+  }
+  const edited = statusMessageId && await channel.messages.edit(statusMessageId, payload).then(() => true, () => false);
+  if (!edited) statusMessageId = (await channel.send(payload)).id;
+  if (change) await channel.send(change === 'up' ? '🟢 **A cidade voltou!** Pode conectar.' : '🔴 **A cidade caiu.** A staff já foi avisada; acompanhe por aqui.')
+    .then((m) => setTimeout(() => m.delete().catch(() => {}), 6 * 60 * 60 * 1000)).catch(() => {});
+}
+
+// ---------------------------------------------------------------------------
+// Tickets
+// ---------------------------------------------------------------------------
+
+const STAFF_ROLE_NAMES = new Set(STAFF_ROLES);
+function isStaff(m: GuildMember | null) {
+  return !!m && (m.permissions.has(PermissionFlagsBits.Administrator) || m.roles.cache.some((r) => STAFF_ROLE_NAMES.has(r.name)));
+}
+
+async function ensureTicketPanel() {
+  const channel = await client.channels.fetch(cfg.CHANNEL_TICKET_ID);
+  if (!channel || channel.type !== ChannelType.GuildText) throw new Error('CHANNEL_TICKET_ID não é um canal de texto');
+  const recent = await channel.messages.fetch({ limit: 20 });
+  for (const m of recent.filter((m) => m.author.id === client.user?.id).values()) {
+    if (m.embeds[0]?.footer?.text === 'tickets v1') return;
+    await m.delete().catch(() => {});
+  }
+  await channel.send({
+    embeds: [new EmbedBuilder().setColor(COLORS.brand).setTitle('🎫 Central de atendimento')
+      .setDescription([
+        'Escolha o tipo de atendimento no menu abaixo. Um canal **privado** é aberto só entre você e a staff.',
+        '',
+        ...tk.TICKET_TYPES.map((t) => `${t.emoji} **${t.label}** — ${t.description}`),
+        '',
+        '• Um ticket aberto por vez. Denúncia sem prova (vídeo/print com horário) é arquivada.',
+        '• Punição se discute só aqui, nunca em canal público (Regulamento 6.2).',
+        '• A staff **nunca** pede senha ou Pix.',
+      ].join('\n')).setFooter({ text: 'tickets v1' })],
+    components: [new ActionRowBuilder<StringSelectMenuBuilder>().addComponents(new StringSelectMenuBuilder()
+      .setCustomId(tk.OPEN_ID).setPlaceholder('Escolha o tipo de atendimento')
+      .addOptions(tk.TICKET_TYPES.map((t) => ({ label: t.label, value: t.id, emoji: t.emoji, description: t.description }))))],
+  });
+}
+
+async function openTicketModal(i: StringSelectMenuInteraction) {
+  const type = tk.typeOf(i.values[0] ?? '');
+  if (!type) return;
+  // Volta o menu ao estado inicial para a próxima pessoa
+  await i.message.edit({ components: i.message.components }).catch(() => {});
+  const modal = new ModalBuilder().setCustomId(tk.modalId(type.id)).setTitle(`${type.emoji} ${type.label}`).addComponents(
+    new ActionRowBuilder<TextInputBuilder>().addComponents(new TextInputBuilder().setCustomId('desc')
+      .setLabel('Descreva (com horário e ID, se tiver)').setStyle(TextInputStyle.Paragraph).setMinLength(10)
+      .setMaxLength(tk.MAX_DESCRIPTION).setRequired(true)));
+  await i.showModal(modal);
+}
+
+async function createTicket(i: ModalSubmitInteraction) {
+  const type = tk.decodeModal(i.customId);
+  if (!type || !i.guild) return;
+  await i.deferReply({ ephemeral: true });
+  const all = await i.guild.channels.fetch();
+  const open = all.find((c) => c?.parentId === cfg.CATEGORY_TICKETS_ID && c.type === ChannelType.GuildText
+    && tk.decodeTopic((c as TextChannel).topic)?.discordId === i.user.id);
+  if (open) return i.editReply(`Você já tem um ticket aberto: <#${open.id}>. Feche ele antes de abrir outro.`);
+
+  const staffRoles = i.guild.roles.cache.filter((r) => STAFF_ROLE_NAMES.has(r.name));
+  const talk = [PermissionFlagsBits.ViewChannel, PermissionFlagsBits.ReadMessageHistory, PermissionFlagsBits.SendMessages,
+    PermissionFlagsBits.AttachFiles, PermissionFlagsBits.EmbedLinks];
+  const info: tk.TicketInfo = { discordId: i.user.id, type, openedAt: Date.now() };
+  const ch = await i.guild.channels.create({
+    name: tk.channelName(type, i.user.username), type: ChannelType.GuildText, parent: cfg.CATEGORY_TICKETS_ID, topic: tk.encodeTopic(info),
+    permissionOverwrites: [
+      { id: i.guild.roles.everyone.id, deny: [PermissionFlagsBits.ViewChannel] },
+      { id: i.user.id, allow: talk },
+      ...staffRoles.map((r) => ({ id: r.id, allow: [...talk, PermissionFlagsBits.ManageMessages] })),
+    ],
+  });
+  const t = tk.typeOf(type)!;
+  await ch.send({
+    content: `<@${i.user.id}>`,
+    embeds: [new EmbedBuilder().setColor(COLORS.info).setTitle(`${t.emoji} Ticket — ${t.label}`)
+      .setDescription(`${i.fields.getTextInputValue('desc').trim()}\n\nA staff vai responder aqui. Mande prints/vídeos neste canal.`)
+      .setFooter({ text: `Aberto por ${i.user.tag}` }).setTimestamp()],
+    components: [new ActionRowBuilder<ButtonBuilder>().addComponents(
+      new ButtonBuilder().setCustomId(tk.CLAIM_ID).setLabel('Assumir').setEmoji('🙋').setStyle(ButtonStyle.Primary),
+      new ButtonBuilder().setCustomId(tk.CLOSE_ID).setLabel('Fechar').setEmoji('🔒').setStyle(ButtonStyle.Danger))],
+    allowedMentions: { users: [i.user.id] },
+  });
+  return i.editReply(`✅ Ticket aberto: <#${ch.id}>`);
+}
+
+async function claimTicket(i: ButtonInteraction) {
+  if (!isStaff(i.member as GuildMember)) return i.reply({ content: 'Só a staff pode assumir um ticket.', ephemeral: true });
+  const embed = EmbedBuilder.from(i.message.embeds[0]!).addFields({ name: 'Atendido por', value: `<@${i.user.id}>` });
+  const row = ActionRowBuilder.from<ButtonBuilder>(i.message.components[0] as never);
+  row.components[0]?.setDisabled(true);
+  await i.update({ embeds: [embed], components: [row] });
+  await (i.channel as TextChannel).send(`🙋 <@${i.user.id}> assumiu o seu atendimento.`);
+}
+
+async function askClose(i: ButtonInteraction) {
+  const info = tk.decodeTopic((i.channel as TextChannel).topic);
+  if (!info) return;
+  if (info.discordId !== i.user.id && !isStaff(i.member as GuildMember)) return i.reply({ content: 'Sem permissão.', ephemeral: true });
+  await i.reply({ ephemeral: true, content: 'Fechar este ticket? A conversa é salva e o canal é apagado.',
+    components: [new ActionRowBuilder<ButtonBuilder>().addComponents(
+      new ButtonBuilder().setCustomId(tk.CLOSE_CONFIRM_ID).setLabel('Sim, fechar').setStyle(ButtonStyle.Danger))] });
+}
+
+async function closeTicket(i: ButtonInteraction) {
+  const ch = i.channel as TextChannel;
+  const info = tk.decodeTopic(ch.topic);
+  if (!info) return;
+  if (info.discordId !== i.user.id && !isStaff(i.member as GuildMember)) return i.reply({ content: 'Sem permissão.', ephemeral: true });
+  await i.update({ content: '🔒 Fechando…', components: [] });
+
+  const lines: tk.TranscriptLine[] = [];
+  let before: string | undefined;
+  for (let page = 0; page < 10; page++) {
+    const batch = await ch.messages.fetch({ limit: 100, before });
+    for (const m of batch.values()) {
+      lines.push({ at: m.createdTimestamp, author: m.author.tag, bot: m.author.bot, attachments: [...m.attachments.values()].map((a) => a.url),
+        content: m.content || m.embeds.map((e) => [e.title, e.description].filter(Boolean).join(' — ')).join(' | ') });
+    }
+    if (batch.size < 100) break;
+    before = batch.last()?.id;
+  }
+  const file = new AttachmentBuilder(Buffer.from(tk.transcript(info, ch.name, lines), 'utf8'), { name: `${ch.name}.txt` });
+  const t = tk.typeOf(info.type)!;
+  const log = await client.channels.fetch(cfg.CHANNEL_TICKET_LOG_ID).catch(() => null) as TextChannel | null;
+  await log?.send({ files: [file], embeds: [new EmbedBuilder().setColor(COLORS.info).setTitle(`${t.emoji} Ticket fechado — ${t.label}`)
+    .setDescription(`Aberto por <@${info.discordId}> <t:${Math.floor(info.openedAt / 1000)}:R>\nFechado por <@${i.user.id}> · ${lines.length} mensagem(ns)`)
+    .setFooter({ text: ch.id })] }).catch(() => {});
+  await (await client.users.fetch(info.discordId).catch(() => null))?.send({
+    content: `🔒 Seu ticket **${t.label}** na SP Capital foi fechado. A conversa está em anexo.\nComo foi o atendimento?`,
+    files: [new AttachmentBuilder(Buffer.from(tk.transcript(info, ch.name, lines), 'utf8'), { name: `${ch.name}.txt` })],
+    components: [new ActionRowBuilder<ButtonBuilder>().addComponents([1, 2, 3, 4, 5].map((n) =>
+      new ButtonBuilder().setCustomId(tk.rateId(ch.id, n)).setLabel('⭐'.repeat(n)).setStyle(ButtonStyle.Secondary)))],
+  }).catch(() => {});
+  setTimeout(() => ch.delete(`Ticket fechado por ${i.user.tag}`).catch(() => {}), 5000);
+}
+
+async function rateTicket(i: ButtonInteraction) {
+  const r = tk.decodeRate(i.customId);
+  if (!r) return;
+  await i.update({ content: `${i.message.content}\n\nObrigado! Você avaliou com ${'⭐'.repeat(r.stars)}.`, components: [] });
+  const log = await client.channels.fetch(cfg.CHANNEL_TICKET_LOG_ID).catch(() => null) as TextChannel | null;
+  await log?.send(`⭐ Avaliação do ticket \`${r.channelId}\` por <@${i.user.id}>: ${'⭐'.repeat(r.stars)} (${r.stars}/5)`).catch(() => {});
 }
 
 // ---------------------------------------------------------------------------
@@ -250,6 +428,9 @@ client.once(Events.ClientReady, async (c) => {
   const guild = await c.guilds.fetch(cfg.DISCORD_GUILD_ID);
   await guild.commands.set(wl.slashCommands(PermissionFlagsBits.ManageRoles) as any);
   await ensureFormMessage();
+  await ensureTicketPanel();
+  await checkStatus().catch((e) => console.error('[bot] status', e));
+  setInterval(() => checkStatus().catch((e) => console.error('[bot] status', e)), 60_000);
   console.log('[bot] pronto');
 });
 
@@ -260,8 +441,14 @@ client.on(Events.InteractionCreate, async (i) => {
       if (i.customId.startsWith('wlq:')) return await answer(i);
       if (i.customId.startsWith('wlf:')) return await showForm(i);
       if (i.customId.startsWith('wl:')) return await review(i);
+      if (i.customId === tk.CLAIM_ID) return await claimTicket(i);
+      if (i.customId === tk.CLOSE_ID) return await askClose(i);
+      if (i.customId === tk.CLOSE_CONFIRM_ID) return await closeTicket(i);
+      if (i.customId.startsWith('tk:rate:')) return await rateTicket(i);
     }
+    if (i.isStringSelectMenu() && i.customId === tk.OPEN_ID) return await openTicketModal(i);
     if (i.isModalSubmit()) {
+      if (i.customId.startsWith('tk:modal:')) return await createTicket(i);
       if (i.customId.startsWith('wlm:')) return await submitForm(i);
       if (i.customId.startsWith('wl:rejectReason:')) return await rejectWithReason(i);
     }

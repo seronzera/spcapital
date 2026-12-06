@@ -74,7 +74,7 @@ sp-capital-rp/
 | `spc_hud` | Vida, colete, fome, sede, estresse, voz, rádio, rua/bairro, bússola, velocímetro (só envia o que mudou) | `specs/hud.md` |
 | Ponte do `ox_inventory` | Framework `spc`, itens em PT-BR, kit inicial único (R$ 500, celular, RG, água, misto-quente) | `specs/inventario.md` |
 | API (`services/api`) | Whitelist por formulário (criar/entrevista/aprovar/reprovar) e **por ID** (consultar/liberar/negar), status do servidor | `specs/api-e-bot-whitelist.md`, `specs/fila-whitelist.md` |
-| Bot (`apps/discord-bot`) | Botão + formulário (modal), cartão de revisão com botões, **`/liberar id`**, **`/negar id motivo`**, **`/wl id`**, `/status`; dá cargo Cidadão e avisa por DM | idem |
+| Bot (`apps/discord-bot`) | Botão + formulário (modal), cartão de revisão com botões, **`/liberar id`**, **`/negar id motivo`**, **`/wl id`**, `/status`; dá cargo Cidadão e avisa por DM. **Tickets** (painel com 6 tipos, canal privado, assumir/fechar, transcrição + avaliação) e **monitor de status** da cidade (mensagem fixa a cada 60 s + presença do bot). `npm run audit` confere permissões no Discord real | idem |
 
 ### Fase 2 — Cidade básica: 🚧 em andamento
 | Item | Estado |
@@ -91,14 +91,14 @@ sp-capital-rp/
 | Unitários Lua | 61 | `lua5.4 tests/lua/run.lua` |
 | Integração (Lua real + MariaDB) | 53 | `cd tests/integration && npm ci && npm test` (precisa MariaDB; `DB_HOST/DB_USER/DB_PASSWORD` ou socket) |
 | API (MariaDB + Redis reais) | 24 | `cd services/api && npm ci && npm test` (`REDIS_URL`) |
-| Bot | 19 | `cd apps/discord-bot && npm ci && npm test` |
+| Bot | 31 | `cd apps/discord-bot && npm ci && npm test` |
 | Protocolo da ponte | 7 | `node 'game/resources/[spc-core]/spc_bridge/protocol.test.js'` (não usar `node --test` com o caminho: `[spc-core]` vira glob) |
 
 ## 5. Pendências e riscos conhecidos
 
 1. **Primeiro boot feito** (Enhanced build 182, 2026-12-05): todos os recursos sobem; conexão → "Seu ID" → liberação OK.
    Falta testar em jogo: personagem, HUD, inventário, banco, comandos de staff (NUI agora é *strict* no Enhanced).
-   Bot/Discord: código pronto, **primeira execução num Discord real pendente**.
+   Bot/Discord: montado no Discord real (layout v1.1, Comunidade + fóruns, auditoria sem problemas) e bot online; **teste de ponta a ponta da whitelist e dos tickets pendente**.
    **Voz:** `sv_mumble` permite canais controlados pelo cliente (escuta indevida) — não abrir ao público assim.
    **ox_lib 3.43 × Enhanced:** checagem de convars quebra (`"FilterAll" is not valid JSON`); só o aviso é afetado.
 2. **CI do GitHub não inicia** (job termina em ~2 s sem logs) — provável Actions desativado ou limite de cobrança da conta.
