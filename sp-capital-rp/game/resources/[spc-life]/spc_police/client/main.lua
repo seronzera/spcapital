@@ -55,6 +55,14 @@ exports.ox_target:addGlobalPlayer({
         onSelect = function(d) TriggerServerEvent('spc_police:search', sid(d.entity)) end },
     { name = 'spc_police_fine', icon = 'fa-solid fa-file-invoice-dollar', label = 'Multar', distance = 3.0,
         canInteract = function() return cop() end, onSelect = function(d) fineMenu(sid(d.entity)) end },
+    { name = 'spc_police_breath', icon = 'fa-solid fa-wine-bottle', label = 'Bafômetro', distance = 2.0,
+        canInteract = function() return cop() end,
+        onSelect = function(d)
+            local r = lib.callback.await('spc_police:breath', false, sid(d.entity))
+            if not r then return end
+            local txt = r.verdict == 'negative' and 'negativo' or (r.verdict == 'infraction' and 'infração (multa)' or 'CRIME (art. dirigir sob efeito de álcool)')
+            notify(('Bafômetro: %.2f mg/L — %s.'):format(r.mg, txt), r.verdict == 'negative' and 'success' or 'warning')
+        end },
     { name = 'spc_police_jail', icon = 'fa-solid fa-building-shield', label = 'Prender', distance = P.JAIL_DIST,
         canInteract = function(e) return cop() and stOf(e).handcuffed == true end, onSelect = function(d) jailMenu(sid(d.entity)) end },
 })

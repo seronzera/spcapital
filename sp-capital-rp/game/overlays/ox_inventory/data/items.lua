@@ -16,6 +16,9 @@ local spc = {
     ['soda'] = { label = 'Refrigerante', weight = 350, consume = 1, client = { anim = { dict = 'mp_player_intdrink', clip = 'loop_bottle' }, usetime = 2500 } },
     ['coffee'] = { label = 'Café coado', weight = 150, consume = 1, client = { anim = { dict = 'mp_player_intdrink', clip = 'loop_bottle' }, usetime = 3000 } },
     ['sandwich'] = { label = 'Misto-quente', weight = 220, consume = 1, client = { anim = 'eating', prop = 'burger', usetime = 3000 } },
+    -- Bebida alcoólica: deixa o personagem bêbado (spc_needs, statebag `drunk`)
+    ['beer'] = { label = 'Cerveja long neck', weight = 350, consume = 1, client = { anim = { dict = 'mp_player_intdrink', clip = 'loop_bottle' }, prop = { model = 'prop_amb_beer_bottle', pos = vec3(0.0, 0.0, 0.06), rot = vec3(0.0, 0.0, 0.0) }, usetime = 3000 } },
+    ['cachaca'] = { label = 'Dose de cachaça', weight = 100, consume = 1, client = { anim = { dict = 'mp_player_intdrink', clip = 'loop_bottle' }, usetime = 2000 } },
     ['pastel'] = { label = 'Pastel de feira', weight = 200, consume = 1, client = { anim = 'eating', prop = 'burger', usetime = 3000 } },
     -- Itens médicos: o efeito é aplicado pelo spc_ems (evento usedItem → cliente). Spec: hospital-sistema.md §6
     ['bandage'] = { label = 'Atadura', weight = 115, consume = 1, description = 'Estanca sangramento.', client = { anim = { dict = 'missheistdockssetup1clipboard@idle_a', clip = 'idle_a', flag = 49 }, usetime = 4000 } },

@@ -44,7 +44,7 @@ Pacote de sistemas pequenos que fazem a cidade parecer viva logo no primeiro min
 - **F9**: o **servidor** monta o RG do personagem (nome, nascimento, sexo, RG, **CPF = ID da cidade**, que é o
   `accountId` mostrado na whitelist — decisão do dono) e envia para o próprio jogador e para quem estiver a ≤ 3 m
   (o servidor mede a distância; o cliente só mostra). Quem recebe vê "Fulano mostrou o documento".
-- O cartão aparece 8 s (ou até Esc). Limite: 1 vez a cada 5 s. CNH/porte entram quando DETRAN/Polícia existirem.
+- O cartão aparece 8 s (ou até Esc). Limite: 1 vez a cada 5 s. O cartão mostra também a CNH válida (categorias e número, pelo `spc_detran`); porte entra com a Polícia.
 
 ## 6. `spc_menu` — menu F1 e ajuda F10
 - **F1**: menu de interação (ox_lib): Documentos, Emotes, Veículo (motor, trancar, cinto, portas, capô, porta-malas,

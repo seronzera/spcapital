@@ -31,6 +31,8 @@ local function factorFor(src)
 end
 
 function SPCNeeds.tickPlayer(src)
+    local st = Player(src).state
+    if (st.drunk or 0) > 0 then st:set('drunk', N.sober(st.drunk, TICK_MS / 60000), true) end
     local s = N.decay(getStatus(src), TICK_MS / 60000, factorFor(src))
     setStatus(src, s)
     local dmg = N.starveDamage(s)
@@ -56,9 +58,13 @@ AddEventHandler('ox_inventory:usedItem', function(playerId, itemName)
     if not loaded(playerId) then return end
     local s = N.applyItem(getStatus(playerId), itemName)
     if s then setStatus(playerId, s) end
+    local d = N.drink(Player(playerId).state.drunk, itemName)
+    if d then Player(playerId).state:set('drunk', d, true) end
 end)
 
 exports('GetStatus', function(src) return getStatus(src) end)
+exports('GetDrunk', function(src) return Player(src).state.drunk or 0 end)
+exports('Breath', function(src) return N.breath(Player(src).state.drunk or 0) end)
 
 exports('AddStress', function(src, amount, reason)
     if type(amount) ~= 'number' or not loaded(src) then return false end

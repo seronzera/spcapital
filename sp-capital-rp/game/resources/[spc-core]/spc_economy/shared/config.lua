@@ -10,6 +10,8 @@ SPCEconomy.Config = {
         coffee    = { label = 'Café coado',                base = 900,    category = 'alimento',    normal = 25, target = 250, restock = 40, basket = 1 },
         sandwich  = { label = 'Misto-quente',              base = 3500,   category = 'alimento',    normal = 25, target = 250, restock = 35, basket = 3 },
         pastel    = { label = 'Pastel de feira',           base = 1800,   category = 'alimento',    normal = 20, target = 200, restock = 30, basket = 1 },
+        beer      = { label = 'Cerveja long neck',         base = 1000,   category = 'bebida',      normal = 20, target = 200, restock = 30 },
+        cachaca   = { label = 'Dose de cachaça',           base = 1500,   category = 'bebida',      normal = 10, target = 120, restock = 15 },
         bandage   = { label = 'Atadura',                   base = 2500,   category = 'geral',       normal = 10, target = 120, restock = 15 },
         medkit    = { label = 'Kit de primeiros socorros', base = 60000,  category = 'geral',       normal = 3,  target = 40,  restock = 5 },
         repairkit = { label = 'Kit de reparo',             base = 180000, category = 'geral',       normal = 3,  target = 40,  restock = 4,  basket = 1 },
@@ -19,9 +21,9 @@ SPCEconomy.Config = {
     },
 
     -- ICMS da Capital (%), padrão e limites
-    Taxes = { alimento = 7, geral = 18, eletronico = 20, combustivel = 25 },
+    Taxes = { alimento = 7, geral = 18, eletronico = 20, combustivel = 25, bebida = 25 },
     TaxMin = 0, TaxMax = 25,
-    CategoryLabels = { alimento = 'Alimentos', geral = 'Geral', eletronico = 'Eletrônicos', combustivel = 'Combustível' },
+    CategoryLabels = { alimento = 'Alimentos', geral = 'Geral', eletronico = 'Eletrônicos', combustivel = 'Combustível', bebida = 'Bebida alcoólica' },
 
     -- Preço
     Floor = 0.5, Ceiling = 2.0,               -- piso/teto em relação à base

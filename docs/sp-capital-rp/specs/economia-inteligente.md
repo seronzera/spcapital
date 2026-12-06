@@ -115,6 +115,8 @@ O **povo** vê uma versão resumida no celular (app "Capital Hoje": preços da c
 | Café coado `coffee` | R$ 9 | alimento | 25 | 250 | 40 | peso 1 |
 | Misto-quente `sandwich` | R$ 35 | alimento | 25 | 250 | 35 | peso 3 |
 | Pastel de feira `pastel` | R$ 18 | alimento | 20 | 200 | 30 | peso 1 |
+| Cerveja long neck `beer` | R$ 10 | bebida (25%) | 20 | 200 | 30 | — |
+| Dose de cachaça `cachaca` | R$ 15 | bebida (25%) | 10 | 120 | 15 | — |
 | Atadura `bandage` | R$ 25 | geral | 10 | 120 | 15 | — |
 | Kit de primeiros socorros `medkit` | R$ 600 | geral | 3 | 40 | 5 | — |
 | Kit de reparo `repairkit` | R$ 1.800 | geral | 3 | 40 | 4 | peso 1 |

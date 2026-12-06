@@ -105,6 +105,17 @@ local function release(src)
     log('released', { src = src })
 end
 
+lib.callback.register('spc_police:breath', function(src, target)
+    target = tonumber(target)
+    if not onDuty(src) or not target or GetPlayerPed(target) == 0 then return nil end
+    if #(GetEntityCoords(GetPlayerPed(src)) - GetEntityCoords(GetPlayerPed(target))) > 3.0 then return nil end
+    local ok, mg, verdict = pcall(function() return exports.spc_needs:Breath(target) end)
+    if not ok or not mg then return nil end
+    TriggerClientEvent('ox_lib:notify', target, { title = 'Polícia', description = 'Você soprou o bafômetro.', type = 'inform' })
+    log('breath', { src = src, target = target, mg = mg })
+    return { mg = mg, verdict = verdict }
+end)
+
 lib.callback.register('spc_police:articles', function(src)
     if not onDuty(src) then return nil end
     local out = {}

@@ -40,6 +40,13 @@ Itens com `server.export = 'spc_needs.useItem'`. No evento `usedItem` o servidor
 `GetStatus(src)`, `AddStress(src, amount, reason)` (outros sistemas: tiros, perseguição), `SetStatus(src, key, value)`
 (staff/hospital; auditado pelo chamador).
 
+## 5b. Embriaguez (2026-12-06)
+- Bebidas alcoólicas (`beer` +15, `cachaca` +30) somam no nível de embriaguez (0–100, statebag `drunk`, gravado pelo
+  servidor); cai 4 por minuto. Cerveja também mata um pouco a sede; as duas tiram estresse.
+- Efeitos no cliente: ≥ 15 andar levemente torto; ≥ 40 andar bêbado, câmera balançando, visão borrada; ≥ 70 muito
+  bêbado e às vezes tropeça ao correr.
+- Bafômetro da polícia: `exports.spc_needs:Breath(src)` → mg/L (nível × 0,015) e veredito.
+
 ## 6. Critérios de aceite
 1. Valores decaem no servidor e o HUD reflete sem o cliente enviar números.
 2. Comer/beber altera os valores definidos aqui e nada além.

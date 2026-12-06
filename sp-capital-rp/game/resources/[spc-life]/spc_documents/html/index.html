@@ -31,6 +31,7 @@
         <div><div class="f">RG</div><div class="v" id="rg"></div></div>
         <div><div class="f">CPF (ID)</div><div class="v" id="cpf"></div></div>
       </div>
+      <div class="f">CNH</div><div class="v" id="cnh"></div>
     </div>
   </div>
   <div class="foot" id="foot"></div>
@@ -42,7 +43,7 @@ window.addEventListener('message', ev => {
   const d = ev.data || {};
   if (d.action !== 'show') return;
   const doc = d.doc || {};
-  set('name', doc.name); set('birth', doc.birth); set('gender', doc.gender); set('rg', doc.rg); set('cpf', doc.cpf);
+  set('name', doc.name); set('birth', doc.birth); set('gender', doc.gender); set('rg', doc.rg); set('cpf', doc.cpf); set('cnh', doc.cnh);
   set('foot', d.other ? 'Documento mostrado por outra pessoa' : 'Seu documento — quem está perto também vê');
   card.classList.add('on'); clearTimeout(t); t = setTimeout(() => card.classList.remove('on'), 8000);
 });

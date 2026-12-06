@@ -9,7 +9,7 @@ SPCShops.Config = {
     Types = {
         convenience = {
             label = 'Conveniência 24 h', ped = 'mp_m_shopkeep_01', blip = { sprite = 52, colour = 2 },
-            items = { 'water', 'soda', 'coffee', 'sandwich', 'pastel', 'bandage', 'fuelcan' },
+            items = { 'water', 'soda', 'coffee', 'sandwich', 'pastel', 'beer', 'cachaca', 'bandage', 'fuelcan' },
         },
         tools = {
             label = 'Ferramentas', ped = 's_m_m_autoshop_02', blip = { sprite = 402, colour = 47 },

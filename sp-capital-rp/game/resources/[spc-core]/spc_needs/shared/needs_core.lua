@@ -14,7 +14,30 @@ N.Items = {
     coffee = { thirst = 10, stress = -5 },
     sandwich = { hunger = 30 },
     pastel = { hunger = 35, thirst = -5, stress = -3 },
+    beer = { thirst = 10, stress = -5 },
+    cachaca = { stress = -8 },
 }
+
+-- Embriaguez (0–100): cada bebida soma; cai 4 por minuto. Spec: specs/necessidades.md §embriaguez
+N.Alcohol = { beer = 15, cachaca = 30 }
+N.SoberPerMin = 4
+
+function N.drink(level, item)
+    local add = N.Alcohol[item]
+    if not add then return nil end
+    return math.min(100, (tonumber(level) or 0) + add)
+end
+
+function N.sober(level, minutes)
+    return math.max(0, (tonumber(level) or 0) - N.SoberPerMin * (minutes or 1))
+end
+
+--- bafômetro: nível → mg/L de ar e veredito (limites do Código de Trânsito fictício da Capital)
+function N.breath(level)
+    local mg = math.floor((tonumber(level) or 0) * 1.5 + 0.5) / 100   -- 100 → 1,50 mg/L
+    local verdict = mg < 0.05 and 'negative' or (mg < 0.34 and 'infraction' or 'crime')
+    return mg, verdict
+end
 
 local function clamp(v) return math.max(0, math.min(100, v)) end
 

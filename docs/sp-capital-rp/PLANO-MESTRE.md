@@ -70,18 +70,18 @@
 | **Estamina** na HUD | 🧪 | | |
 | Oxigênio debaixo d’água na HUD | 🧪 | | |
 | Combustível e cinto na HUD | 🧪 | | cinto e motor no HUD; combustível já aparecia |
-| Embriaguez (bebida alcoólica) | ❌ | 🐜 | andar torto, visão borrada |
-| Efeitos de drogas | ❌ | 🐕 | vem com ilegal |
+| Embriaguez (bebida alcoólica) | 🧪 | 🐜 | cerveja e cachaça nas lojas, andar torto, visão borrada, bafômetro da polícia |
+| Efeitos de drogas | 🧪 | 🐕 | erva no `spc_crime` (tontura 30 s, estresse −15) |
 | Sono, banheiro, temperatura, doenças | ❌ | 🐘 | extremo — avaliar se diverte ou só irrita |
 
 ## 4. Ferimentos, morte e hospital
 
 | Item | Estado | Tam. | Observação |
 |------|--------|------|-----------|
-| Dano por **parte do corpo** (cabeça, tronco, braço E/D, perna E/D) | ❌ | 🐘 | lido do osso atingido |
-| **Perna** machucada: mancar, não correr, cair ao correr/pular | ❌ | | |
-| **Braço** machucado: cambalear de dor, mira tremendo, não segurar arma pesada | ❌ | | |
-| **Cabeça**: visão turva, desmaio | ❌ | | |
+| Dano por **parte do corpo** (cabeça, tronco, braço E/D, perna E/D) | 🧪 | 🐘 | lido do osso atingido |
+| **Perna** machucada: mancar, não correr, cair ao correr/pular | 🧪 | | |
+| **Braço** machucado: cambalear de dor, mira tremendo, não segurar arma pesada | 🧪 | | |
+| **Cabeça**: visão turva, desmaio | 🧪 | | |
 | Fratura por queda/batida de carro | ❌ | | |
 | Sangramento (rastro, perde vida, precisa curativo) | 🧪 | | `spc_ems` |
 | Estados: ferido → caído (pode pedir socorro) → morto; timer para respawn | 🧪 | 🐕 | `specs/hospital-sistema.md` §6 |
@@ -107,7 +107,7 @@
 | Abrir portas, capô, porta-malas, vidros | 🧪 | | menu F1 → Veículo |
 | `/me` e `/do` em texto 3D sobre a cabeça | 🧪 | | `spc_interact` (servidor manda só a ≤ 15 m) |
 | Tirar peças de roupa / máscara / chapéu | ❌ | 🐜 | |
-| Objetos de mão: guarda-chuva, cigarro, café, caixa | ❌ | 🐕 | |
+| Objetos de mão: guarda-chuva, cigarro, café, caixa | 🧪 | 🐕 | emotes com objeto (`spc_emotes`) |
 
 ## 6. Documentos
 
@@ -117,8 +117,8 @@ Hoje o `spc_core` gera um CPF aleatório — mudar na spec de documentos antes d
 | Item | Estado | Tam. | Observação |
 |------|--------|------|-----------|
 | RG (item com nome, foto, nascimento, RG, CPF = ID) | 🧪 parcial | 🐕 | item `id_card` existe; falta CPF = ID e a tela |
-| Tela do documento (cartão bonito na tela) | ❌ | 🐕 | |
-| F9: abre a carteira com todos os documentos; quem está perto vê também | ❌ | 🐕 | servidor decide quem recebe (distância), cliente só mostra |
+| Tela do documento (cartão bonito na tela) | 🧪 | 🐕 | `spc_documents` |
+| F9: abre a carteira com todos os documentos; quem está perto vê também | 🧪 | 🐕 | servidor decide quem recebe (distância), cliente só mostra |
 | CNH (categorias A/B/C/D/E, pontos) | 🧪 A/B | | DETRAN |
 | Porte de arma | 📝 | | Polícia |
 | Distintivo (PMC/PCiv/PRC), crachá do hospital, carteira da OAB | ❌ | 🐜 | |
@@ -146,7 +146,7 @@ fazer apps próprios, ou escrever do zero. Recomendação: avaliar o NPWD primei
 | Classificados ("Desapega") | 📝 | 🐕 |
 | GPS / marcar local | ❌ | 🐜 |
 | Garagem (onde está meu carro) | ❌ | 🐜 |
-| Multas e CNH (DETRAN) | ❌ | 🐜 |
+| Multas e CNH (DETRAN) | ❌ (por enquanto no totem do DETRAN) | 🐜 |
 | Empregos / serviços (pedir táxi, entrega) | ❌ | 🐕 |
 | Notícias (Jornal da Capital), e-mail, notas, calculadora, relógio | ❌ | 🐕 |
 | Deep web (só com item especial) | ❌ | 🐕 |
@@ -173,7 +173,7 @@ fazer apps próprios, ou escrever do zero. Recomendação: avaliar o NPWD primei
 | Salário de empregos públicos / auxílio inicial | 🧪 salário de governo (`spc_groups`) | 🐜 | `specs/grupos-servico.md` |
 | Impostos (veículo, imóvel) | ❌ | 🐕 | |
 | **Economia inteligente** (preço por oferta/procura/custo/imposto/juros/transporte/risco; governo com Fazenda, Banco Central, Abastecimento, Procon; app Capital Gov) | 🔨 E1 pronta (falta teste em jogo); E2–E4 a seguir | 🐘 | `specs/economia-inteligente.md` — E1: `spc_economy` + `spc_shops` |
-| Lojas: conveniência 24 h, ferramentas, eletrônicos, armas (com porte) | ❌ | 🐕 | |
+| Lojas: conveniência 24 h, ferramentas, eletrônicos, armas (com porte) | 🧪 sem armas | 🐕 | `spc_shops` |
 | Roupas, barbearia, tatuagem, cirurgia plástica | ❌ | 🐕 | vem com a aparência |
 | Agência de Empregos + emprego livre | 🧪 | 🐕 | `specs/empregos.md` (`spc_jobs`) |
 | Empregos: lixeiro, caminhoneiro, motoboy, taxista, ônibus, pescador, minerador, lenhador, fazendeiro, carteiro, guincho, eletricista | 🧪 lixeiro + motoboy; resto 📝 | 🐘 | um por vez |

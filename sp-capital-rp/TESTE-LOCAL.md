@@ -353,3 +353,8 @@ Coordenadas de memória — **conferir**: Peixaria do Píer (-1820, -1200), Peix
 - Peixaria (mire no vendedor): comprar vara e isca, vender peixes (teto R$ 15.000/dia).
 - Pescar: na ponta do píer, **use a vara** no inventário (ou `/pescar`) → espera → minigame → peixe.
 - Academia: chegue na Muscle Beach, **E** → escolha o treino → 20 s. Condicionamento sobe 1 por treino (10 por dia).
+
+## Bebida, embriaguez, bafômetro e CNH no F9 (2026-12-06) — ⏳ testar no jogo
+- Conveniência agora vende **cerveja** e **cachaça**. Beba 2–3: o andar fica torto, a câmera balança; passa sozinho (−4/min).
+- Polícia em serviço: mire na pessoa → **Bafômetro** → mostra mg/L e se é infração ou crime.
+- F9: o cartão agora mostra a **CNH** (categorias e número) ou "Não habilitado".
