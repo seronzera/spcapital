@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <title>Locadora Capital</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="app" hidden>
+    <div class="panel">
+      <header>
+        <div>
+          <div class="brand">LOCADORA <b>CAPITAL</b></div>
+          <div class="sub">Aeroporto Internacional da Capital · retire e saia dirigindo</div>
+        </div>
+        <button class="x" id="close" aria-label="Fechar">✕</button>
+      </header>
+
+      <div id="active" class="active" hidden></div>
+
+      <section class="cars" id="cars"></section>
+
+      <section class="pkgs">
+        <span class="label">Por quanto tempo?</span>
+        <div id="pkgs" class="seg"></div>
+      </section>
+
+      <footer>
+        <div class="balance">Saldo na conta <b id="balance">—</b></div>
+        <div class="total">Total <b id="total">—</b></div>
+        <button id="rent" class="cta" disabled>Alugar</button>
+      </footer>
+      <div id="msg" class="msg" role="status"></div>
+    </div>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>

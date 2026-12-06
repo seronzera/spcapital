@@ -1,0 +1,43 @@
+dofile('game/resources/[spc-core]/spc_rental/shared/config.lua')
+local R = dofile('game/resources/[spc-core]/spc_rental/shared/rental_core.lua')
+local C = SPCRental.Config
+
+describe('Locadora', function()
+    it('preços da spec (centavos)', function()
+        local t = R.priceTable(C)
+        eq(t[1][1], 15000); eq(t[1][2], 27000); eq(t[1][3], 48000)
+        eq(t[2][1], 25000); eq(t[2][2], 45000); eq(t[2][3], 80000)
+        eq(t[3][1], 40000); eq(t[3][2], 72000); eq(t[3][3], 128000)
+    end)
+    it('dinheiro inicial (R$ 5.000) paga qualquer opção', function()
+        local t = R.priceTable(C)
+        for c = 1, #t do for p = 1, #t[c] do truthy(t[c][p] <= 500000, ('%d/%d'):format(c, p)) end end
+    end)
+    it('carro melhor e mais tempo custam mais', function()
+        local t = R.priceTable(C)
+        for p = 1, 3 do truthy(t[1][p] < t[2][p] and t[2][p] < t[3][p]) end
+        for c = 1, 3 do truthy(t[c][1] < t[c][2] and t[c][2] < t[c][3]) end
+    end)
+    it('rejeita opção inválida', function()
+        for _, v in ipairs({ { 0, 1 }, { 4, 1 }, { 1, 9 }, { 1.5, 1 }, { '1', 1 } }) do
+            local p, e = R.price(C, v[1], v[2]); eq(p, nil); eq(e, 'invalid_option')
+        end
+    end)
+    it('placa LOC + 5 dígitos', function()
+        eq(R.plate(function() return 42 end), 'LOC00042')
+        eq(#R.plate(function() return 99999 end), 8)
+    end)
+    it('primeira vaga livre', function()
+        local s, i = R.freeSpot(C.Spots, { C.Spots[1] }, 3.0); eq(i, 2); truthy(s)
+        eq(R.freeSpot(C.Spots, C.Spots, 3.0), nil)
+    end)
+    it('avisos, fim e tolerância', function()
+        eq(R.step(0, 3600, false, {}, C), 'ok')
+        local a, m = R.step(3000, 3600, false, {}, C); eq(a, 'warn'); eq(m, 10)
+        eq(R.step(3000, 3600, false, { [10] = true }, C), 'ok')
+        local _, m2 = R.step(3500, 3600, false, { [10] = true }, C); eq(m2, 2)
+        eq(R.step(3600, 3600, false, {}, C), 'collect')
+        eq(R.step(3700, 3600, true, {}, C), 'wait')
+        eq(R.step(3600 + 300, 3600, true, {}, C), 'collect')
+    end)
+end)

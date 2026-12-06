@@ -99,3 +99,8 @@ A pedido do dono: conta 1 voltou para `whitelist_status='pending'` e o cargo Cid
 O personagem e o cargo de staff (`owner`) foram mantidos. Como dono do servidor do Discord, ele continua vendo
 todos os canais (o dono ignora permissões) — os canais escondidos após aprovação só valem para membros comuns.
 Para voltar: `/liberar 1` no Discord (ou `UPDATE accounts SET whitelist_status='approved' WHERE id=1`).
+
+## Locadora (`spc_rental`) instalada (2026-12-06)
+- Migração `0005_vehicle_rentals` aplicada; `ensure spc_rental` depois do `spc_loadscreen`; recurso sobe sem erro.
+- Testes Lua rodados com wasmoon (sem Lua instalado no Windows): 68 passando.
+- ⏳ Em jogo: conferir posição do balcão e das vagas (estimadas perto do spawn do aeroporto) — ajustar com `/coords`.
