@@ -33,7 +33,13 @@ client.once('ready', async () => {
     const defs = new Map(CATEGORIES.flatMap((c) => c.channels.map((d) => [d.name, { cat: c, def: d }] as const)));
     const can = (ch: GuildBasedChannel, r: Role, bit: bigint) => ch.permissionsFor(r)?.has(bit) ?? false;
     // Cidadão = @everyone + Cidadão: o Discord soma as permissões dos dois
-    const citizenCan = (ch: GuildBasedChannel, bit: bigint) => can(ch, everyone, bit) || can(ch, citizen, bit);
+    // Sobrescrita do cargo Cidadão vence a do @everyone (negação dele esconde o canal mesmo que o @everyone veja)
+    const citizenCan = (ch: NonThreadGuildBasedChannel, bit: bigint) => {
+      const o = ch.permissionOverwrites.cache.get(citizen.id);
+      if (o?.allow.has(bit)) return true;
+      if (o?.deny.has(bit)) return false;
+      return can(ch, everyone, bit) || can(ch, citizen, bit);
+    };
     const rows: string[] = [];
     for (const ch of channels.sort((a, b) => a.rawPosition - b.rawPosition)) {
       if (ch.type === ChannelType.GuildCategory) continue;
@@ -46,6 +52,8 @@ client.once('ready', async () => {
       if (!defs.has(ch.name) && !isTicket) problems.push(`canal fora do layout: ${parent} / ${ch.name}`);
       if (/STAFF$|TICKETS/.test(parent) && (v.ev || v.cv)) problems.push(`staff visível para não-staff: ${ch.name}`);
       if (parent.includes('INSTITUIÇÕES') && (v.ev || v.cv)) problems.push(`instituição visível para todos: ${ch.name}`);
+      const hideDef = defs.get(ch.name);
+      if (hideDef && (hideDef.def.access ?? hideDef.cat.access).hide?.includes('Cidadão') && v.cv) problems.push(`cidadão ainda vê canal de whitelist: ${ch.name}`);
       if (v.ew && ch.name !== '⏳ Aguardando suporte') problems.push(`visitante sem whitelist escreve em: ${ch.name}`);
       if (can(ch, everyone, P.MentionEveryone) || can(ch, citizen, P.MentionEveryone)) problems.push(`@everyone/@here liberado em: ${ch.name}`);
       if (ch.type === ChannelType.GuildText && (can(ch, everyone, P.CreatePublicThreads) || can(ch, citizen, P.CreatePublicThreads)))

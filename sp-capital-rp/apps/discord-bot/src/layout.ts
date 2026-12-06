@@ -33,7 +33,11 @@ export const STAFF_ROLES = ROLES.filter((r) => r.staff).map((r) => r.name);
 export const INSTITUTIONS = ['PMC', 'PCiv', 'Hospital', 'DETRAN', 'Justiça', 'Prefeitura'];
 
 /** Quem vê e quem escreve (nomes de cargos; 'everyone' = @everyone). Staff sempre vê e escreve. */
-export interface Access { view: string[]; send: string[]; deny?: string[] }
+/** `deny`: cargo punido (não vê). `hide`: some para quem já passou desta etapa (ex.: Cidadão não vê a whitelist). */
+export interface Access { view: string[]; send: string[]; deny?: string[]; hide?: string[] }
+
+/** Canais só de quem ainda não foi aprovado: somem ao ganhar o cargo Cidadão (a staff continua vendo). */
+const PRE_WL: Access = { view: ['everyone'], send: [], hide: ['Cidadão'] };
 
 const PUBLIC_READ: Access = { view: ['everyone'], send: [] };
 const PUBLIC_CHAT: Access = { view: ['everyone'], send: ['everyone'], deny: ['Suspenso'] };
@@ -71,8 +75,8 @@ export const CATEGORIES: CategoryDef[] = [
   ] },
   { name: '💛✦ BEM-VINDO À SP CAPITAL', aliases: ['📢 INFORMAÇÕES'], access: PUBLIC_READ, channels: [
     t('📕┊bem・vindos', { content: 'boas-vindas', aliases: ['boas-vindas'], topic: 'Bem-vindo(a) à SP Capital RP' }),
-    t('✅┊liberar・wl', { envKey: 'CHANNEL_FORM_ID', aliases: ['formulário'], topic: 'Clique em "Fazer whitelist" e faça a prova' }),
-    t('🔌┊connect', { content: 'como-entrar', aliases: ['como-entrar'], topic: 'Como entrar na cidade (FiveM for GTAV Enhanced)' }),
+    t('✅┊liberar・wl', { access: PRE_WL, envKey: 'CHANNEL_FORM_ID', aliases: ['formulário'], topic: 'Clique em "Fazer whitelist" e faça a prova' }),
+    t('🔌┊connect', { access: PRE_WL, content: 'como-entrar', aliases: ['como-entrar'], topic: 'Como entrar na cidade (FiveM for GTAV Enhanced)' }),
     t('🟢┊status・servidor', { envKey: 'CHANNEL_STATUS_ID', aliases: ['status-servidor'], topic: 'Status da cidade, atualizado a cada minuto pelo bot' }),
     t('❓┊faq', { content: 'faq', aliases: ['faq'], topic: 'Perguntas frequentes' }),
   ] },
@@ -179,7 +183,7 @@ export function overwritesFor(access: Access, type: 'text' | 'voice' | 'forum') 
   for (const r of access.view.filter((x) => x !== 'everyone')) {
     out.push({ role: r, allow: ['ViewChannel', 'ReadMessageHistory', ...(access.send.includes(r) ? talk : [])], deny: [] });
   }
-  for (const r of access.deny ?? []) out.push({ role: r, allow: [], deny: ['ViewChannel', ...talk] });
+  for (const r of [...(access.deny ?? []), ...(access.hide ?? [])]) out.push({ role: r, allow: [], deny: ['ViewChannel', ...talk] });
   for (const r of STAFF_ROLES) {
     out.push({ role: r, allow: ['ViewChannel', 'ReadMessageHistory', ...talk, 'ManageMessages'], deny: [] });
   }

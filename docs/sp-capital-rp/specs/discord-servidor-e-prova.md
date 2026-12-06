@@ -101,6 +101,8 @@ Cargos de staff no Discord só dão **visão dos canais**; o poder de aprovar wh
 | 🔊✦ VOZ | 🔊 Lobby, Eventos, Suporte · ⏳ Aguardando suporte (público) | Cidadão; sala de espera aberta a todos |
 | 🛡️✦ STAFF | # staff・chat, revisão・whitelist, punições, logs・admin, logs・tickets, alertas・anticheat, alertas・economia | só staff |
 
+Canais **só de quem ainda não foi aprovado** (# liberar・wl e # connect) **somem ao ganhar o cargo Cidadão**
+(negação do cargo Cidadão; a staff continua vendo).
 Cargo **Suspenso** perde acesso a tudo que é de Cidadão (negação explícita). Ninguém além da staff cria threads.
 Todo canal de texto/fórum tem conteúdo publicado (documentos públicos, textos do bot ou apresentação curta do canal);
 fóruns recebem uma postagem por assunto, trancada. Os dados vêm dos documentos

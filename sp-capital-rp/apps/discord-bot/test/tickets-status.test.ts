@@ -78,6 +78,16 @@ describe('auditoria de permissões do layout', () => {
       expect(viewers.filter((r) => !STAFF_ROLES.includes(r)), `${cat} / ${def.name}`).toHaveLength(1);
     }
   });
+  it('aprovado (Cidadão) deixa de ver os canais da whitelist; visitante e staff continuam vendo', () => {
+    const pre = all.filter((x) => x.access.hide?.includes('Cidadão')).map((x) => x.def.name);
+    expect(pre).toEqual(['✅┊liberar・wl', '🔌┊connect']);
+    for (const { access, def } of all.filter((x) => pre.includes(x.def.name))) {
+      const o = ow(access, def.type);
+      expect(o.find((x) => x.role === 'everyone')!.allow).toContain('ViewChannel');
+      expect(o.find((x) => x.role === 'Cidadão')!.deny).toContain('ViewChannel');
+      for (const r of STAFF_ROLES) expect(o.find((x) => x.role === r)!.allow).toContain('ViewChannel');
+    }
+  });
   it('Suspenso perde a voz em tudo que é de cidadão', () => {
     for (const { access, def } of all.filter((x) => x.access.view.includes('Cidadão'))) {
       expect(ow(access, def.type).find((x) => x.role === 'Suspenso')?.deny, def.name).toContain('ViewChannel');
