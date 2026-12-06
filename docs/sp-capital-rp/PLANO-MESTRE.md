@@ -5,6 +5,8 @@
 > Este é o checklist de **tudo** o que uma cidade de GTA RP tem — do básico ao extremo — e em que pé cada coisa está.
 > O `ESTADO-ATUAL.md` conta *como* está o que já existe; este arquivo diz *o que falta* e *em que ordem*.
 > Regra: nada entra em código sem spec (`specs/`). Cada linha aqui vira uma spec quando chegar a vez dela.
+> **Inventário completo do mundo (pesquisa 2026-12-06):** `CATALOGO-CIDADE-RP.md` — lugares, itens, veículos até o
+> navio, empregos, ilegal, lazer e o **padrão de teclas** proposto (§17). Itens novos de lá entram aqui quando forem priorizados.
 
 **Legenda:**
 ✅ pronto e testado em jogo · 🧪 código pronto, **falta testar em jogo** · 🔧 existe mas está com problema ·
