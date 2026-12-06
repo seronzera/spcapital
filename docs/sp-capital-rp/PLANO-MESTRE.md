@@ -33,7 +33,7 @@
 | 4 | **Painel de staff** | Menu admin in-game, txAdmin, /report, ver inventário, logs | 🧪 painel F5 + /report F7 prontos (testar no jogo); falta txAdmin e report no Discord |
 | 5 | **Veículos** | Chaves, garagens, combustível, concessionária, pátio, mecânica, os ~70 carros | 🧪 v1: concessionária, 4 garagens, combustível/postos, pátio (testar no jogo); chaves no final; mecânica depois |
 | 6 | **Trabalho e comércio** | Agência de empregos, empregos iniciais, salário, lojas, postos | 🧪 v1: Agência + Entregador + Gari, níveis e anti-farm (testar no jogo); outros empregos e salário de governo depois |
-| 7 | **Polícia, DETRAN e justiça** | Algemas, revista, MDT, prisão, multas, CNH, porte | 🧪 grupos/serviço/salário + polícia v1 (testar no jogo); DETRAN e justiça a seguir |
+| 7 | **Polícia, DETRAN e justiça** | Algemas, revista, MDT, prisão, multas, CNH, porte | 🧪 grupos/serviço/salário + polícia v1 + DETRAN v1 (testar no jogo); porte e justiça depois |
 | 8 | **Ilegal** | Facções, drogas, armas, roubos, desmanche, lavagem | 📝 parcial |
 | 9 | **Casas e empresas** | Imóveis, baús, empresas de jogador | 📝 parcial |
 | 10 | **Lazer e extremos** | Academia, pesca, caça, corrida, cassino, eventos, bombeiros… | ❌ |
@@ -119,7 +119,7 @@ Hoje o `spc_core` gera um CPF aleatório — mudar na spec de documentos antes d
 | RG (item com nome, foto, nascimento, RG, CPF = ID) | 🧪 parcial | 🐕 | item `id_card` existe; falta CPF = ID e a tela |
 | Tela do documento (cartão bonito na tela) | ❌ | 🐕 | |
 | F9: abre a carteira com todos os documentos; quem está perto vê também | ❌ | 🐕 | servidor decide quem recebe (distância), cliente só mostra |
-| CNH (categorias A/B/C/D/E, pontos) | 📝 | | DETRAN |
+| CNH (categorias A/B/C/D/E, pontos) | 🧪 A/B | | DETRAN |
 | Porte de arma | 📝 | | Polícia |
 | Distintivo (PMC/PCiv/PRC), crachá do hospital, carteira da OAB | ❌ | 🐜 | |
 | Carteira de trabalho (empregos já tidos) | ❌ | 🐜 | |
@@ -206,7 +206,7 @@ Spec: `specs/veiculos.md`.
 | Polícia: MDT (fichas, mandados, BO), multas, prisão pelo Código Penal | 📝 | |
 | Polícia: bafômetro, teste de pólvora, digitais, evidências, radar | ❌ | |
 | Hospital / SAMU | 📝 | `09-hospital.md` |
-| DETRAN: auto-escola, provas, CNH, pontos, emplacamento | 📝 | `10-detran.md` |
+| DETRAN: auto-escola, provas, CNH, pontos, emplacamento | 🧪 provas + CNH A/B + multas | `10-detran.md` |
 | Justiça: juiz, promotor, advogado, julgamento, fiança | ❌ | spec própria |
 | Prefeitura: cartório, licenças, impostos, eleições | ❌ | |
 | Jornal da Capital | ❌ | |

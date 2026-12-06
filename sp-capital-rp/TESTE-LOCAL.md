@@ -307,3 +307,12 @@ Antes: `/setgrupo <id> pmc 2` e `/servico` no Batalhão (Mission Row). Para test
 - [ ] Sair e voltar preso: continua a pena. Ao zerar, solto no portão.
 - [ ] `/mdt`: buscar pessoa pelo nome (multas, ficha, veículos) e veículo pela placa.
 - [ ] Algemado não abre celular (K) nem emotes.
+
+## DETRAN v1 (`spc_detran`) (2026-12-06) — ⏳ testar no jogo
+- Totem com atendente no pátio do DETRAN (blip "DETRAN"). **Conferir se o atendente está no chão certo** (coordenada de memória: 412.6, -1625.6).
+- Tirar CNH B: cobra R$ 4.200, 20 perguntas (menos de 1 min = reprova). Passou → no totem aparece "Prova prática".
+- Prática: o carro aparece na rua perto do totem, você fica sozinho (instância). Siga os 8 pontos amarelos. Acima de 80 km/h = falta leve, acima de 120 = reprova na hora; batida e sem cinto (G) = falta leve; 3 faltas = reprova.
+  **Conferir se os 8 pontos da rota caem em ruas** (escolhidos de memória; o cliente puxa para a rua mais próxima).
+- Aprovado: item **CNH** no inventário. Sem CNH a concessionária recusa a compra (moto pede A, carro pede B).
+- Multas da polícia aparecem em "Multas em aberto" e podem ser pagas no totem.
+- Staff: para testar rápido, `/dardinheiro` antes.

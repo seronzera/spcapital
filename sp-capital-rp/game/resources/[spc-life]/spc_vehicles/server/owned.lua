@@ -37,6 +37,9 @@ lib.callback.register('spc_vehicles:buy', function(src, model, color)
     for _, c in ipairs(D.COLORS) do if c.id == color then okColor = true end end
     if not okColor then color = 0 end
     if not near(src, D.DEALER.npc, 10.0) then return { ok = false, error = 'Vá até a concessionária.' } end
+    local cat = car.type == 'bike' and 'A' or 'B'
+    local okLic, has = pcall(function() return exports.spc_detran:HasLicense(src, cat) end)
+    if not (okLic and has) then return { ok = false, error = ('Precisa de CNH categoria %s (DETRAN).'):format(cat) } end
     if busy[src] then return { ok = false } end
     busy[src] = true
     local plate, renavam

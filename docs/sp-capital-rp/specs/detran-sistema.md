@@ -1,6 +1,6 @@
 # Spec: `spc_detran` — Implementação do DETRAN
 
-**Status:** APROVADO · **Versão:** 1.0 · **Dono:** Lead Dev · **Fase:** F2 · **Prioridade:** P1
+**Status:** APROVADO · **Versão:** 1.1 (implementação v1: 2026-12-06) · **Dono:** Lead Dev · **Fase:** F2 · **Prioridade:** P1
 Regras de negócio: [10-detran.md](../10-detran.md). Esta spec define a implementação.
 
 ## 1. Dados
@@ -25,6 +25,24 @@ Export `IssueFine(target, code, issuerSrc)` usado pela polícia e pelos radares.
 ## 5. Exports
 `HasLicense(src, type)`, `GetLicenses(citizenid)`, `IssueFine(...)`, `Impound(plate, reason, fee)`.
 
-## 6. Critérios de aceite
+## 6. Implementação v1 (2026-12-06, Etapa 7)
+Recurso `spc_detran`. Sem examinadores jogadores ainda: tudo pelo **totem** (modo NPC, taxa +20 %).
+- **Totem** no DETRAN (ao lado do pátio, `409,-1623`): tirar CNH, ver minhas multas e pagar, ver minha CNH.
+- **Categorias v1:** A (motos, R$ 3.000) e B (carros, R$ 4.200) — já com +20 %. C/D/E/náutica/piloto depois.
+  Exame médico fica para quando o hospital tiver médicos jogadores.
+- **Teórica:** 20 de 60 perguntas (`server/questions.lua`, nunca enviado ao cliente), 14 acertos. O cliente recebe só
+  enunciado e alternativas embaralhadas; o servidor corrige. Mínimo 60 s e máximo 20 min. Reprovou: nova tentativa
+  depois de 30 min pagando 25 % da taxa. Passou: fica salvo (`licenses.status = 'theory'`).
+- **Prática:** *routing bucket* só do aluno; o servidor cria o carro (A: `faggio`, B: `asea`) numa rua ao lado; 8
+  pontos de rota (o cliente ajusta cada um para a rua mais próxima; o servidor aceita a ≤ 50 m do ponto sorteado e em
+  ordem). Faltas: velocidade acima de 80 km/h (leve) ou de 120 km/h (grave, conferida pelo servidor a cada 2 s),
+  batida forte (leve), sem cinto (leve), sair do carro (grave). Aprova com ≤ 3 leves e 0 graves; 10 min de limite.
+  Reprovou: nova prática paga 25 % da taxa.
+- **CNH**: item `driver_license` com metadados (nome, categorias, número, validade) e `licenses.status = 'valid'`.
+  Exports `HasLicense(src, cat)` e `GetLicenses(citizenid)`. A concessionária passa a exigir CNH A (motos) ou B.
+- **Multas**: lista as multas em aberto (da polícia, tabela `fines`) e paga pelo banco (`SINK_FINE`, `fine.pay`).
+- Fica para depois: pontos/suspensão, IPVA, transferência, radares, leilão.
+
+## 7. Critérios de aceite
 1. Cliente modificado não consegue obter o gabarito nem aprovar sem percorrer a rota.
 2. CNH aparece no inventário e nas consultas do MDT.
