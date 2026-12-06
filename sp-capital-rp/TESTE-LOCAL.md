@@ -377,3 +377,9 @@ Coordenadas de memória — **conferir**: Peixaria do Píer (-1820, -1200), Peix
 ## Cassino v1 (`spc_casino`) (2026-12-06) — ⏳ testar no jogo
 - Na porta do cassino em Vinewood (925, 46 — **conferir**): **Caixa** (comprar/trocar fichas pelo banco) e **Mesas de jogo**
   (roleta, caça-níquel, vinte-e-um). Fichas são item; trocar de volta cai no banco.
+
+## Bombeiros v1 (`spc_fire`) (2026-12-06) — ⏳ testar no jogo
+- Entre em serviço como bombeiro (grupo `fire`). No quartel (199.8, -1643.8 — **conferir**) aperte **E** no armário → ganha **extintor**.
+- Para não esperar 25–45 min: staff digita **/incendio** → aparecem focos de fogo ao seu lado.
+- Apague cada foco com o extintor e fique perto (≤ 13 m) uns 3 s. Ao apagar todos: bônus no banco (R$ 1.500 + R$ 300 por foco).
+- Conferir: o fogo aparece igual para outra pessoa perto? Os focos não reacendem depois de apagados? Os 8 lugares da lista caem em rua (coordenadas de memória).

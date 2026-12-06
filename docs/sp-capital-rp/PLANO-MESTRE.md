@@ -36,7 +36,7 @@
 | 7 | **Polícia, DETRAN e justiça** | Algemas, revista, MDT, prisão, multas, CNH, porte | 🧪 grupos/serviço/salário + polícia v1 + DETRAN v1 (testar no jogo); porte e justiça depois |
 | 8 | **Ilegal** | Facções, drogas, armas, roubos, desmanche, lavagem | 🧪 v1: erva, roubo a loja, doleiro, alerta à polícia (testar no jogo); facções/armas/desmanche na v2 |
 | 9 | **Casas e empresas** | Imóveis, baús, empresas de jogador | 🧪 imóveis v1 + empresas v1 (testar no jogo); produção/cardápio e NPC cliente na v2 |
-| 10 | **Lazer e extremos** | Academia, pesca, caça, corrida, cassino, eventos, bombeiros… | 🧪 v1: pesca, academia, cassino (testar no jogo); kart, caça, bombeiros e eventos a seguir |
+| 10 | **Lazer e extremos** | Academia, pesca, caça, corrida, cassino, eventos, bombeiros… | 🧪 v1: pesca, academia, cassino, bombeiros (testar no jogo); kart, caça e eventos a seguir |
 | H | **Hospedagem 24 h** (em paralelo) | Ver §17 | ❌ decidir |
 | L | **Loja do site** (depois do lançamento interno) | Login Discord, Tebex, entrega instantânea por ID | ❌ |
 
@@ -210,7 +210,7 @@ Spec: `specs/veiculos.md`.
 | Justiça: juiz, promotor, advogado, julgamento, fiança | ❌ | spec própria |
 | Prefeitura: cartório, licenças, impostos, eleições | ❌ | |
 | Jornal da Capital | ❌ | |
-| Bombeiros (incêndios, resgate) | ❌ | extremo |
+| Bombeiros (incêndios, resgate) | 🧪 v1 incêndios (resgate na v2) | extremo |
 | Presídio com atividades (reduzir pena) | 🧪 varrer o pátio | |
 
 ## 12. Ilegal
