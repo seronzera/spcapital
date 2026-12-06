@@ -413,3 +413,9 @@ Coordenadas de memória — **conferir**: Peixaria do Píer (-1820, -1200), Peix
 - Oficina: staff cria uma empresa tipo `oficina` (`/empresa criar oficina <id> Oficina do Zé`) no lugar da oficina; o dono paga a licença.
   Funcionário em serviço compra **peças** na Autopeças (Burton, -347, -133 — **conferir**), mira no carro → **Reparo completo** ou **Lavar**.
 - Cobrança do cliente: pelo menu da empresa (já existia).
+
+## Editor de visual travado (2026-12-06) — achado no teste
+- Personagem novo: o editor (illenium-appearance) abriu a câmera, mas a tela não apareceu. O F8 mostrou `nui-core: Attempted
+  to use non-OSR paint rendering.` em loop — problema de desenho do NUI no FiveM Enhanced, não de script.
+- Saída de emergência: **F8 → `sairvisual`** fecha o editor e salva o visual atual (troca depois nas lojas).
+- A testar: nas Configurações do FiveM, ligar/desligar "NUI in-process GPU" e reabrir o FiveM.

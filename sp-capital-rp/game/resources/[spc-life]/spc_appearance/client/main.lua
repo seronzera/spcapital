@@ -27,3 +27,21 @@ AddEventHandler('spc_core:client:spawned', function(data)
         openCreator()
     end
 end)
+
+-- Saída de emergência (F8 → sairvisual): se a tela do editor não aparecer, fecha o editor e salva o visual atual,
+-- para o jogador não ficar preso. O visual pode ser trocado depois nas lojas.
+local creating = false
+local _open = openCreator
+openCreator = function() creating = true _open() end
+RegisterCommand('sairvisual', function()
+    if not creating then return end
+    creating = false
+    SendNUIMessage({ type = 'appearance_hide', payload = {} })
+    SetNuiFocus(false, false)
+    RenderScriptCams(false, false, 0, true, true)
+    ClearPedTasksImmediately(cache.ped)
+    SetEntityInvincible(cache.ped, false)
+    local app = exports[IA]:getPedAppearance(cache.ped)
+    local ok = lib.callback.await('spc_appearance:saveNew', false, app)
+    lib.notify({ description = ok and 'Editor fechado. Visual atual salvo (troque depois nas lojas).' or 'Editor fechado.', type = ok and 'success' or 'inform' })
+end, false)
