@@ -1,0 +1,70 @@
+# Teste local (Windows) — registro
+
+Seguindo `docs/sp-capital-rp/ESTADO-ATUAL.md` §6. Data: 2026-12-05.
+
+## Ambiente
+- Windows 11 Pro; Git 2.56; Node.js **24.19.0** (doc pede 22 LTS — `spc_bridge` roda no Node embutido do FXServer, o do PC só fez o `npm ci`).
+- MariaDB **11.4.14** e Redis **7.4-alpine** via Docker Desktop 29.8.2 (`infra/docker-compose.dev.yml`),
+  em `127.0.0.1:3306` (root/`dev`, banco `spcapital`) e `127.0.0.1:6379`.
+  - O `redis-server` instalado via winget no PC não abre (falta DLL, código -1073741515) — não usado.
+
+## ⚠ Plataforma: FiveM for GTAV Enhanced
+O alvo é o **GTA V Enhanced** (cliente "FiveM for GTAV Enhanced"). Jogadores do Legacy **não** entram em servidor Enhanced e vice-versa.
+O primeiro boot (abaixo) foi no FXServer Legacy 38435; depois migrado para o servidor Enhanced:
+- Servidor: **cfx-server_win_x64 build 182** (docs.fivem.net/docs/server-download → "FiveM for GTAV Enhanced" → Windows),
+  executável `cfx-server.exe` (.NET 10 embutido). Requer Visual C++ 2017+ x64 (já instalado: 14.51).
+- `server.cfg`: removidos `sv_enforceGameBuild 3258` (Enhanced usa a build mais recente), `set onesync on` (sempre ligado)
+  e `sv_protectServerEntities` (não implementado no Enhanced; usar `sv_entityLockdown`).
+- Voz: `voice_internal` (novo sistema, substitui Mumble) + `setr sv_mumble true` para o pma-voice funcionar.
+  **Risco:** `sv_mumble` permite canais de voz controlados pelo cliente (qualquer um escuta qualquer canal) e só 1 voice target
+  (rádio do pma-voice pode falhar). **Pendência de produção:** voz própria com a API de servidor (`CreateVoiceChannel` etc.).
+- Boot Enhanced OK: 16 recursos, voz interna iniciada, oxmysql, Redis, ox_inventory (228 itens).
+- Outras mudanças do Enhanced a considerar: NUI com `nui_callback_strict_mode` ligado por padrão (testar multichar/HUD/inventário);
+  state bags só disparam se a entidade existir; IDs de jogador são reutilizados após desconexão; Asset Escrow ainda não existe
+  (scripts pagos com escrow não carregam); `ScheduleResourceTick` obsoleto (aviso de algum recurso de terceiros).
+
+## Pastas (fora do git)
+- `C:\SPCapital\server\artifacts-enhanced` — servidor Enhanced build 182 (**em uso**).
+- `C:\SPCapital\server\artifacts` — FXServer Legacy 38435 (só o primeiro boot; pode apagar).
+- `C:\SPCapital\server\data` — `server.cfg`, `secrets.cfg`, `resources\[deps]` e `resources\[spc-core]` (cópia do repo).
+- `C:\SPCapital\server\iniciar.cmd` — sobe Docker + servidor Enhanced.
+- `C:\SPCapital\server\branding` — banner (1865×200) e ícone (512×512) do Portal Cfx (fonte em HTML).
+
+## Versões das dependências (resolve a pendência 5)
+| Recurso | Versão | Origem |
+|---------|--------|--------|
+| oxmysql | v2.14.4 | github.com/overextended/oxmysql |
+| ox_lib | v3.43.0 | github.com/overextended/ox (repo `ox_lib` foi renomeado para `ox`) |
+| cfxlua-require | v1.0.2 | vem dentro do zip do ox_lib; **obrigatório** (`ox_lib` depende de `require`) |
+| ox_inventory | v2.48.2 | github.com/overextended/ox_inventory |
+| ox_target | v1.18.1 | github.com/overextended/ox_target |
+| pma-voice | v6.6.2 (código-fonte da tag) | github.com/AvarianKnight/pma-voice |
+
+Os forks `CommunityOx/*` foram arquivados em 2026-04-28 — não usar.
+
+## Progresso (§6)
+- [x] 1. Pré-requisitos (Docker no lugar de MariaDB/Redis nativos)
+- [x] 2. Migrações 0001–0003 aplicadas com `infra/scripts/migrate.sh` (`MYSQL="docker exec -i infra-mariadb-1 mariadb -uroot -pdev"`)
+- [x] 3. FXServer + dependências baixados e extraídos (zips com `tar -xf`: `Expand-Archive` falha com `[deps]` no caminho)
+- [x] 4. Sobreposição do ox_inventory (`install-overlays.sh`)
+- [x] 5. `[spc-core]` copiado; `npm ci --omit=dev` em `spc_bridge` (redis 4.7.0)
+- [x] 6. `server.cfg` (do example, `sv_maxclients 8`, `ensure cfxlua-require` antes do `ox_lib`) + `secrets.cfg`
+- [x] **Primeiro boot OK**: licença autenticada, 14 recursos iniciados, oxmysql conectado, ponte conectada ao Redis, ox_inventory com 228 itens
+- [ ] 7. Conectar em `localhost:30120`, aprovar conta e dar `owner`
+- [ ] 8. Testes funcionais (personagem, HUD, inventário, comer/beber, banco, `/staff`, `/coords`, `/noclip`)
+
+## Erros, avisos e correções
+1. **`ox_lib` 3.43 exige o recurso `require`** → adicionado `ensure cfxlua-require` antes do `ox_lib` (falta no `server.cfg.example`).
+2. **ox_lib: 4 convars inseguras** → adicionadas ao `server.cfg` e ao `server.cfg.example`:
+   `sv_stateBagStrictMode true`, `sv_protectServerEntities true`, `sv_enableNetworkedSounds false`,
+   `sv_enableNetworkedScriptEntityStates false`. ⚠ Verificar em jogo se pma-voice/HUD continuam ok com o strict mode.
+3. Aviso `'onesync' is an internal ConVar and cannot be changed` — inofensivo (OneSync já vem ligado nesta build);
+   a linha `set onesync on` pode sair do example.
+4. Aviso `ExperimentalWarning: SQLite` do Node embutido — inofensivo.
+6. **ox_lib sem permissão para `add_ace`** (comandos de admin do ox_inventory) → adicionado ao `server.cfg` e example:
+   `add_ace resource.ox_lib command.add_ace|remove_ace|add_principal|remove_principal allow`.
+7. **ox_lib × Enhanced:** a checagem de convars quebra com `SyntaxError: "FilterAll" is not valid JSON`
+   (no Enhanced `sv_filterRequestControl` volta como nome, não número). Só afeta o aviso de segurança; registrar no ox_lib.
+8. "Server list query returned an error" — a lista pública não alcança o IP (porta 30120 não liberada no roteador). Irrelevante para `localhost`.
+9. Nome, descrição, tags, banner e ícone agora são configurados no **Portal Cfx**, não no `server.cfg`.
+   O portal não aceita hífen no nome.
