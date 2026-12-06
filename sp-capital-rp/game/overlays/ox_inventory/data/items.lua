@@ -17,8 +17,11 @@ local spc = {
     ['coffee'] = { label = 'Café coado', weight = 150, consume = 1, client = { anim = { dict = 'mp_player_intdrink', clip = 'loop_bottle' }, usetime = 3000 } },
     ['sandwich'] = { label = 'Misto-quente', weight = 220, consume = 1, client = { anim = 'eating', prop = 'burger', usetime = 3000 } },
     ['pastel'] = { label = 'Pastel de feira', weight = 200, consume = 1, client = { anim = 'eating', prop = 'burger', usetime = 3000 } },
-    ['bandage'] = { label = 'Atadura', weight = 115 },
-    ['medkit'] = { label = 'Kit de primeiros socorros', weight = 1000, stack = false },
+    -- Itens médicos: o efeito é aplicado pelo spc_ems (evento usedItem → cliente). Spec: hospital-sistema.md §6
+    ['bandage'] = { label = 'Atadura', weight = 115, consume = 1, description = 'Estanca sangramento.', client = { anim = { dict = 'missheistdockssetup1clipboard@idle_a', clip = 'idle_a', flag = 49 }, usetime = 4000 } },
+    ['medkit'] = { label = 'Kit de primeiros socorros', weight = 1000, stack = false, consume = 1, description = 'Trata todos os ferimentos. Médicos usam para reanimar.', client = { anim = { dict = 'missheistdockssetup1clipboard@idle_a', clip = 'idle_a', flag = 49 }, usetime = 7000 } },
+    ['painkiller'] = { label = 'Analgésico', weight = 20, consume = 1, description = 'Tira a dor por 10 minutos (não cura).', client = { anim = { dict = 'mp_suicide', clip = 'pill', flag = 49 }, usetime = 2000 } },
+    ['splint'] = { label = 'Tala', weight = 300, consume = 1, description = 'Imobiliza braço ou perna machucados.', client = { anim = { dict = 'missheistdockssetup1clipboard@idle_a', clip = 'idle_a', flag = 49 }, usetime = 5000 } },
     ['lockpick'] = { label = 'Grampo', weight = 160 },
     ['repairkit'] = { label = 'Kit de reparo', weight = 2500, stack = false },
     ['fuelcan'] = { label = 'Galão de combustível', weight = 5000, stack = false },

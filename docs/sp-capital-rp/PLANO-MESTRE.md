@@ -28,7 +28,7 @@
 |---|-------|-------------|--------|
 | 0 | **Consertar o que existe** | HUD aparecendo, TAB abrindo, kit inicial, comer/beber, banco, comandos de staff — tudo testado em jogo | 🔧 em andamento |
 | 1 | **Vida básica** | F9 documentos, menu de interação, emotes, mãos pra cima/agachar/apontar, aparência (roupa/cabelo), clima e hora, NPCs e polícia do GTA desligados, estamina no HUD | 🧪 pronta, falta testar no jogo (2026-12-06, `specs/vida-basica.md`) |
-| 2 | **Ferimentos e hospital** | Dano por parte do corpo (mancar, cair, tremer), sangramento, caído/morto, SAMU, tratamento | 📝 parcial |
+| 2 | **Ferimentos e hospital** | Dano por parte do corpo (mancar, cair, tremer), sangramento, caído/morto, SAMU, tratamento | 🧪 v1 pronta (testar no jogo) |
 | 3 | **Celular** | Ligações, Zap, contatos, banco/PIX, 190/192, câmera, rede social, classificados, GPS | 📝 |
 | 4 | **Painel de staff** | Menu admin in-game, txAdmin, /report, ver inventário, logs | 🧪 parcial |
 | 5 | **Veículos** | Chaves, garagens, combustível, concessionária, pátio, mecânica, os ~70 carros | 📝 |
@@ -83,11 +83,11 @@
 | **Braço** machucado: cambalear de dor, mira tremendo, não segurar arma pesada | ❌ | | |
 | **Cabeça**: visão turva, desmaio | ❌ | | |
 | Fratura por queda/batida de carro | ❌ | | |
-| Sangramento (rastro, perde vida, precisa curativo) | ❌ | | |
-| Estados: ferido → caído (pode pedir socorro) → morto; timer para respawn | 📝 | 🐕 | `specs/hospital-sistema.md` |
-| Respawn no hospital com esquecimento (Regulamento 2.7) | 📝 | | |
-| Itens: bandagem, kit médico, analgésico, tala, gesso, muleta | ❌ | 🐕 | |
-| SAMU: reanimar, maca, levar ao hospital, raio-X, cirurgia | 📝 | 🐘 | |
+| Sangramento (rastro, perde vida, precisa curativo) | 🧪 | | `spc_ems` |
+| Estados: ferido → caído (pode pedir socorro) → morto; timer para respawn | 🧪 | 🐕 | `specs/hospital-sistema.md` §6 |
+| Respawn no hospital com esquecimento (Regulamento 2.7) | 🧪 | | |
+| Itens: bandagem, kit médico, analgésico, tala, gesso, muleta | 🧪 atadura/kit/analgésico/tala; gesso e muleta depois | 🐕 | |
+| SAMU: reanimar, maca, levar ao hospital, raio-X, cirurgia | 🧪 chamado + reanimar + examinar; maca/raio-X/cirurgia depois | 🐘 | |
 | Plano de saúde / conta do hospital (ledger) | 📝 | | |
 | `/reviver` de staff | 🧪 | | |
 | IML / corpo / perícia | ❌ | 🐘 | extremo |

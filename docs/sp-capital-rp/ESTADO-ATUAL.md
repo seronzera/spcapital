@@ -97,7 +97,9 @@ sp-capital-rp/
 | `spc_needs` — fome/sede/estresse no servidor (ciclo 60 s), comida/bebida pelo evento `ox_inventory:usedItem`, dano ao zerar, tremor por estresse | ✅ código + testes |
 | `spc_bank` — 8 agências, caixas (ox_target), saque/depósito via `CASH_VAULT` com desfazimento seguro, limites (caixa R$ 2.000/op e R$ 10.000/dia), PIX pelo telefone com 1% acima de R$ 50.000, extrato | ✅ código + testes |
 | Veículos, garagens, combustível, concessionária | ⏳ **próximo** (spec `specs/veiculos.md`) |
-| Hospital, polícia/MDT/prisão, DETRAN, celular | ⏳ especificado, a implementar |
+| Vida básica (`[spc-life]`: mundo/clima, carro Z/L/G, /me, emotes F3, RG F9, menu F1, aparência) | ✅ código + testes · ⏳ testar no jogo |
+| `spc_ems` — ferimentos por parte do corpo, sangramento, caído (10 min / 3 min sem médico), SAMU (G), respawn no hospital com perdas e taxa R$ 4.000, médico reanima (R$ 3.000, bônus 40%), Dr. Plantão R$ 800, itens atadura/kit/analgésico/tala | ✅ código + testes · ⏳ testar no jogo |
+| Polícia/MDT/prisão, DETRAN, celular | ⏳ especificado, a implementar |
 
 ### Testes (todos passando em 2026-12-05)
 | Suíte | Resultado | Comando (a partir de `sp-capital-rp/`) |
@@ -149,7 +151,7 @@ API e bot: copiar `.env.example` → `.env` em `services/api` e `apps/discord-bo
 
 1. Primeiro boot local/staging + correções (Fase 1 fecha).
 2. `spc_vehicles` (veículos, chaves, garagens, combustível, concessionária) — spec pronta.
-3. `spc_ems` (hospital, estados de morte) — necessário para tirar o `/reviver` como única forma de reviver.
+3. ~~`spc_ems`~~ ✅ v1 (testar no jogo).
 4. `spc_police` (serviço, algemas, revista, MDT, prisão com cálculo pelo `penal-code.json`).
 5. `spc_detran` (CNH, provas, multas, pátio) e celular.
 

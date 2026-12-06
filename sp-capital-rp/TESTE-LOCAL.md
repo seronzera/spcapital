@@ -228,3 +228,18 @@ Recursos novos em `game/resources/[spc-life]` (já no `server.cfg` local e no ar
 - [ ] Rádio no **Caps Lock** (`setr voice_defaultRadio CAPITAL`), alcance da voz no **F11**.
 - [ ] Personagem sem visual (ex.: Romario) abre o **editor de aparência** ao entrar; salvar; sair e voltar mantém o visual.
 - [ ] HUD: barra de **estamina** (correr gasta), **oxigênio** debaixo d'água, **CINTO** e **MOTOR** no carro.
+
+## Hospital v1 (`spc_ems`) (2026-12-06) — ⏳ testar no jogo
+Servidor sobe com `spc_ems` sem erro; 114 testes Lua passando. Obs.: o Docker Desktop estava fechado (banco fora do ar);
+abri de novo e liguei `infra-mariadb-1` e `infra-redis-1`. **Se o PC reiniciar, abra o Docker Desktop antes do servidor.**
+
+Para testar (spec `hospital-sistema.md` §6):
+- [ ] Levar tiro/soco/queda → `/ferimentos` mostra a parte do corpo; perna = manca e não corre; braço = mira treme.
+- [ ] Ferimento de tiro/corte sangra (perde vida aos poucos); **atadura** para o sangramento; **tala** tira mancar/tremer;
+      **analgésico** tira os efeitos por 10 min; **kit** cura tudo.
+- [ ] Morrer → fica caído (não morre de verdade), texto na tela com o tempo. **G** chama o SAMU.
+- [ ] Sem médico online: após 3 min, segurar **E** → acorda no hospital mais perto, perde dinheiro sujo/grampo e
+      espécie acima de R$ 1.000, paga R$ 4.000.
+- [ ] Médico (grupo `ems`) com kit: alvo caído → ox_target **Reanimar** (cobra R$ 3.000, médico ganha R$ 1.200).
+- [ ] Recepção do Pillbox: NPC **Dr. Plantão** cura por R$ 800 (só sem médico online).
+- [ ] Sair do jogo caído e voltar → continua caído. `/reviver` do staff levanta.
