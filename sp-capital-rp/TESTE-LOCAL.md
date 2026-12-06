@@ -93,3 +93,9 @@ Log do cliente: `%APPDATA%\FiveM for GTAV Enhanced\logs\fivem-for-gtav-enhanced.
 - Voz: o aviso pede **`setr`** (replicado ao cliente), não `set` → trocado para `setr sv_stateBagStrictMode false`.
 - HUD: passa a aparecer também quando o `spc_hud` reinicia com o personagem já em jogo.
 - Atenção: o dono testou num cliente aberto antes de um reinício do servidor — sempre reconectar após reiniciar.
+
+## Teste do fluxo de jogador comum (2026-12-06)
+A pedido do dono: conta 1 voltou para `whitelist_status='pending'` e o cargo Cidadão foi removido no Discord.
+O personagem e o cargo de staff (`owner`) foram mantidos. Como dono do servidor do Discord, ele continua vendo
+todos os canais (o dono ignora permissões) — os canais escondidos após aprovação só valem para membros comuns.
+Para voltar: `/liberar 1` no Discord (ou `UPDATE accounts SET whitelist_status='approved' WHERE id=1`).
