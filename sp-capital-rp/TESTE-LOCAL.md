@@ -195,4 +195,11 @@ Para voltar: `/liberar 1` no Discord (ou `UPDATE accounts SET whitelist_status='
   `server/data/resources/[spc-dev]/spc_devcam/shots/pedido.txt` — o Claude faz isso sozinho com alguém conectado.
   Ao terminar, `shots/pronto.txt` diz quantas fotos saíram. O personagem fica invisível e parado e volta ao lugar.
 - Só liga com `set spc_devcam true` (já no `server.cfg` local). **Tirar antes de abrir o servidor ao público.**
-- ⏳ Primeiro teste: precisa de alguém conectado (o jogo aberto uns 2 min). Ainda não rodado.
+- ❌ Captura pelo CEF sai **toda preta** no GTA V Enhanced com DLSS ligado (limitação conhecida do FiveM).
+- ✅ Modo `janela` (funciona com DLSS): o Windows tira a foto da janela do jogo. Escrever `13 janela` no `pedido.txt`
+  e rodar `python tools/devcam_janela.py <pasta shots> <pasta destino>`; o cliente avisa em `shots/agora.txt` qual
+  ponto está na tela. Teste de 2026-12-06: 28 fotos boas (1600×900) em `tools/locadora_out/jogo/`.
+  O modo janela só vale depois de reiniciar o servidor com a versão nova do `spc_devcam`.
+- Achados das fotos no jogo: vidro espelhado funciona (de fora é opaco, de dentro dá para ver a rua); mictórios,
+  pias, plantas e móveis no lugar. A conferir: telas (TV/totem) mostram só a imagem padrão, não o conteúdo animado;
+  espelho do banheiro aparece branco liso; ponto `copa` da câmera fica dentro de um objeto azul.

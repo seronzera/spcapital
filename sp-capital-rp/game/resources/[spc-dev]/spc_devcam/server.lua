@@ -24,12 +24,12 @@ local function b64decode(s)
     return table.concat(out)
 end
 
-local function start(src, hour, only)
+local function start(src, hour, only, mode)
     if not ENABLED then print('[spc_devcam] desligado (set spc_devcam true no server.cfg local)'); return end
     local token = ('%08x%08x'):format(math.random(0, 0x7fffffff), math.random(0, 0x7fffffff))
     active[token] = tonumber(src)
     print(('[spc_devcam] passeio de câmera com o jogador %s (hora %d%s)'):format(src, hour, only and (', ponto ' .. only) or ''))
-    TriggerClientEvent('spc_devcam:start', src, token, hour, only)
+    TriggerClientEvent('spc_devcam:start', src, token, hour, only, mode)
 end
 
 RegisterNetEvent('spc_devcam:save', function(token, name, img)
@@ -41,10 +41,19 @@ RegisterNetEvent('spc_devcam:save', function(token, name, img)
     SaveResourceFile(RES, 'shots/' .. name .. '.jpg', bin, #bin)
 end)
 
+-- modo "janela": o cliente só avisa qual ponto está na tela; quem tira a foto é tools/devcam_janela.py (Windows)
+RegisterNetEvent('spc_devcam:frame', function(token, name)
+    local src = source
+    if not ENABLED or active[token] ~= src then return end
+    if type(name) ~= 'string' or not name:match('^[%w_]+$') then return end
+    SaveResourceFile(RES, 'shots/agora.txt', name, -1)
+end)
+
 RegisterNetEvent('spc_devcam:done', function(token, n)
     local src = source
     if active[token] ~= src then return end
     active[token] = nil
+    SaveResourceFile(RES, 'shots/agora.txt', 'fim', -1)
     SaveResourceFile(RES, 'shots/pronto.txt', ('%s fotos=%s'):format(os.date('%Y-%m-%d %H:%M:%S'), tostring(n)), -1)
     print(('[spc_devcam] pronto: %s fotos em shots/'):format(tostring(n)))
 end)
@@ -52,7 +61,9 @@ end)
 RegisterCommand('fotos_locadora', function(src, args)
     if src == 0 then src = tonumber(GetPlayers()[1]) end
     if not src then print('[spc_devcam] ninguém conectado'); return end
-    start(src, tonumber(args[1]) or 13, args[2])
+    local mode = (args[3] == 'janela' or args[2] == 'janela') and 'janela' or nil
+    local only = args[2] ~= 'janela' and args[2] or nil
+    start(src, tonumber(args[1]) or 13, only, mode)
 end, false)
 
 CreateThread(function()
@@ -64,9 +75,15 @@ CreateThread(function()
                 SaveResourceFile(RES, 'shots/pedido.txt', '', 0)
                 local first = GetPlayers()[1]
                 if first then
-                    local h, only = req:match('^%s*(%d+)%s*([%w_]*)')
-                    start(first, tonumber(h) or 13, (only and only ~= '') and only or nil)
+                    local h, only, mode = nil, nil, nil
+                    for w in req:gmatch('[%w_]+') do
+                        if not h and w:match('^%d+$') then h = tonumber(w)
+                        elseif w == 'janela' then mode = 'janela'
+                        else only = w end
+                    end
+                    start(first, h or 13, only, mode)
                 else
+                    SaveResourceFile(RES, 'shots/agora.txt', 'fim', -1)
                     SaveResourceFile(RES, 'shots/pronto.txt', os.date('%Y-%m-%d %H:%M:%S') .. ' sem_jogador', -1)
                 end
             end

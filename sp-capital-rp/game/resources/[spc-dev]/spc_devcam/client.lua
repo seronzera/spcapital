@@ -46,7 +46,7 @@ local function fovFromLens(mm)       -- lente do Blender (sensor 36 mm, horizont
     return math.deg(2.0 * math.atan(math.tan(h / 2.0) * 9.0 / 16.0))
 end
 
-local function tour(token, hour, only)
+local function tour(token, hour, only, mode)
     if busy then return end
     busy = true
     local ped = PlayerPedId()
@@ -73,6 +73,12 @@ local function tour(token, hour, only)
             PointCamAtCoord(cam, tx, ty, tz)
             SetCamFov(cam, fovFromLens(v[4]))
             Wait(3500)                                   -- mapa, props e telas carregam
+            if mode == 'janela' then                     -- foto tirada pelo Windows (funciona com DLSS)
+                TriggerServerEvent('spc_devcam:frame', token, v[1])
+                Wait(2200)
+                n = n + 1
+                goto continue
+            end
             pendingShot = nil
             SendNUIMessage({ action = 'shot', name = v[1] })
             local t = GetGameTimer() + 5000
@@ -83,6 +89,7 @@ local function tour(token, hour, only)
                 Wait(600)
             end
         end
+        ::continue::
     end
     hide = false
     RenderScriptCams(false, false, 0, true, false); DestroyCam(cam, false); ClearFocus()
@@ -95,6 +102,6 @@ local function tour(token, hour, only)
     busy = false
 end
 
-RegisterNetEvent('spc_devcam:start', function(token, hour, only)
-    tour(token, hour or 13, only)
+RegisterNetEvent('spc_devcam:start', function(token, hour, only, mode)
+    tour(token, hour or 13, only, mode)
 end)
