@@ -278,3 +278,12 @@ dentro de parede, me mande `/coords` de um lugar bom). Para testar (spec `veicul
 - [ ] **Guardar** na garagem (perto do atendente) e retirar de novo: combustível e dano voltam iguais.
 - [ ] Staff: `/guinchar` perto do carro → vai para o pátio; liberar no Pátio do DETRAN (R$ 500).
 - [ ] Carro alugado também gasta combustível.
+
+## Empregos v1 (`spc_jobs`) (2026-12-06) — ⏳ testar no jogo
+Migração `0009_jobs` aplicada; servidor sobe sem erro; 137 testes Lua passando. Para testar (spec `empregos.md`):
+- [ ] Agência de Empregos (ícone de maleta, Prefeitura): Alt na atendente → escolher Entregador → "Pedir veículo de trabalho" (moto aparece na rua ao lado).
+- [ ] Seguir o GPS, descer da moto no marcador amarelo, **E** → entrega → dinheiro no banco e próximo destino.
+- [ ] Tentar entregar 2 vezes em menos de 40 s: recusa "Rápido demais".
+- [ ] Gari: caminhão de lixo; com o caminhão perto, **E** no ponto recolhe.
+- [ ] "Sair do emprego" some com o veículo. Nível aparece no menu e sobe a cada 20 tarefas.
+- [ ] Conferir se algum destino cai em lugar impossível (me mande a área que aparece no blip).

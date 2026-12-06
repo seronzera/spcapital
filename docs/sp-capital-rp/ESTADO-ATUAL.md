@@ -101,6 +101,7 @@ sp-capital-rp/
 | `spc_ems` — ferimentos por parte do corpo, sangramento, caído (10 min / 3 min sem médico), SAMU (G), respawn no hospital com perdas e taxa R$ 4.000, médico reanima (R$ 3.000, bônus 40%), Dr. Plantão R$ 800, itens atadura/kit/analgésico/tala | ✅ código + testes · ⏳ testar no jogo |
 | `spc_phone` — celular próprio (ADR-0011), tecla K: ligações por voz (pma-voice, anti-escuta), contatos, Zap, banco/PIX, 190/192/193, Desapega (R$ 50), GPS; migração `0007_phone` | ✅ código + testes · ⏳ testar no jogo |
 | `spc_admin` v1.1 — painel F5 (lista de jogadores e ações), /report F7, /congelar, /curar, /inventario, /daritem, /dardinheiro (ledger `MINT_STAFF`), /anuncio, etiqueta STAFF | ✅ código + testes · ⏳ testar no jogo |
+| `spc_jobs` — Agência de Empregos (Prefeitura), Entregador Rapidinho (R$ 350/entrega) e Gari CapLimpa (R$ 300/ponto), veículo de trabalho, níveis 1–10 (+8 %/nível), cansaço 3 h/5 h; migração `0009` | ✅ código + testes · ⏳ testar no jogo |
 | Polícia/MDT/prisão, DETRAN | ⏳ especificado, a implementar |
 
 ### Testes (todos passando em 2026-12-05)

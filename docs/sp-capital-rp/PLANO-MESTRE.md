@@ -32,7 +32,7 @@
 | 3 | **Celular** | Ligações, Zap, contatos, banco/PIX, 190/192, câmera, rede social, classificados, GPS | 🧪 v1 pronta (testar no jogo); câmera e rede social depois |
 | 4 | **Painel de staff** | Menu admin in-game, txAdmin, /report, ver inventário, logs | 🧪 painel F5 + /report F7 prontos (testar no jogo); falta txAdmin e report no Discord |
 | 5 | **Veículos** | Chaves, garagens, combustível, concessionária, pátio, mecânica, os ~70 carros | 🧪 v1: concessionária, 4 garagens, combustível/postos, pátio (testar no jogo); chaves no final; mecânica depois |
-| 6 | **Trabalho e comércio** | Agência de empregos, empregos iniciais, salário, lojas, postos | 📝 parcial |
+| 6 | **Trabalho e comércio** | Agência de empregos, empregos iniciais, salário, lojas, postos | 🧪 v1: Agência + Entregador + Gari, níveis e anti-farm (testar no jogo); outros empregos e salário de governo depois |
 | 7 | **Polícia, DETRAN e justiça** | Algemas, revista, MDT, prisão, multas, CNH, porte | 📝 |
 | 8 | **Ilegal** | Facções, drogas, armas, roubos, desmanche, lavagem | 📝 parcial |
 | 9 | **Casas e empresas** | Imóveis, baús, empresas de jogador | 📝 parcial |
@@ -175,8 +175,8 @@ fazer apps próprios, ou escrever do zero. Recomendação: avaliar o NPWD primei
 | **Economia inteligente** (preço por oferta/procura/custo/imposto/juros/transporte/risco; governo com Fazenda, Banco Central, Abastecimento, Procon; app Capital Gov) | 🔨 E1 pronta (falta teste em jogo); E2–E4 a seguir | 🐘 | `specs/economia-inteligente.md` — E1: `spc_economy` + `spc_shops` |
 | Lojas: conveniência 24 h, ferramentas, eletrônicos, armas (com porte) | ❌ | 🐕 | |
 | Roupas, barbearia, tatuagem, cirurgia plástica | ❌ | 🐕 | vem com a aparência |
-| Agência de Empregos + emprego livre | 📝 | 🐕 | `04-empregos.md` |
-| Empregos: lixeiro, caminhoneiro, motoboy, taxista, ônibus, pescador, minerador, lenhador, fazendeiro, carteiro, guincho, eletricista | 📝 | 🐘 | um por vez |
+| Agência de Empregos + emprego livre | 🧪 | 🐕 | `specs/empregos.md` (`spc_jobs`) |
+| Empregos: lixeiro, caminhoneiro, motoboy, taxista, ônibus, pescador, minerador, lenhador, fazendeiro, carteiro, guincho, eletricista | 🧪 lixeiro + motoboy; resto 📝 | 🐘 | um por vez |
 | Mecânico, advogado, jornalista, corretor, segurança | 📝 | 🐘 | |
 | Empresas de jogador (bar, restaurante, oficina) | 📝 | 🐘 | `07-empresas.md` |
 
