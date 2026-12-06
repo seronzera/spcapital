@@ -36,7 +36,7 @@
 | 7 | **Polícia, DETRAN e justiça** | Algemas, revista, MDT, prisão, multas, CNH, porte | 🧪 grupos/serviço/salário + polícia v1 + DETRAN v1 (testar no jogo); porte e justiça depois |
 | 8 | **Ilegal** | Facções, drogas, armas, roubos, desmanche, lavagem | 🧪 v1: erva, roubo a loja, doleiro, alerta à polícia (testar no jogo); facções/armas/desmanche na v2 |
 | 9 | **Casas e empresas** | Imóveis, baús, empresas de jogador | 🧪 imóveis v1 + empresas v1 (testar no jogo); produção/cardápio e NPC cliente na v2 |
-| 10 | **Lazer e extremos** | Academia, pesca, caça, corrida, cassino, eventos, bombeiros… | 🧪 v1: pesca, academia, cassino, bombeiros, corridas, caça (testar no jogo); eventos a seguir |
+| 10 | **Lazer e extremos** | Academia, pesca, caça, corrida, cassino, eventos, bombeiros… | 🧪 v1: pesca, academia, cassino, bombeiros, corridas, caça, eventos da staff (testar no jogo) |
 | H | **Hospedagem 24 h** (em paralelo) | Ver §17 | ❌ decidir |
 | L | **Loja do site** (depois do lançamento interno) | Login Discord, Tebex, entrega instantânea por ID | ❌ |
 
@@ -239,7 +239,7 @@ Spec: `specs/veiculos.md`.
 | Kart, autódromo, corrida legal | 🧪 v1 treino, sala com prêmio, recordes, pistas da staff |
 | Bares e boates com bebida | ❌ |
 | Cassino com fichas (sem dinheiro real) | 🧪 roleta, caça-níquel, vinte-e-um |
-| Eventos da staff (shows, Carnaval, futebol) | ❌ |
+| Eventos da staff (shows, Carnaval, futebol) | 🧪 v1 anunciar, inscrever, trazer, premiar |
 
 ## 14. Staff e painel admin
 

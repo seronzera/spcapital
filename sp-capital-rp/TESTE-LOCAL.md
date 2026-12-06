@@ -397,3 +397,8 @@ Coordenadas de memória — **conferir**: Peixaria do Píer (-1820, -1200), Peix
 - Vá a pé para a área marcada no mapa (círculo verde). Aparecem até 4 animais por perto. Abata com o mosquete.
 - Mire no animal morto → **Esfolar** (6 s, precisa da faca) → carne + couro. Venda tudo na loja (até R$ 15.000/dia).
 - Conferir: os animais aparecem e andam? Esfolar funciona (o servidor confere quem matou)? O puma ataca?
+
+## Eventos da staff (`spc_events`) (2026-12-06) — ⏳ testar no jogo
+- Staff (admin+): vá ao local e digite `/evento criar Festa na praia` → todos recebem aviso e um blip.
+- Jogador: `/participar`. Staff: `/evento lista` (mostra id e nome), `/evento trazer` (leva os inscritos), `/evento premiar <id> 1500` (R$ 1.500 no banco).
+- Limites: R$ 10.000 por jogador e R$ 50.000 por evento. `/evento encerrar` fecha e mostra o resumo.
