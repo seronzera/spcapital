@@ -26,25 +26,42 @@ local function payload()
     return json.encode({ cars = cars, maxDiscount = maxd })
 end
 
+local function status(msg)            -- diagnóstico: o spc_devcam lê isto do servidor (statebag do jogador)
+    LocalPlayer.state:set('spc_telas', msg, true)
+end
+
 local function start()
     if active then return end
     active = true
     txd = txd or CreateRuntimeTxd(TXD)
     gen = gen + 1
+    local myGen = gen
     for _, s in ipairs(SCREENS) do
-        local name = ('%s_%d'):format(s.mode, gen)
-        local dui = CreateDui(('nui://%s/html/screen.html?m=%s'):format(RES, s.mode), s.w, s.h)
-        duis[#duis + 1] = dui
-        CreateRuntimeTextureFromDuiHandle(txd, name, GetDuiHandle(dui))
-        AddReplaceTexture('spc_locadora', s.tex, TXD, name)
+        duis[#duis + 1] = { s = s, dui = CreateDui(('nui://%s/html/screen.html?m=%s'):format(RES, s.mode), s.w, s.h) }
+    end
+    -- a textura da DUI só pode ser criada depois que a página estiver pronta (IsDuiAvailable)
+    local t = GetGameTimer() + 10000
+    local ready = false
+    while GetGameTimer() < t do
+        ready = true
+        for _, d in ipairs(duis) do if not IsDuiAvailable(d.dui) then ready = false end end
+        if ready or not active or gen ~= myGen then break end
+        Wait(100)
+    end
+    if not active or gen ~= myGen then return end
+    for _, d in ipairs(duis) do
+        local name = ('%s_%d'):format(d.s.mode, gen)
+        CreateRuntimeTextureFromDuiHandle(txd, name, GetDuiHandle(d.dui))
+        AddReplaceTexture('spc_locadora', d.s.tex, TXD, name)
     end
     local msg = payload()
+    status(('ligadas gen=%d duis=%d prontas=%s dados=%s'):format(gen, #duis, tostring(ready), msg and 'sim' or 'nao'))
     if msg then
         CreateThread(function()            -- a página demora um pouco para carregar: manda os dados mais de uma vez
             for _, wait in ipairs({ 1500, 3500, 8000 }) do
                 Wait(wait)
                 if not active then return end
-                for _, d in ipairs(duis) do SendDuiMessage(d, msg) end
+                for _, d in ipairs(duis) do SendDuiMessage(d.dui, msg) end
             end
         end)
     end
@@ -54,7 +71,7 @@ local function stop()
     if not active then return end
     active = false
     for _, s in ipairs(SCREENS) do RemoveReplaceTexture('spc_locadora', s.tex) end
-    for _, d in ipairs(duis) do DestroyDui(d) end
+    for _, d in ipairs(duis) do DestroyDui(d.dui) end
     duis = {}
 end
 

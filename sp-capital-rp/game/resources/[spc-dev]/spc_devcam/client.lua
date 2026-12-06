@@ -91,6 +91,10 @@ local function tour(token, hour, only, mode)
         end
         ::continue::
     end
+    local r = GetTextureResolution('spc_locadora', 'spc_locadora_tvscreen')
+    local d = GetTextureResolution('spc_locadora_dui', 'tv_1')
+    TriggerServerEvent('spc_devcam:diag', token, ('tela_modelo=%dx%d tela_dui=%dx%d estado_locadora=%s'):format(
+        math.floor(r.x), math.floor(r.y), math.floor(d.x), math.floor(d.y), GetResourceState('spc_locadora')))
     hide = false
     RenderScriptCams(false, false, 0, true, false); DestroyCam(cam, false); ClearFocus()
     NetworkClearClockTimeOverride(); ClearOverrideWeather(); ClearWeatherTypePersist()

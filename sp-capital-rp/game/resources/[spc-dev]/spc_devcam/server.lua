@@ -49,6 +49,14 @@ RegisterNetEvent('spc_devcam:frame', function(token, name)
     SaveResourceFile(RES, 'shots/agora.txt', name, -1)
 end)
 
+RegisterNetEvent('spc_devcam:diag', function(token, txt)
+    local src = source
+    if not ENABLED or active[token] ~= src or type(txt) ~= 'string' then return end
+    local line = ('%s telas=%s'):format(txt:sub(1, 300), tostring(Player(src).state.spc_telas))
+    SaveResourceFile(RES, 'shots/diag.txt', line, -1)
+    print('[spc_devcam] diag: ' .. line)
+end)
+
 RegisterNetEvent('spc_devcam:done', function(token, n)
     local src = source
     if active[token] ~= src then return end
@@ -73,6 +81,14 @@ CreateThread(function()
             local req = LoadResourceFile(RES, 'shots/pedido.txt')
             if req and req:match('%S') then
                 SaveResourceFile(RES, 'shots/pedido.txt', '', 0)
+                local res = req:match('^%s*reiniciar%s+([%w_]+)')
+                if res then                    -- recarrega só um recurso nosso, sem derrubar ninguém
+                    if res:match('^spc_') and res ~= RES then
+                        ExecuteCommand('restart ' .. res)
+                        SaveResourceFile(RES, 'shots/pronto.txt', os.date('%Y-%m-%d %H:%M:%S') .. ' reiniciado ' .. res, -1)
+                    end
+                    goto skip
+                end
                 local first = GetPlayers()[1]
                 if first then
                     local h, only, mode = nil, nil, nil
@@ -87,6 +103,7 @@ CreateThread(function()
                     SaveResourceFile(RES, 'shots/pronto.txt', os.date('%Y-%m-%d %H:%M:%S') .. ' sem_jogador', -1)
                 end
             end
+            ::skip::
         end
     end
 end)
