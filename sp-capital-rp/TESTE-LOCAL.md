@@ -383,3 +383,11 @@ Coordenadas de memória — **conferir**: Peixaria do Píer (-1820, -1200), Peix
 - Para não esperar 25–45 min: staff digita **/incendio** → aparecem focos de fogo ao seu lado.
 - Apague cada foco com o extintor e fique perto (≤ 13 m) uns 3 s. Ao apagar todos: bônus no banco (R$ 1.500 + R$ 300 por foco).
 - Conferir: o fogo aparece igual para outra pessoa perto? Os focos não reacendem depois de apagados? Os 8 lugares da lista caem em rua (coordenadas de memória).
+
+## Corridas legais v1 (`spc_race`) (2026-12-06) — ⏳ testar no jogo
+- **Clube de Corrida** no estacionamento do aeroporto (-1037, -2737 — **conferir**; blip de bandeira). Mire no NPC → escolha a pista.
+- **Treino** (R$ 100): você vai para uma dimensão sem trânsito, num kart (ou Sultan se o kart não existir), 5 s de contagem, siga os pontos amarelos.
+- **Sala valendo** (precisa 2 pessoas): ambos entram na sala; em 60 s larga e cobra R$ 500 de cada. 1º leva 70% (com 2 pilotos).
+- A pista padrão "Aeroporto" usa coordenadas de memória — se ficar ruim, crie uma nova:
+  `/pista nova Centro 2` (na largada, olhando para frente) → ande e use `/pista ponto` em cada curva → `/pista salvar`. `/pista remover aeroporto` tira a padrão.
+- `/abandonar` sai da corrida. Conferir: o carro trava na contagem e solta depois? O tempo e o recorde aparecem?

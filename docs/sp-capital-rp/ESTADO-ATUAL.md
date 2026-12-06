@@ -112,6 +112,7 @@ sp-capital-rp/
 | `spc_leisure` v1 — pesca (2 peixarias: vara R$ 600, isca, venda até R$ 15.000/dia; píeres de Del Perro e Paleto = mar, Alamo Sea = água doce; minigame) e academia na Muscle Beach (treino tira estresse, condicionamento 0–100 vira estamina/força, 10 treinos/dia) | ✅ código + testes · ⏳ testar no jogo |
 | `spc_casino` v1 — Cassino Capital (Vinewood): fichas compradas/trocadas pelo ledger (limite R$ 50 mil/dia), roleta europeia, caça-níquel (retorno ~95%) e vinte-e-um contra a banca, sorteio só no servidor | ✅ código + testes · ⏳ testar no jogo |
 | `spc_fire` v1 — Bombeiros: incêndios (3–6 focos) só com bombeiro em serviço, a cada 25–45 min; extintor no armário do quartel; bônus R$ 1.500 + R$ 300/foco pago pelo Governo; queima sozinho em 20 min; `/incendio` (staff) para teste | ✅ código + testes · ⏳ testar no jogo |
+| `spc_race` v1 — Clube de Corrida (aeroporto): treino contra o relógio (R$ 100), sala valendo prêmio (R$ 500, 2–8 pilotos, prêmio até 85% do total), dimensão própria sem trânsito, pontos conferidos no servidor, recordes top 10; staff cria pistas com `/pista` | ✅ código + testes · ⏳ testar no jogo |
 
 ### Testes (todos passando em 2026-12-05)
 | Suíte | Resultado | Comando (a partir de `sp-capital-rp/`) |
