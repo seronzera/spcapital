@@ -294,18 +294,23 @@ async function ensureTicketPanel() {
 async function openTicketModal(i: StringSelectMenuInteraction) {
   const type = tk.typeOf(i.values[0] ?? '');
   if (!type) return;
-  // Volta o menu ao estado inicial para a próxima pessoa
-  await i.message.edit({ components: i.message.components }).catch(() => {});
+  // Sem tamanho mínimo no campo: o Discord recusa com "Algo deu errado" sem explicar. O bot valida e explica.
   const modal = new ModalBuilder().setCustomId(tk.modalId(type.id)).setTitle(`${type.emoji} ${type.label}`).addComponents(
     new ActionRowBuilder<TextInputBuilder>().addComponents(new TextInputBuilder().setCustomId('desc')
-      .setLabel('Descreva (com horário e ID, se tiver)').setStyle(TextInputStyle.Paragraph).setMinLength(10)
+      .setLabel('Descreva (com horário e ID, se tiver)').setStyle(TextInputStyle.Paragraph)
       .setMaxLength(tk.MAX_DESCRIPTION).setRequired(true)));
-  await i.showModal(modal);
+  await i.showModal(modal); // tem que ser a 1ª resposta, em até 3 s
+  // Volta o menu ao estado inicial para a próxima pessoa
+  await i.message.edit({ components: i.message.components }).catch(() => {});
 }
 
 async function createTicket(i: ModalSubmitInteraction) {
   const type = tk.decodeModal(i.customId);
-  if (!type || !i.guild) return;
+  if (!type || !i.guild) return i.reply({ content: 'Algo deu errado. Tente abrir o ticket de novo.', ephemeral: true });
+  const desc = i.fields.getTextInputValue('desc').trim();
+  if (desc.length < tk.MIN_DESCRIPTION) {
+    return i.reply({ ephemeral: true, content: `Descreva um pouco mais (mínimo ${tk.MIN_DESCRIPTION} caracteres): o que aconteceu, quando e com quem.` });
+  }
   await i.deferReply({ ephemeral: true });
   const all = await i.guild.channels.fetch();
   const open = all.find((c) => c?.parentId === cfg.CATEGORY_TICKETS_ID && c.type === ChannelType.GuildText

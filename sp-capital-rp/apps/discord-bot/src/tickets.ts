@@ -59,4 +59,5 @@ export function transcript(info: TicketInfo, channel: string, lines: TranscriptL
   return [...head, ...body].join('\n');
 }
 
+export const MIN_DESCRIPTION = 10;
 export const MAX_DESCRIPTION = 1000;
