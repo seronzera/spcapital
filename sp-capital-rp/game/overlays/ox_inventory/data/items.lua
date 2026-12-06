@@ -28,6 +28,7 @@ local spc = {
     ['lockpick'] = { label = 'Grampo', weight = 160 },
     -- Crime v1 (specs/crime-v1.md): o efeito da trouxinha (estresse −15 e visual) vem do spc_crime pelo usedItem
     -- Lazer v1 (specs/lazer-v1.md): a vara chama o spc_leisure (pescar perto da água)
+    ['casino_chip'] = { label = 'Ficha do cassino', weight = 0, description = 'Vale R$ 1 no caixa do Cassino Capital.' },
     ['fishingrod'] = { label = 'Vara de pesca', weight = 1200, stack = false, close = true, client = { export = 'spc_leisure.useRod' } },
     ['fishbait'] = { label = 'Isca', weight = 10 },
     ['fish_sardinha'] = { label = 'Sardinha', weight = 300 },

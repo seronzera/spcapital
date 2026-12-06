@@ -373,3 +373,7 @@ Coordenadas de memória — **conferir**: Peixaria do Píer (-1820, -1200), Peix
 
 ## Trabalho no presídio (2026-12-06) — ⏳ testar no jogo
 - Preso: aparece um marcador amarelo no pátio; **E** varre 15 s e tira 1 min da pena (até metade). Conferir se os 5 pontos caem dentro do pátio.
+
+## Cassino v1 (`spc_casino`) (2026-12-06) — ⏳ testar no jogo
+- Na porta do cassino em Vinewood (925, 46 — **conferir**): **Caixa** (comprar/trocar fichas pelo banco) e **Mesas de jogo**
+  (roleta, caça-níquel, vinte-e-um). Fichas são item; trocar de volta cai no banco.
