@@ -191,7 +191,7 @@ Spec: `specs/veiculos.md`.
 | Placas, documento, seguro, IPVA | 📝 |
 | Mecânica e tunagem | 📝 |
 | Sirenes/luzes de viatura | ❌ |
-| Locadora do aeroporto (3 carros, 1/2/4 h) | 🧪 `spc_rental` — falta testar em jogo e calibrar posições |
+| Locadora do aeroporto (3 carros, 1/2/4 h) | 🧪 `spc_rental` + prédio `spc_locadora` — falta testar em jogo |
 | ~70 carros da comunidade (só servidor de teste; venda só com marca fictícia e licença) | ❌ aguardando lista |
 
 ## 11. Instituições

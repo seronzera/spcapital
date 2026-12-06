@@ -1,6 +1,6 @@
 # Spec: Locadora de veículos do aeroporto (`spc_rental`)
 
-**Status:** APROVADO (dono, 2026-12-06) · **Versão:** 1.0 · **Fase:** F2 · **Prioridade:** P0
+**Status:** APROVADO (dono, 2026-12-06) · **Versão:** 1.1 (prédio próprio) · **Fase:** F2 · **Prioridade:** P0
 **Pedido do dono (2026-12-06):** locadora na frente do aeroporto; o jogador escolhe o carro e por quanto tempo;
 carro melhor e mais tempo = mais caro; carros de nível baixo e médio; o dinheiro inicial dá para qualquer das 3 opções.
 
@@ -9,8 +9,11 @@ Dar ao jogador novo um jeito de se locomover nas primeiras horas, antes de ter c
 dreno de dinheiro do dia a dia (o dinheiro do aluguel some da economia — conta `SINK_RENT`).
 
 ## 2. Onde
-- Balcão na frente do desembarque do aeroporto (LSIA), com atendente NPC e blip "Locadora".
-- 4 vagas de retirada ao lado do balcão. Coordenadas exatas definidas em jogo com `/coords` e gravadas em `config.lua`.
+- **Prédio próprio da Locadora Capital** (recurso `spc_locadora`), no lugar do toldo que ficava na parte de baixo,
+  logo à frente de onde o jogador nasce. A fachada aponta para o terminal (ver §9).
+- Balcão no salão do térreo, com atendente NPC e blip "Locadora Capital".
+- 4 vagas de retirada no estacionamento à direita do prédio. Coordenadas em `config.lua` (testadas contra o
+  prédio em `tests/lua/test_locadora_building.lua`).
 
 ## 3. Carros (modelos do próprio GTA — marcas fictícias)
 | Opção | Modelo | Nível | Como se sente |
@@ -65,3 +68,21 @@ saldo da conta e botão "Alugar". Visual da SP Capital (amarelo `#ffcc33`). Fech
 3. O Executivo é claramente melhor que o Econômico ao dirigir.
 4. O carro some quando o tempo acaba (estando vazio) e quando devolvo no balcão.
 5. Mandar um preço falso pelo cliente não muda nada (o cliente não manda preço).
+
+## 9. Prédio (`spc_locadora`, v1.1 — pedido do dono 2026-12-06)
+Gerado por código (`tools/mapgen/locadora.py`, Blender + Sollumz), sem nenhum arquivo copiado. Marca fictícia.
+- **Lugar:** toldo `ap1_03_towr69` do aeroporto (o cliente esconde o modelo). Os 12 pilares do toldo continuam
+  com colisão no jogo, então viram colunas revestidas dentro do térreo; o teto do térreo fica abaixo da cobertura antiga.
+- **Passarela + "pontinha":** passarela coberta sai da praça de cima (onde se nasce), passa sobre a rua e chega ao
+  terraço do 1º andar. Marquise em ponta sobre o terraço, com mastro e bandeira. Escadarias dos dois lados descem
+  da passarela até a calçada, na frente da entrada do térreo.
+- **Térreo:** salão com pódio de carro em exposição (carro local girando), balcão de atendimento com parede de
+  destaque, área de espera, totem e TVs; contratos 1 e 2; sanitários masc./fem.; vistoria e chaves (porta para o
+  estacionamento); copa; depósito; elevador.
+- **1º andar:** terraço, lounge com café, diretoria, sala de reunião, sanitários, sala VIP, descanso dos
+  funcionários, arquivo; elevador.
+- **Elevador:** teleporte com fade entre os andares (ox_target). É só visual/local, não mexe em regra de jogo.
+- **Letreiros:** "LOCADORA CAPITAL" no telhado, na faixa da fachada e nas laterais; totem "Retirada de veículos"
+  no estacionamento.
+- **Limite conhecido (v1):** é um prédio "de fora" (sem MLO): a luz e a chuva do lado de fora valem lá dentro.
+  Converter em MLO fica para depois, se incomodar.

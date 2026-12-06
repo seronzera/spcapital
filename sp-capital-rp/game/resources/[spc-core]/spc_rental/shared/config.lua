@@ -2,18 +2,19 @@
 SPCRental = SPCRental or {}
 
 SPCRental.Config = {
-    -- Balcão na frente do desembarque do aeroporto (calibrar em jogo com /coords)
-    Counter = { x = -1035.6, y = -2734.6, z = 20.17, h = 150.0 },
+    -- Balcão dentro do prédio da Locadora Capital (térreo), recurso spc_locadora.
+    -- z = piso + 1,0 (o ped nasce em z - 1). Valores saem de SPCLocadora.toWorld(0, -4.6, 1.2).
+    Counter = { x = -1006.73, y = -2678.81, z = 13.98, h = 150.0 },
     ClerkModel = 'a_f_y_business_02',
     MaxDistance = 5.0,          -- metros do balcão para alugar/devolver
     CooldownMs = 1500,
 
-    -- Vagas de retirada (a primeira livre é usada)
+    -- Vagas de retirada no estacionamento à direita do prédio (a primeira livre é usada)
     Spots = {
-        { x = -1027.6, y = -2729.2, z = 19.65, h = 240.0 },
-        { x = -1031.2, y = -2723.4, z = 19.65, h = 240.0 },
-        { x = -1024.0, y = -2735.0, z = 19.65, h = 240.0 },
-        { x = -1020.4, y = -2740.8, z = 19.65, h = 240.0 },
+        { x = -987.72, y = -2709.88, z = 13.40, h = 60.0 },
+        { x = -986.12, y = -2707.11, z = 13.40, h = 60.0 },
+        { x = -984.52, y = -2704.34, z = 13.40, h = 60.0 },
+        { x = -982.92, y = -2701.57, z = 13.40, h = 60.0 },
     },
     SpotClearRadius = 3.0,
 

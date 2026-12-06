@@ -74,6 +74,7 @@ sp-capital-rp/
 | `spc_multichar` | NUI de criar/escolher personagem (testada em navegador) | `specs/spc_multichar.md` |
 | `spc_loadscreen` | Tela de carregamento (progresso real, dicas do regulamento, garoa) — testada em navegador | `specs/tela-de-carregamento.md` |
 | `spc_rental` | Locadora do aeroporto: 3 carros, 1/2/4 h, cobra pelo ledger (`SINK_RENT`), recolhe ao fim do tempo — tela testada em navegador | `specs/locadora.md` |
+| `spc_locadora` | Prédio da Locadora Capital (2 andares, ~14 salas, passarela, escadarias, elevador, carro em exposição), gerado por `tools/mapgen/locadora.py` — falta conferir em jogo | `specs/locadora.md` §9 |
 | `spc_hud` | Vida, colete, fome, sede, estresse, voz, rádio, rua/bairro, bússola, velocímetro (só envia o que mudou) | `specs/hud.md` |
 | Ponte do `ox_inventory` | Framework `spc`, itens em PT-BR, kit inicial único (R$ 500, celular, RG, água, misto-quente) | `specs/inventario.md` |
 | API (`services/api`) | Whitelist por formulário (criar/entrevista/aprovar/reprovar) e **por ID** (consultar/liberar/negar), status do servidor | `specs/api-e-bot-whitelist.md`, `specs/fila-whitelist.md` |
@@ -91,7 +92,7 @@ sp-capital-rp/
 ### Testes (todos passando em 2026-12-05)
 | Suíte | Resultado | Comando (a partir de `sp-capital-rp/`) |
 |-------|-----------|----------------------------------------|
-| Unitários Lua | 68 | `lua5.4 tests/lua/run.lua` |
+| Unitários Lua | 73 | `lua5.4 tests/lua/run.lua` |
 | Integração (Lua real + MariaDB) | 53 | `cd tests/integration && npm ci && npm test` (precisa MariaDB; `DB_HOST/DB_USER/DB_PASSWORD` ou socket) |
 | API (MariaDB + Redis reais) | 24 | `cd services/api && npm ci && npm test` (`REDIS_URL`) |
 | Bot | 37 | `cd apps/discord-bot && npm ci && npm test` |

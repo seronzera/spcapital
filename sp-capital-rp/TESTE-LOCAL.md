@@ -104,3 +104,17 @@ Para voltar: `/liberar 1` no Discord (ou `UPDATE accounts SET whitelist_status='
 - Migração `0005_vehicle_rentals` aplicada; `ensure spc_rental` depois do `spc_loadscreen`; recurso sobe sem erro.
 - Testes Lua rodados com wasmoon (sem Lua instalado no Windows): 68 passando.
 - ⏳ Em jogo: conferir posição do balcão e das vagas (estimadas perto do spawn do aeroporto) — ajustar com `/coords`.
+
+## Prédio da Locadora Capital (`spc_locadora`) (2026-12-06)
+- Ferramentas instaladas (com OK do dono): Blender 5.2.5 LTS portátil + Sollumz 2.9.1 (+ szio, PyMateria,
+  licença aceita pelo dono) em `C:\SPCapital\tools\` — fora do git.
+- Terreno medido nos arquivos do próprio jogo: o toldo `ap1_03_towr69` tem 52 × 16 m e fica alinhado com o spawn
+  (o jogador nasce olhando para ele). A colisão do toldo (12 pilares e a cobertura a ~4,5–6,5 m) continua no jogo,
+  então o prédio foi desenhado em volta: pilares viram colunas, teto do térreo a 4,3 m.
+- Prédio gerado por `tools/mapgen/locadora.py`: 2 andares, 14 salas, passarela da praça até o terraço, marquise
+  em ponta com mastro, escadarias dos dois lados, 50 luzes, letreiros. Exporta ydr/ybn/ytyp/ymap Gen9; os arquivos
+  foram relidos sem erro. Prévias em `C:\SPCapital\tools\locadora_out\previews\`.
+- Balcão do `spc_rental` mudou para dentro do prédio e as vagas para o estacionamento à direita.
+- `ensure spc_locadora` depois do `spc_rental`; servidor reiniciado, recurso sobe sem erro. Testes Lua: 73 passando.
+- ⏳ Em jogo (dono): ver se o prédio aparece, se dá para andar na passarela/escadas sem cair ou travar, se o toldo
+  antigo sumiu, se o atendente está atrás do balcão, se o carro alugado nasce no estacionamento e o elevador.
