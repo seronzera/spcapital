@@ -32,7 +32,7 @@ Catálogo em config (modelo, preço, categoria de CNH exigida, estoque opcional)
 placa, RENAVAM, chave e emplacamento automático (DETRAN). Exige CNH da categoria (export do DETRAN).
 
 ## 6. Implementação v1 (2026-12-06, Etapa 5 do Plano Mestre)
-Tudo no `spc_vehicles`. Fica para depois: chave como item e chaveiro (decisão do dono), seguro/destruído, mecânica/tuning, venda entre
+Tudo no `spc_vehicles`. Fica para depois: chave como item e chaveiro (decisão do dono), seguro/destruído, tuning (mecânica v1 em `mecanica.md`), venda entre
 jogadores. **CNH na compra:** exigida desde o `spc_detran` v1 (A para motos, B para os demais).
 - **Acesso**: carro próprio usa o mesmo statebag `keys = { [citizenid do dono] = true }` da locadora.
 - **Concessionária Capital Motors** (`-56,-1097`): catálogo em `shared/vehicles_data.lua` (modelos do próprio GTA,

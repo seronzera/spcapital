@@ -116,6 +116,7 @@ sp-capital-rp/
 | `spc_race` v1 — Clube de Corrida (aeroporto): treino contra o relógio (R$ 100), sala valendo prêmio (R$ 500, 2–8 pilotos, prêmio até 85% do total), dimensão própria sem trânsito, pontos conferidos no servidor, recordes top 10; staff cria pistas com `/pista` | ✅ código + testes · ⏳ testar no jogo |
 | `spc_events` v1 — eventos da staff: `/evento criar|encerrar|trazer|lista|premiar`, jogador `/participar`; blip para todos; trazer só inscritos; prêmio até R$ 10 mil por jogador e R$ 50 mil por evento (`MINT_EVENT`), tudo na auditoria | ✅ código + testes · ⏳ testar no jogo |
 | `spc_justice` v1 — Tribunal de Justiça (grupo `court`, posto na Prefeitura): juiz em serviço usa `/fianca <id> <R$>` (preso aceita e paga do banco), `/soltar <id> <motivo>` (alvará) e `/oab <id>` (carteira da OAB); polícia ganhou exports `GetJailMinutes`/`Release` | ✅ código + testes · ⏳ testar no jogo |
+| `spc_mechanic` v1 — kit de reparo usável (motor até 600, a pé, 15 s), oficina (empresa tipo `oficina`: funcionário em serviço faz reparo completo com 1 peça e lava), Autopeças em Burton (peça R$ 400) | ✅ código + testes · ⏳ testar no jogo |
 
 ### Testes (todos passando em 2026-12-05)
 | Suíte | Resultado | Comando (a partir de `sp-capital-rp/`) |

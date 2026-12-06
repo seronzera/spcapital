@@ -51,6 +51,7 @@ irregularidade/fechamento automático, lavagem pela fachada, venda de CNPJ, pain
 - `businesses` (id, name, type, owner_citizenid, account_id, x, y, z, status `pending|active|closed`, wages JSON, created_at)
 - `business_members` (business_id, citizenid, grade, hired_at)
 - Exports novos do `spc_core`: `CreateAccount(ownerType, ownerId, kind)`.
+- Exports do `spc_business`: `GetDuty(src)` (id da empresa em serviço) e `GetBusiness(id)` (nome, tipo, ponto, status) — usado pela oficina (`mecanica.md`).
 
 ## Critérios de aceite
 1. Sem licença paga a empresa não opera. 2. Folha sai da conta da empresa, nunca é criada (mint). 3. Imposto de 6% sai em

@@ -52,7 +52,9 @@ local spc = {
     ['pelt_lion'] = { label = 'Pele de puma', weight = 4000 },
     ['weed_leaf'] = { label = 'Folha de erva', weight = 20, description = 'Precisa ser processada.' },
     ['weed_bag'] = { label = 'Trouxinha de erva', weight = 10, consume = 1, client = { anim = { dict = 'amb@world_human_smoking@male@male_a@enter', clip = 'enter' }, prop = { model = 'prop_cs_ciggy_01', pos = vec3(0.0, 0.0, 0.0), rot = vec3(0.0, 0.0, 0.0) }, usetime = 4000 } },
-    ['repairkit'] = { label = 'Kit de reparo', weight = 2500, stack = false },
+    -- Mecânica v1 (specs/mecanica.md): o kit chama o spc_mechanic (motor até 600); a peça só a oficina usa
+    ['repairkit'] = { label = 'Kit de reparo', weight = 2500, stack = false, close = true, client = { export = 'spc_mechanic.useKit' } },
+    ['car_parts'] = { label = 'Peça automotiva', weight = 3000, description = 'Usada pela oficina no reparo completo.' },
     ['fuelcan'] = { label = 'Galão de combustível', weight = 5000, stack = false },
 }
 

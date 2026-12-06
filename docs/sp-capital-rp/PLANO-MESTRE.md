@@ -31,7 +31,7 @@
 | 2 | **Ferimentos e hospital** | Dano por parte do corpo (mancar, cair, tremer), sangramento, caído/morto, SAMU, tratamento | 🧪 v1 pronta (testar no jogo) |
 | 3 | **Celular** | Ligações, Zap, contatos, banco/PIX, 190/192, câmera, rede social, classificados, GPS | 🧪 v1 pronta (testar no jogo); câmera e rede social depois |
 | 4 | **Painel de staff** | Menu admin in-game, txAdmin, /report, ver inventário, logs | 🧪 painel F5 + /report F7 prontos (testar no jogo); falta txAdmin e report no Discord |
-| 5 | **Veículos** | Chaves, garagens, combustível, concessionária, pátio, mecânica, os ~70 carros | 🧪 v1: concessionária, 4 garagens, combustível/postos, pátio (testar no jogo); chaves no final; mecânica depois |
+| 5 | **Veículos** | Chaves, garagens, combustível, concessionária, pátio, mecânica, os ~70 carros | 🧪 v1: concessionária, 4 garagens, combustível/postos, pátio (testar no jogo); mecânica v1 (kit, oficina, autopeças) (testar no jogo); chaves no final; tunagem depois |
 | 6 | **Trabalho e comércio** | Agência de empregos, empregos iniciais, salário, lojas, postos | 🧪 v1: Agência + Entregador + Gari, níveis e anti-farm (testar no jogo); outros empregos e salário de governo depois |
 | 7 | **Polícia, DETRAN e justiça** | Algemas, revista, MDT, prisão, multas, CNH, porte | 🧪 grupos/serviço/salário + polícia v1 + DETRAN v1 (testar no jogo); justiça v1 (fiança, alvará, OAB) (testar no jogo); porte e julgamento depois |
 | 8 | **Ilegal** | Facções, drogas, armas, roubos, desmanche, lavagem | 🧪 v1: erva, roubo a loja, doleiro, alerta à polícia (testar no jogo); facções/armas/desmanche na v2 |
@@ -193,7 +193,7 @@ Spec: `specs/veiculos.md`.
 | Concessionária (popular, luxo, motos, caminhões, barcos) | 🧪 Capital Motors, 19 modelos; caminhões/barcos depois |
 | Dano leve realista, cinto, limitador, piloto automático | 📝 |
 | Placas, documento, seguro, IPVA | 🧪 placa Mercosul + RENAVAM; seguro/IPVA depois |
-| Mecânica e tunagem | 📝 |
+| Mecânica e tunagem | 🧪 v1 kit de reparo, oficina (reparo/lavar), autopeças; tunagem na v2 |
 | Sirenes/luzes de viatura | ❌ |
 | Locadora do aeroporto (3 carros, 1/2/4 h) | 🧪 `spc_rental` + prédio `spc_locadora` — falta testar em jogo |
 | ~70 carros da comunidade (só servidor de teste; venda só com marca fictícia e licença) | ❌ aguardando lista |

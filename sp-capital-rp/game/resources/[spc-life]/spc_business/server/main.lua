@@ -343,6 +343,11 @@ end)
 AddEventHandler('playerDropped', function() duty[source] = nil end)
 
 exports('GetDuty', function(src) return duty[src] and duty[src].id end)
+-- dados públicos de uma empresa (para outros sistemas, ex.: oficina no spc_mechanic)
+exports('GetBusiness', function(id)
+    local b = biz[tonumber(id)]
+    return b and { id = b.id, name = b.name, type = b.type, x = b.x, y = b.y, z = b.z, status = b.status } or nil
+end)
 
 CreateThread(function()
     load()

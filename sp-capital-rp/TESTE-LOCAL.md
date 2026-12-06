@@ -407,3 +407,9 @@ Coordenadas de memória — **conferir**: Peixaria do Píer (-1820, -1200), Peix
 - Staff: `/grupo` para colocar alguém em `court` grau 3 (Juiz). Ele vai à Prefeitura (-545, -204 — **conferir**) e dá `/servico`.
 - Prenda alguém pela polícia. Juiz: `/fianca <id> 2000` → o preso vê a janela, aceita e paga do banco → sai do presídio.
 - `/soltar <id> erro na abordagem` solta na hora. `/oab <id>` (perto) entrega a carteira da OAB.
+
+## Mecânica v1 (`spc_mechanic`) (2026-12-06) — ⏳ testar no jogo
+- Bata o carro até o motor fumaçar. A pé, perto dele, use o **Kit de reparo** do inventário (compre na conveniência) → 15 s → anda de novo.
+- Oficina: staff cria uma empresa tipo `oficina` (`/empresa criar oficina <id> Oficina do Zé`) no lugar da oficina; o dono paga a licença.
+  Funcionário em serviço compra **peças** na Autopeças (Burton, -347, -133 — **conferir**), mira no carro → **Reparo completo** ou **Lavar**.
+- Cobrança do cliente: pelo menu da empresa (já existia).
