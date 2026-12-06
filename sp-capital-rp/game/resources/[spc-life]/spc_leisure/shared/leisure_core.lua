@@ -72,14 +72,15 @@ function L.waitTime(rnd) return rnd(L.WAIT_MIN, L.WAIT_MAX) end
 
 --- valor de venda (centavos) de uma lista { [item] = qtd }, respeitando o que ainda cabe no dia.
 --- devolve vendidos { [item]=qtd }, total
-function L.saleValue(counts, soldToday)
-    local left = L.SALE_DAY_MAX - (soldToday or 0)
+function L.saleValue(counts, soldToday, prices, max)
+    prices = prices or L.PRICES
+    local left = (max or L.SALE_DAY_MAX) - (soldToday or 0)
     local sold, total = {}, 0
     local names = {}
-    for item in pairs(counts) do if L.PRICES[item] then names[#names + 1] = item end end
-    table.sort(names, function(a, b) return L.PRICES[a] > L.PRICES[b] end)
+    for item in pairs(counts) do if prices[item] then names[#names + 1] = item end end
+    table.sort(names, function(a, b) return prices[a] > prices[b] end)
     for _, item in ipairs(names) do
-        local p = L.PRICES[item]
+        local p = prices[item]
         local n = counts[item]
         if p > 0 then n = math.min(n, math.max(0, left - total) // p) end
         if n > 0 then sold[item] = n; total = total + n * p end
@@ -108,3 +109,48 @@ function L.decay(st, now)
     end
     return st
 end
+
+-- ===== caça (v1.1) =====
+L.LODGE = { x = -679.0, y = 5834.0, z = 17.3, h = 135.0 }        -- loja de caça perto de Paleto (conferir)
+L.HUNT_ZONE = { x = -600.0, y = 5400.0, z = 60.0, r = 650.0 }          -- floresta de Paleto / pé do Chiliad
+L.LICENSE_PRICE, L.LICENSE_DAYS = 200000, 30
+L.HUNT_SHOP = {
+    musket = { item = 'WEAPON_MUSKET', count = 1, price = 350000, license = true, label = 'Mosquete de caça' },
+    ammo = { item = 'ammo-musket', count = 10, price = 15000, license = true, label = 'Munição de mosquete (10)' },
+    knife = { item = 'WEAPON_KNIFE', count = 1, price = 25000, license = false, label = 'Faca de caça' },
+}
+L.ANIMALS = {
+    a_c_deer = { label = 'Cervo', meat = 2, pelt = 'pelt_deer', w = 40 },
+    a_c_boar = { label = 'Javali', meat = 2, pelt = 'pelt_boar', w = 25 },
+    a_c_coyote = { label = 'Coiote', meat = 1, pelt = 'pelt_coyote', w = 20 },
+    a_c_rabbit_01 = { label = 'Coelho', meat = 1, pelt = 'pelt_rabbit', w = 12 },
+    a_c_mtlion = { label = 'Puma', meat = 2, pelt = 'pelt_lion', w = 3 },
+}
+L.HUNT_PRICES = { hunt_meat = 6000, pelt_deer = 25000, pelt_boar = 20000, pelt_coyote = 12000, pelt_rabbit = 4000, pelt_lion = 70000 }
+L.HUNT_SALE_DAY_MAX = 1500000
+L.HARVEST_COOLDOWN_S = 30
+L.HUNT_MAX_ANIMALS = 4
+
+function L.inHunt(pos) return dist({ x = pos.x, y = pos.y, z = 0 }, { x = L.HUNT_ZONE.x, y = L.HUNT_ZONE.y, z = 0 }) <= L.HUNT_ZONE.r end
+function L.nearLodge(pos, r) return dist(pos, L.LODGE) <= (r or 5.0) end
+
+--- sorteia o modelo do animal pelo peso. rnd(a, b) inteiro
+function L.rollAnimal(rnd)
+    local names, total = {}, 0
+    for k, a in pairs(L.ANIMALS) do names[#names + 1] = k; total = total + a.w end
+    table.sort(names)
+    local x = rnd(1, total)
+    for _, k in ipairs(names) do
+        if x <= L.ANIMALS[k].w then return k end
+        x = x - L.ANIMALS[k].w
+    end
+    return names[#names]
+end
+
+--- itens que o animal dá: { [item] = qtd }
+function L.harvestYield(model)
+    local a = L.ANIMALS[model]; if not a then return nil end
+    return { hunt_meat = a.meat, [a.pelt] = 1 }
+end
+
+function L.licenseValid(meta, now) return type(meta) == 'table' and tonumber(meta.expires) ~= nil and tonumber(meta.expires) > now end

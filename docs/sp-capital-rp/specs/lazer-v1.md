@@ -1,7 +1,7 @@
 # Spec: Lazer v1 (`spc_leisure`) — pesca e academia
 
-**Status:** APROVADO (Etapa 10 do Plano Mestre; dono: "aprovo tudo / vamos começar a colocar tudo") · **Versão:** 1.0
-**Base:** `PLANO-MESTRE.md` §13, `CATALOGO-CIDADE-RP.md` §13, `04-empregos.md` (pescador). Caça, cassino, kart e eventos na v2.
+**Status:** APROVADO (Etapa 10 do Plano Mestre; dono: "aprovo tudo / vamos começar a colocar tudo") · **Versão:** 1.1 (caça)
+**Base:** `PLANO-MESTRE.md` §13, `CATALOGO-CIDADE-RP.md` §13, `04-empregos.md` (pescador). Cassino, corrida e eventos têm spec própria.
 
 ## 1. Pesca
 - **Peixaria** (NPC) no Píer de Del Perro e na beira do Alamo Sea: vende **vara** (R$ 600) e **isca** (R$ 50 o pacote de 10),
@@ -27,6 +27,18 @@
 `fishingrod` (Vara de pesca), `fishbait` (Isca), `fish_sardinha`, `fish_robalo`, `fish_garoupa`, `fish_dourado`, `fish_tilapia`,
 `fish_tucunare`, `fish_pintado`, `fish_pirarucu`, `fish_boot` (Bota velha).
 
+## 4. Caça (v1.1)
+- **Loja de Caça** (NPC) perto de Paleto. Vende: **licença de caça** R$ 2.000 (item com nome e validade de **30 dias**),
+  **mosquete** R$ 3.500 e **munição** R$ 150 (10) — os dois **só com licença válida** —, e **faca** R$ 250.
+  Compra pelo banco (`SINK_SHOP`, `leisure.hunt_shop`). A polícia pode apreender a licença (é item).
+- **Área de caça:** floresta de Paleto / pé do Chiliad (círculo no mapa). Quem está a pé na área vê até 4 animais por perto:
+  cervo (40), javali (25), coiote (20), coelho (12), puma (3 — perigoso).
+- **Esfolar** (mirar no animal morto, 6 s): o servidor confere que o animal existe, está morto, **foi morto por quem esfola**,
+  está na área, a ≤ 4 m, que a pessoa tem **faca**, e espera 30 s entre um e outro. Dá carne de caça e o couro do animal.
+- Venda na loja: carne R$ 60 · couro de cervo R$ 250 · javali R$ 200 · coiote R$ 120 · coelho R$ 40 · puma R$ 700.
+  Teto **R$ 15.000/dia** (`MINT_NPC_SALE`, `leisure.hunt_sale`, somado pelo ledger, separado da pesca).
+- Itens: `hunting_license`, `hunt_meat`, `pelt_deer`, `pelt_boar`, `pelt_coyote`, `pelt_rabbit`, `pelt_lion`.
+
 ## Critérios de aceite
 1. Fora da área de pesca não pesca (servidor). 2. Peixe só sai depois do tempo de espera. 3. Teto diário de venda respeitado.
-4. Treino fora da academia não conta. 5. Testes Lua do `leisure_core` passando.
+4. Treino fora da academia não conta. 5. Testes Lua do `leisure_core` passando. 6. Mosquete e munição só com licença válida; esfolar animal de outro não dá nada.

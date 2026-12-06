@@ -391,3 +391,9 @@ Coordenadas de memória — **conferir**: Peixaria do Píer (-1820, -1200), Peix
 - A pista padrão "Aeroporto" usa coordenadas de memória — se ficar ruim, crie uma nova:
   `/pista nova Centro 2` (na largada, olhando para frente) → ande e use `/pista ponto` em cada curva → `/pista salvar`. `/pista remover aeroporto` tira a padrão.
 - `/abandonar` sai da corrida. Conferir: o carro trava na contagem e solta depois? O tempo e o recorde aparecem?
+
+## Caça (`spc_leisure` v1.1) (2026-12-06) — ⏳ testar no jogo
+- **Loja de Caça** perto de Paleto (-679, 5834 — **conferir**; blip de pata). Compre a licença (R$ 2.000), o mosquete, munição e a faca.
+- Vá a pé para a área marcada no mapa (círculo verde). Aparecem até 4 animais por perto. Abata com o mosquete.
+- Mire no animal morto → **Esfolar** (6 s, precisa da faca) → carne + couro. Venda tudo na loja (até R$ 15.000/dia).
+- Conferir: os animais aparecem e andam? Esfolar funciona (o servidor confere quem matou)? O puma ataca?

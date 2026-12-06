@@ -116,3 +116,102 @@ RegisterNetEvent('spc_leisure:fitness', function(fit)
     fit = math.max(0, math.min(100, tonumber(fit) or 0))
     for _, s in ipairs({ 'MP0_STAMINA', 'MP0_STRENGTH', 'MP1_STAMINA', 'MP1_STRENGTH' }) do StatSetInt(joaat(s), fit, true) end
 end)
+
+-- ===== caça (v1.1) =====
+local function lodgeMenu()
+    local opts = {
+        { title = ('Licença de caça — %s (%d dias)'):format(brl(L.LICENSE_PRICE), L.LICENSE_DAYS), icon = 'id-card', onSelect = function()
+            local r = lib.callback.await('spc_leisure:lodgeBuy', false, 'license')
+            if r and r.ok then notify('Licença no inventário. Respeite a área de caça.', 'success') else notify(r and r.error or 'Não deu.', 'error') end
+        end },
+    }
+    for _, key in ipairs({ 'musket', 'ammo', 'knife' }) do
+        local s = L.HUNT_SHOP[key]
+        opts[#opts + 1] = { title = ('%s — %s'):format(s.label, brl(s.price)), description = s.license and 'Exige licença de caça' or nil,
+            icon = key == 'knife' and 'utensils' or 'crosshairs', onSelect = function()
+                local r = lib.callback.await('spc_leisure:lodgeBuy', false, key)
+                if r and r.ok then notify('Comprado.', 'success') else notify(r and r.error or 'Não deu.', 'error') end
+            end }
+    end
+    opts[#opts + 1] = { title = 'Vender carne e couro', icon = 'hand-holding-dollar', description = ('Até %s por dia'):format(brl(L.HUNT_SALE_DAY_MAX)), onSelect = function()
+        local r = lib.callback.await('spc_leisure:lodgeSell', false)
+        if r and r.ok then notify(('Vendido: %s no banco.'):format(brl(r.cents)), 'success') else notify(r and r.error or 'Não deu.', 'error') end
+    end }
+    lib.registerContext({ id = 'spc_leisure_lodge', title = 'Loja de Caça', options = opts })
+    lib.showContext('spc_leisure_lodge')
+end
+
+CreateThread(function()
+    local p = L.LODGE
+    local m = joaat('ig_hunter')
+    lib.requestModel(m)
+    local ped = CreatePed(4, m, p.x, p.y, p.z - 1.0, p.h, false, true)
+    SetEntityInvincible(ped, true); FreezeEntityPosition(ped, true); SetBlockingOfNonTemporaryEvents(ped, true)
+    SetModelAsNoLongerNeeded(m)
+    exports.ox_target:addLocalEntity(ped, { { name = 'spc_leisure_lodge', icon = 'fa-solid fa-paw', label = 'Loja de Caça', distance = 2.5, onSelect = lodgeMenu } })
+    local b = AddBlipForCoord(p.x, p.y, p.z)
+    SetBlipSprite(b, 141); SetBlipColour(b, 21); SetBlipScale(b, 0.8); SetBlipAsShortRange(b, true)
+    BeginTextCommandSetBlipName('STRING'); AddTextComponentSubstringPlayerName('Loja de Caça'); EndTextCommandSetBlipName(b)
+    local z = AddBlipForRadius(L.HUNT_ZONE.x, L.HUNT_ZONE.y, L.HUNT_ZONE.z, L.HUNT_ZONE.r)
+    SetBlipColour(z, 21); SetBlipAlpha(z, 60)
+end)
+
+-- animais aparecem perto de quem está na área de caça (entidades de rede, para o servidor conferir)
+local animals = {}
+CreateThread(function()
+    while true do
+        Wait(5000)
+        local me = GetEntityCoords(cache.ped)
+        for i = #animals, 1, -1 do
+            local a = animals[i]
+            if not DoesEntityExist(a) or #(GetEntityCoords(a) - me) > 300.0 then
+                if DoesEntityExist(a) and not IsEntityDead(a) then DeleteEntity(a) else SetEntityAsNoLongerNeeded(a) end
+                table.remove(animals, i)
+            end
+        end
+        local alive = 0
+        for _, a in ipairs(animals) do if not IsEntityDead(a) then alive = alive + 1 end end
+        if L.inHunt(me) and not IsPedInAnyVehicle(cache.ped, false) and alive < L.HUNT_MAX_ANIMALS then
+            local ang = math.random() * 2 * math.pi
+            local d = math.random(70, 140)
+            local x, y = me.x + math.cos(ang) * d, me.y + math.sin(ang) * d
+            local ok, gz = GetGroundZFor_3dCoord(x, y, me.z + 80.0, false)
+            if ok and L.inHunt({ x = x, y = y, z = gz }) then
+                local name = L.rollAnimal(math.random)
+                local m = joaat(name)
+                lib.requestModel(m)
+                local a = CreatePed(28, m, x, y, gz, math.random(0, 359) + 0.0, true, true)
+                SetModelAsNoLongerNeeded(m)
+                if a ~= 0 then
+                    TaskWanderStandard(a, 10.0, 10)
+                    animals[#animals + 1] = a
+                end
+            end
+        end
+    end
+end)
+
+local animalModels = {}
+for name in pairs(L.ANIMALS) do animalModels[#animalModels + 1] = name end
+exports.ox_target:addModel(animalModels, { {
+    name = 'spc_leisure_skin', icon = 'fa-solid fa-paw', label = 'Esfolar', distance = 2.0,
+    canInteract = function(ent) return IsEntityDead(ent) end,
+    onSelect = function(data)
+        if busy then return end
+        local ent = data.entity
+        if not NetworkGetEntityIsNetworked(ent) then return notify('Esse animal não vale.', 'error') end
+        busy = true
+        local done = lib.progressBar({ duration = 6000, label = 'Esfolando...', canCancel = true,
+            disable = { move = true, car = true, combat = true }, anim = { dict = 'amb@medic@standing@kneel@base', clip = 'base', flag = 1 } })
+        if done then
+            local r = lib.callback.await('spc_leisure:harvest', false, NetworkGetNetworkIdFromEntity(ent))
+            if r and r.ok then notify(('%s: carne e couro na mochila.'):format(r.label), 'success') else notify(r and r.error or 'Não deu.', 'error') end
+        end
+        busy = false
+    end,
+} })
+
+AddEventHandler('onResourceStop', function(res)
+    if res ~= GetCurrentResourceName() then return end
+    for _, a in ipairs(animals) do if DoesEntityExist(a) then DeleteEntity(a) end end
+end)
