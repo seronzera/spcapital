@@ -12,6 +12,7 @@ from mathutils import Vector, Matrix, Quaternion
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from lib import Builder, write_dds, text_mesh   # noqa: E402
+import gta_props as GP                            # noqa: E402
 import textures as T                              # noqa: E402
 
 ARGS = sys.argv[sys.argv.index('--') + 1:]
@@ -91,6 +92,7 @@ G = Builder()     # visual
 C = Builder()     # colisão (chaves = nomes de material de colisão)
 for k, v in TEX.items(): G.tiles[k] = v[2]
 LIGHTS = []
+PROPS = []        # props do GTA: (nome, posição local, yaw local)
 
 
 @contextmanager
@@ -250,77 +252,65 @@ def door_frame_x(y, x0, x1, z0, h=2.3, t=0.2, plate=None, facing=-1):
         text(plate, (x0 + x1) / 2, y + off + 0.015 * facing, z0 + h + 0.23, 0.14, 'sign_white', rz=0 if facing < 0 else 180, depth=0.004)
 
 
+DOOR = 'apa_p_mp_door_04'                  # porta do GTA: 1,12 m x 2,20 m, dobradiça na origem
+DH = round(GP.BB[DOOR][1][2] - GP.BB[DOOR][0][2] + 0.02, 3)   # altura do vão das portas
+
+
+def door_y(x, y0, y1, z0, double=False):
+    """Porta(s) de verdade do GTA (abrem com o empurrão) num vão de parede ao longo de Y."""
+    if double:
+        prop(DOOR, x, y0, z0, 90); prop(DOOR, x, y1, z0, -90)
+    else:
+        prop(DOOR, x, y0 - 0.01, z0, 90)
+
+
 # ------------------------------------------------------------------ mobília (de frente para -Y)
+def prop(name, x=0.0, y=0.0, z=0.0, rz=0.0):
+    """Coloca um prop do próprio GTA (entidade no ymap, com colisão e física do jogo).
+    (x, y, z) local; z = base do objeto (corrige props com a origem acima da base)."""
+    m = G.xf[-1]
+    p = m @ Vector((x, y, z - GP.BB[name][0][2]))
+    yaw = math.atan2(m[1][0], m[0][0]) + math.radians(rz)
+    PROPS.append((name, p.copy(), yaw))
+
+
+def back_y(name, back=0.0):
+    """y da origem para o fundo do prop (lado +Y) ficar em y=back."""
+    return back - GP.BB[name][1][1]
+
+
 def sofa(w=2.2, d=0.9, mk='fabric'):
-    box(-w / 2, -d / 2, 0, w / 2, d / 2, 0.40, mk, 'CARPET_SOLID')
-    box(-w / 2, d / 2 - 0.22, 0.40, w / 2, d / 2, 0.88, mk, 'CARPET_SOLID')
-    for sx in (-1, 1):
-        G.box(sx * w / 2 - (0.16 if sx > 0 else 0), -d / 2, 0.40, sx * w / 2 + (0.16 if sx < 0 else 0), d / 2 - 0.22, 0.62, mk)
-    n = max(1, round((w - 0.32) / 0.75))
-    cw = (w - 0.32) / n
-    for i in range(n):
-        x0 = -w / 2 + 0.16 + i * cw
-        G.box(x0 + 0.01, -d / 2 + 0.02, 0.40, x0 + cw - 0.01, d / 2 - 0.24, 0.50, mk)
-        G.box(x0 + 0.04, d / 2 - 0.36, 0.50, x0 + cw - 0.04, d / 2 - 0.22, 0.82, mk)
-    for sx in (-1, 1):
-        for sy in (-1, 1):
-            G.box(sx * (w / 2 - 0.08) - 0.03, sy * (d / 2 - 0.08) - 0.03, -0.0, sx * (w / 2 - 0.08) + 0.03, sy * (d / 2 - 0.08) + 0.03, 0.02, 'black')
+    n = 'ex_mp_h_off_sofa_02' if mk == 'leather' else 'ex_mp_h_off_sofa_01'
+    prop(n, 0, back_y(n, d / 2))
 
 
 def armchair(mk='leather'):
-    sofa(0.95, 0.85, mk)
+    n = 'ex_mp_h_off_easychair_01'
+    prop(n, 0, back_y(n, 0.42))
 
 
 def coffee_table(w=1.2, d=0.6, h=0.4):
-    box(-w / 2, -d / 2, h - 0.04, w / 2, d / 2, h, 'oak', 'WOOD_SOLID_POLISHED')
-    G.box(-w / 2 + 0.05, -d / 2 + 0.05, 0, -w / 2 + 0.09, d / 2 - 0.05, h - 0.04, 'steel')
-    G.box(w / 2 - 0.09, -d / 2 + 0.05, 0, w / 2 - 0.05, d / 2 - 0.05, h - 0.04, 'steel')
-    G.box(-w / 2 + 0.1, -0.12, h - 0.03, -w / 2 + 0.35, 0.12, h + 0.02, 'art2')   # revistas
-    C.box(-w / 2, -d / 2, 0, w / 2, d / 2, h, 'WOOD_SOLID_POLISHED')
+    prop('ex_mp_h_tab_coffee_08', 0, 0, 0, 90 if d > w else 0)
 
 
 def round_table(r=0.45, h=0.74):
-    G.cyl(0, 0, h - 0.04, h, r, 'oak', seg=20)
-    G.cyl(0, 0, h - 0.06, h - 0.04, r, 'oak', seg=20, top=False, bottom=True)
-    G.cyl(0, 0, 0.02, h - 0.06, 0.04, 'steel', seg=8)
-    G.cyl(0, 0, 0, 0.02, 0.28, 'steel', seg=12)
-    C.box(-r * 0.7, -r * 0.7, 0, r * 0.7, r * 0.7, h, 'WOOD_SOLID_POLISHED')
+    prop('prop_table_07')
 
 
 def chair(mk='fabric2'):
-    G.box(-0.22, -0.22, 0.44, 0.22, 0.22, 0.5, mk)
-    G.box(-0.22, 0.18, 0.5, 0.22, 0.23, 0.92, mk)
-    for sx in (-1, 1):
-        for sy in (-1, 1):
-            G.box(sx * 0.19 - 0.015, sy * 0.19 - 0.015, 0, sx * 0.19 + 0.015, sy * 0.19 + 0.015, 0.44, 'steel')
+    prop('ex_mp_h_din_chair_12' if mk == 'leather' else 'ex_mp_h_din_chair_08')
 
 
 def office_chair(mk='black'):
-    for a in range(5):
-        ang = 2 * math.pi * a / 5
-        G.beam((0, 0, 0.06), (0.3 * math.cos(ang), 0.3 * math.sin(ang), 0.04), 0.02, 'steel', seg=4)
-        G.cyl(0.3 * math.cos(ang), 0.3 * math.sin(ang), 0, 0.05, 0.03, 'rubber', seg=6)
-    G.cyl(0, 0, 0.06, 0.44, 0.03, 'metal', seg=8)
-    G.box(-0.25, -0.24, 0.44, 0.25, 0.24, 0.52, mk)
-    G.box(-0.23, 0.2, 0.55, 0.23, 0.26, 1.05, mk)
-    G.box(-0.02, 0.22, 0.48, 0.02, 0.26, 0.56, 'steel')
+    prop('ex_prop_offchair_exec_04' if mk == 'leather' else 'ex_prop_offchair_exec_01')
 
 
 def plant_tall(h=1.9):
-    G.cyl(0, 0, 0, 0.55, 0.26, 'pot', seg=14, top=False)
-    G.cyl(0, 0, 0.5, 0.52, 0.24, 'soil', seg=14)
-    G.cyl(0, 0, 0.5, h * 0.7, 0.03, 'walnut', seg=6)
-    rnd = random.Random(int(h * 100))
-    for i in range(5):
-        a = rnd.random() * 6.28; rr = 0.12 + rnd.random() * 0.12
-        G.blob(rr * math.cos(a), rr * math.sin(a), h * (0.62 + 0.08 * i), 0.32, 0.32, 0.26, 'leaves', seg=7, rings=4)
-    C.box(-0.26, -0.26, 0, 0.26, 0.26, 0.55, 'CONCRETE')
+    prop('ex_mp_h_acc_plant_tall_01' if h >= 1.95 else 'prop_plant_int_02a', 0, 0, 0, (h * 997) % 360)
 
 
 def plant_small():
-    G.cyl(0, 0, 0, 0.36, 0.18, 'pot', seg=12, top=False)
-    G.cyl(0, 0, 0.34, 0.35, 0.17, 'soil', seg=12)
-    G.blob(0, 0, 0.55, 0.26, 0.26, 0.26, 'leaves', seg=8, rings=5)
+    prop('ex_mp_h_acc_vase_flowers_02')
 
 
 def planter(w, d, h=0.55):
@@ -331,70 +321,56 @@ def planter(w, d, h=0.55):
         G.blob(-w / 2 + 0.3 + i * 0.6, 0, h + 0.4, 0.3, d / 2 - 0.05, 0.2, 'leaves', seg=6, rings=3)
 
 
+DESK_TOP = GP.BB['prop_office_desk_01'][1][2] - GP.BB['prop_office_desk_01'][0][2]
+
+
+def workstation(x, y, rz=0):
+    """Monitor + teclado de verdade sobre um tampo (z local = altura do tampo); usuário do lado -Y."""
+    with at(x, y, 0, rz):
+        prop('ex_prop_monitor_01_ex', 0, 0.12)
+        prop('prop_keyboard_01a', 0, -0.22)
+
+
 def desk(w=1.6, d=0.75, mon=1):
-    box(-w / 2, -d / 2, 0.72, w / 2, d / 2, 0.76, 'oak', 'WOOD_SOLID_POLISHED')
-    G.box(-w / 2, -d / 2 + 0.05, 0, -w / 2 + 0.04, d / 2 - 0.05, 0.72, 'dark')
-    G.box(w / 2 - 0.04, -d / 2 + 0.05, 0, w / 2, d / 2 - 0.05, 0.72, 'dark')
-    G.box(-w / 2 + 0.04, d / 2 - 0.1, 0.3, w / 2 - 0.04, d / 2 - 0.07, 0.72, 'dark')
-    C.box(-w / 2, -d / 2, 0, w / 2, d / 2, 0.76, 'WOOD_SOLID_POLISHED')
-    for i in range(mon):
-        mx = (i - (mon - 1) / 2) * 0.62
-        G.box(mx - 0.03, d / 2 - 0.2, 0.76, mx + 0.03, d / 2 - 0.16, 0.95, 'steel')
-        G.box(mx - 0.28, d / 2 - 0.2, 0.95, mx + 0.28, d / 2 - 0.16, 1.27, 'black')
-        G.quad_uv([(mx - 0.26, d / 2 - 0.205, 0.97), (mx + 0.26, d / 2 - 0.205, 0.97), (mx + 0.26, d / 2 - 0.205, 1.25), (mx - 0.26, d / 2 - 0.205, 1.25)], 'screen2')
-        G.box(mx - 0.22, d / 2 - 0.45, 0.76, mx + 0.22, d / 2 - 0.3, 0.78, 'black')
+    """Mesa de escritório do GTA com monitor e teclado; quem trabalha senta do lado -Y."""
+    prop('prop_office_desk_01')
+    with at(0, 0, DESK_TOP):
+        workstation(0, 0.05)
 
 
 def tv(w=1.6, h=0.9, mk='screen'):
-    """TV de parede: o fundo encosta em y=0, a tela fica virada para -Y."""
-    G.box(-w / 2, -0.06, 0, w / 2, 0, h, 'black')
-    G.quad_uv([(-w / 2 + 0.03, -0.062, 0.03), (w / 2 - 0.03, -0.062, 0.03), (w / 2 - 0.03, -0.062, h - 0.03), (-w / 2 + 0.03, -0.062, h - 0.03)], mk)
+    """TV de parede do GTA: o fundo encosta em y=0, a tela fica virada para -Y; z = borda de baixo."""
+    n = 'ex_prop_ex_tv_flat_01'
+    prop(n, 0, back_y(n))
 
 
 def frame(w, h, mk):
-    G.box(-w / 2, -0.04, 0, w / 2, 0, h, 'black')
-    G.quad_uv([(-w / 2 + 0.05, -0.042, 0.05), (w / 2 - 0.05, -0.042, 0.05), (w / 2 - 0.05, -0.042, h - 0.05), (-w / 2 + 0.05, -0.042, h - 0.05)], mk)
+    if mk == 'board':          # quadro branco (procedural)
+        G.box(-w / 2, -0.04, 0, w / 2, 0, h, 'black')
+        G.quad_uv([(-w / 2 + 0.05, -0.042, 0.05), (w / 2 - 0.05, -0.042, 0.05), (w / 2 - 0.05, -0.042, h - 0.05), (-w / 2 + 0.05, -0.042, h - 0.05)], mk)
+        return
+    n = 'ex_mp_h_acc_artwalll_02' if w >= 2.2 else ('ex_mp_h_acc_artwallm_03' if mk == 'art3' else 'ex_mp_h_acc_artwallm_02')
+    bb = GP.BB[n]
+    prop(n, 0, -0.005, h / 2 - (bb[1][2] - bb[0][2]) / 2)
 
 
-def shelf_unit(w=1.8, h=2.2, d=0.5, boxes=True):
-    for sx in (-1, 1):
-        G.box(sx * w / 2 - 0.03, -d / 2, 0, sx * w / 2 + 0.03, d / 2, h, 'steel')
-    rnd = random.Random(int(w * 37 + h))
-    levels = [0.1, 0.65, 1.2, 1.75]
-    for z in levels:
-        G.box(-w / 2, -d / 2, z, w / 2, d / 2, z + 0.03, 'metal')
-        if boxes:
-            x = -w / 2 + 0.05
-            while x < w / 2 - 0.35:
-                bw = 0.3 + rnd.random() * 0.15; bh = 0.25 + rnd.random() * 0.2
-                G.box(x, -d / 2 + 0.05, z + 0.03, x + bw, d / 2 - 0.05, z + 0.03 + bh, 'cardboard')
-                x += bw + 0.04
-    C.box(-w / 2, -d / 2, 0, w / 2, d / 2, h, 'METAL_SOLID_MEDIUM')
+def rug(x, y, rz=0):
+    prop('ex_mp_h_acc_rugwoolm_04', x, y, 0.003, rz)
 
 
 def bookshelf(w=1.6, h=2.1, d=0.38):
-    box(-w / 2, -d / 2, 0, w / 2, d / 2, h, {'-y': 'walnut', 'all': 'walnut'}, 'WOOD_SOLID_POLISHED')
-    for i in range(4):
-        z = 0.15 + i * 0.48
-        G.quad_uv([(-w / 2 + 0.05, -d / 2 - 0.005, z), (w / 2 - 0.05, -d / 2 - 0.005, z), (w / 2 - 0.05, -d / 2 - 0.005, z + 0.4), (-w / 2 + 0.05, -d / 2 - 0.005, z + 0.4)], 'books')
+    n = 'apa_mp_h_str_shelffloorm_02'
+    prop(n, 0, back_y(n, d / 2))
 
 
 def lockers(n=6):
-    w = 0.45 * n
-    box(-w / 2, -0.25, 0, w / 2, 0.25, 1.9, 'metal', 'METAL_SOLID_MEDIUM')
-    for i in range(n + 1):
-        x = -w / 2 + i * 0.45
-        G.box(x - 0.008, -0.258, 0.02, x + 0.008, -0.25, 1.88, 'steel')
-    for i in range(n):
-        x = -w / 2 + i * 0.45 + 0.36
-        G.box(x, -0.27, 1.0, x + 0.03, -0.25, 1.15, 'black')
+    k = max(1, round(0.45 * n / 1.04))
+    for i in range(k):
+        prop('ch_prop_ch_service_locker_02a', (i - (k - 1) / 2) * 1.05, 0.25)
 
 
 def toilet():
-    G.box(-0.19, -0.32, 0, 0.19, 0.28, 0.42, 'white')
-    G.box(-0.21, -0.34, 0.42, 0.21, 0.28, 0.45, 'white')
-    G.box(-0.22, 0.2, 0.42, 0.22, 0.38, 0.85, 'white')
-    C.box(-0.22, -0.34, 0, 0.22, 0.38, 0.45, 'CONCRETE')
+    prop('prop_toilet_01', 0, back_y('prop_toilet_01', 0.38))
 
 
 def stall_row(n, depth=1.5, w=1.0, h=2.0):
@@ -405,7 +381,6 @@ def stall_row(n, depth=1.5, w=1.0, h=2.0):
     for i in range(n):
         with at(i * w + w / 2, -0.05, 0, 180):
             toilet()
-        G.box(i * w + 0.05, -depth - 0.02, 0.15, i * w + 0.12, -depth + 0.02, h, 'dark')   # porta aberta (batente)
 
 
 def sink_counter(w=2.2):
@@ -425,44 +400,31 @@ def sink_counter(w=2.2):
 def kitchen(w=3.0):
     box(-w / 2, -0.3, 0, w / 2, 0.3, 0.88, {'-y': 'oak', 'all': 'oak'}, 'WOOD_SOLID_POLISHED')
     G.box(-w / 2 - 0.02, -0.32, 0.88, w / 2 + 0.02, 0.32, 0.92, 'dark')
+    C.box(-w / 2 - 0.02, -0.32, 0.88, w / 2 + 0.02, 0.32, 0.92, 'WOOD_SOLID_POLISHED')
     for i in range(int(w / 0.6)):
         x = -w / 2 + 0.3 + i * 0.6
         G.box(x - 0.15, -0.31, 0.75, x + 0.15, -0.3, 0.78, 'metal')
     G.box(-0.3, -0.18, 0.92, 0.2, 0.18, 0.93, 'metal')
     G.cyl(0.0, 0.22, 0.92, 1.2, 0.015, 'metal', seg=6)
     G.box(-w / 2, 0.0, 1.5, w / 2, 0.35, 2.2, {'-y': 'oak', 'all': 'oak'})
-    # cafeteira
-    G.box(w / 2 - 0.55, -0.1, 0.92, w / 2 - 0.2, 0.25, 1.35, 'black')
-    G.box(w / 2 - 0.5, -0.11, 1.15, w / 2 - 0.25, -0.1, 1.3, 'metal')
-    G.box(w / 2 - 0.42, -0.115, 1.25, w / 2 - 0.33, -0.11, 1.28, 'led_white')
-    # micro-ondas
-    G.box(-w / 2 + 0.15, -0.05, 0.92, -w / 2 + 0.65, 0.28, 1.2, 'steel')
+    prop('ex_mp_h_acc_coffeemachine_01', w / 2 - 0.4, 0.05, 0.92)
+    prop('prop_microwave_1', -w / 2 + 0.45, 0.02, 0.92)
 
 
 def fridge():
-    box(-0.35, -0.35, 0, 0.35, 0.35, 1.9, 'metal', 'METAL_SOLID_MEDIUM')
-    G.box(-0.3, -0.37, 1.1, -0.27, -0.35, 1.6, 'steel'); G.box(-0.3, -0.37, 0.4, -0.27, -0.35, 1.0, 'steel')
-    G.box(-0.35, -0.36, 1.18, 0.35, -0.35, 1.2, 'steel')
+    prop('prop_fridge_03')
 
 
 def water_cooler():
-    G.box(-0.17, -0.17, 0, 0.17, 0.17, 1.0, 'white')
-    G.cyl(0, 0, 1.0, 1.42, 0.14, 'glass', seg=12)
-    G.box(-0.06, -0.18, 0.8, 0.06, -0.17, 0.86, 'metal')
+    prop('prop_watercooler')
 
 
 def filing_cabinet():
-    box(-0.25, -0.3, 0, 0.25, 0.3, 1.3, 'metal', 'METAL_SOLID_MEDIUM')
-    for i in range(4):
-        z = 0.08 + i * 0.31
-        G.box(-0.23, -0.305, z, 0.23, -0.3, z + 0.27, 'steel')
-        G.box(-0.08, -0.32, z + 0.2, 0.08, -0.3, z + 0.22, 'metal')
+    prop('prop_cabinet_01')
 
 
 def safe_box():
-    box(-0.35, -0.35, 0, 0.35, 0.35, 0.9, 'steel', 'METAL_SOLID_MEDIUM')
-    G.beam((0.1, -0.36, 0.55), (0.1, -0.4, 0.55), 0.07, 'metal', seg=10)
-    G.box(-0.2, -0.37, 0.4, -0.17, -0.35, 0.7, 'metal')
+    prop('prop_ld_int_safe_01')
 
 
 def kiosk():
@@ -472,28 +434,28 @@ def kiosk():
 
 
 def brochure_rack():
-    G.box(-0.35, -0.12, 0, 0.35, 0.12, 1.5, 'steel')
+    box(-0.35, -0.12, 0, 0.35, 0.12, 1.5, 'steel', 'METAL_SOLID_MEDIUM')
     for i in range(4):
         z = 0.35 + i * 0.3
         G.box(-0.32, -0.2, z, 0.32, -0.12, z + 0.25, 'art' + str(1 + i % 3))
 
 
+def shelf_unit(w=1.8, h=2.2, d=0.5, boxes=True):
+    n = 'prop_shelves_01'
+    prop(n, 0, back_y(n, d / 2))
+
+
 def tires(n=4):
-    for i in range(n):
-        G.cyl(0, 0, i * 0.22, i * 0.22 + 0.21, 0.33, 'rubber', seg=14)
-        G.cyl(0, 0, i * 0.22 + 0.21, i * 0.22 + 0.215, 0.18, 'black', seg=12)
-    C.box(-0.33, -0.33, 0, 0.33, 0.33, n * 0.22, 'RUBBER' if False else 'CONCRETE')
+    prop('prop_offroad_tyres02', 0, 0, 0, n * 40)
 
 
 def cone():
-    G.box(-0.18, -0.18, 0, 0.18, 0.18, 0.03, 'orange')
-    G.cyl(0, 0, 0.03, 0.7, 0.13, 'orange', seg=10, r1=0.02)
+    prop('prop_roadcone01a')
 
 
 def pendant(x, y, zc, drop=1.2, mk='black'):
-    G.cyl(x, y, zc - drop, zc, 0.006, 'black', seg=4, top=False)
-    G.cyl(x, y, zc - drop - 0.25, zc - drop, 0.25, mk, seg=16, r1=0.06, top=True, bottom=False)
-    G.blob(x, y, zc - drop - 0.2, 0.07, 0.07, 0.07, 'led_white', seg=6, rings=4)
+    n = 'ex_mp_h_lit_lightpendant_01'
+    prop(n, x, y, zc + GP.BB[n][0][2])
 
 
 def ceiling_panels(x0, y0, x1, y1, z, nx, ny, w=1.2, d=0.3):
@@ -503,13 +465,17 @@ def ceiling_panels(x0, y0, x1, y1, z, nx, ny, w=1.2, d=0.3):
             ceil_q(cx - w / 2, cy - d / 2, cx + w / 2, cy + d / 2, z - 0.005, 'led_white')
 
 
-def bench():
+def bench_concrete():
     box(-0.9, -0.25, 0.0, -0.75, 0.25, 0.42, 'concrete', 'CONCRETE')
     box(0.75, -0.25, 0.0, 0.9, 0.25, 0.42, 'concrete', 'CONCRETE')
     for i in range(5):
         y = -0.22 + i * 0.11
         G.box(-1.0, y, 0.42, 1.0, y + 0.08, 0.46, 'oak')
     C.box(-1.0, -0.25, 0, 1.0, 0.25, 0.46, 'WOOD_SOLID_POLISHED')
+
+
+def bench():
+    prop('prop_bench_01a')
 
 
 def bollard():
@@ -593,30 +559,34 @@ win_lobby = [(-25.4, -21.4, 0.7, 3.9), (-20.4, -16.4, 0.7, 3.9), (-15.4, -11.4, 
 wall_y(Y0, Y1, -XW + 0.15, FG, CG, 0.3, EXT, INT, win_lobby + [
     (1.0, 5.0, 1.0, 2.6), (10.5, 14.5, 1.0, 2.6), (18.2, 20.6, 1.9, 2.6), (22.6, 25.0, 1.9, 2.6)])
 wall_y(Y0, Y1, XW - 0.15, FG, CG, 0.3, INT, EXT, [
-    (-25.4, -21.4, 0.7, 3.9), (-20.4, -16.4, 0.7, 3.9), (-15.4, -12.0, 0.7, 3.9), (-11.2, -9.6, FG, 2.7),
-    (-8.8, -4.4, 0.7, 3.9), (0.0, 3.0, 1.0, 2.6), (4.0, 5.4, FG, 2.5), (10.5, 14.5, 1.0, 2.6), (19.0, 22.0, 1.9, 2.6)])
+    (-25.4, -21.4, 0.7, 3.9), (-20.4, -16.4, 0.7, 3.9), (-15.4, -12.0, 0.7, 3.9), (-11.52, -9.28, FG, FG + DH),
+    (-8.8, -4.4, 0.7, 3.9), (0.0, 3.0, 1.0, 2.6), (4.14, 5.26, FG, FG + DH), (10.5, 14.5, 1.0, 2.6), (19.0, 22.0, 1.9, 2.6)])
 wall_x(-XW, XW, Y1 - 0.15, FG, CG, 0.3, INT, EXT)
 curtain_x(-XW, XW, Y0 + 0.1, FG, CG, door=(-1.6, 1.6, 2.9))
 # porta lateral (salão → estacionamento) e porta da vistoria: batentes
-door_frame_y(XW - 0.15, -11.2, -9.6, FG, h=2.5, t=0.3)
-door_frame_y(XW - 0.15, 4.0, 5.4, FG, h=2.3, t=0.3)
-G.box(XW, -11.4, 2.75, XW + 1.4, -9.4, 2.85, 'steel')            # marquise da porta lateral
+door_frame_y(XW - 0.15, -11.52, -9.28, FG, h=DH, t=0.3)
+door_frame_y(XW - 0.15, 4.14, 5.26, FG, h=DH, t=0.3)
+door_y(XW - 0.15, -11.52, -9.28, FG, double=True)
+door_y(XW - 0.15, 4.14, 5.26, FG)
+G.box(XW, -11.8, 2.75, XW + 1.4, -9.0, 2.85, 'steel')            # marquise da porta lateral
 G.box(XW, 3.8, 2.55, XW + 1.2, 5.6, 2.65, 'steel')
-G.box(XW + 0.01, -11.4, 2.72, XW + 1.4, -9.4, 2.75, 'led_white')
+G.box(XW + 0.01, -11.8, 2.72, XW + 1.4, -9.0, 2.75, 'led_white')
 
 # ---------- paredes internas do térreo
-wall_x(-XW + 0.3, XW - 0.3, -2.0, FG, CG, 0.2, 'walnut', INT, [(-1.4, 1.4, FG, 2.8)], glass=False)
+wall_x(-XW + 0.3, XW - 0.3, -2.0, FG, CG, 0.2, 'walnut', INT, [(-1.4, 1.4, FG, FG + 2.8)], glass=False)
 wall_y(-2.0, Y1 - 0.3, -1.4, FG, CG, 0.15, INT, INT, [
-    (1.5, 2.6, FG, 2.3), (3.2, 7.5, 1.0, 2.4), (11.0, 12.1, FG, 2.3), (12.7, 16.3, 1.0, 2.4), (18.0, 19.1, FG, 2.3), (21.9, 23.0, FG, 2.3)])
-wall_y(-2.0, Y1 - 0.3, 1.4, FG, CG, 0.15, INT, INT, [(1.5, 2.6, FG, 2.3), (11.0, 12.1, FG, 2.3), (18.0, 19.1, FG, 2.3)])
+    (1.5, 2.6, FG, FG + DH), (3.2, 7.5, 1.0, 2.4), (11.0, 12.1, FG, FG + DH), (12.7, 16.3, 1.0, 2.4), (18.0, 19.1, FG, FG + DH), (21.9, 23.0, FG, FG + DH)])
+wall_y(-2.0, Y1 - 0.3, 1.4, FG, CG, 0.15, INT, INT, [(1.5, 2.6, FG, FG + DH), (11.0, 12.1, FG, FG + DH), (18.0, 19.1, FG, FG + DH)])
 for y in (8.5, 17.0):
     wall_x(-XW + 0.3, -1.475, y, FG, CG, 0.15, INT, INT)
     wall_x(1.475, XW - 0.3, y, FG, CG, 0.15, INT, INT)
 wall_x(-XW + 0.3, -1.475, 21.5, FG, CG, 0.15, 'bath', 'bath')
 for y0, y1, plate in ((1.5, 2.6, 'CONTRATOS 1'), (11.0, 12.1, 'CONTRATOS 2'), (18.0, 19.1, 'SANITÁRIO MASC.'), (21.9, 23.0, 'SANITÁRIO FEM.')):
-    door_frame_y(-1.4, y0, y1, FG, t=0.15, plate=plate, facing=1)
+    door_frame_y(-1.4, y0, y1, FG, h=DH, t=0.15, plate=plate, facing=1)
+    door_y(-1.4, y0, y1, FG)
 for y0, y1, plate in ((1.5, 2.6, 'VISTORIA E CHAVES'), (11.0, 12.1, 'COPA'), (18.0, 19.1, 'DEPÓSITO')):
-    door_frame_y(1.4, y0, y1, FG, t=0.15, plate=plate, facing=-1)
+    door_frame_y(1.4, y0, y1, FG, h=DH, t=0.15, plate=plate, facing=-1)
+    door_y(1.4, y0, y1, FG)
 door_frame_x(-2.0, -1.4, 1.4, FG, h=2.8, t=0.2)
 
 # poço do elevador (atravessa os dois andares)
@@ -652,15 +622,14 @@ with at(0, -6.0, FG):
     G.box(-3.8, -0.46, 0.04, 3.8, -0.45, 0.1, 'led_yellow')
     text('LOCADORA CAPITAL', 0, -0.47, 0.45, 0.24, 'sign_yellow', depth=0.008)
     G.box(-3.6, 0.45, 0.72, 3.6, 1.1, 0.76, 'oak')                 # bancada de trabalho
-    for mx in (-2.4, 0, 2.4):
-        G.box(mx - 0.03, 0.85, 0.76, mx + 0.03, 0.9, 0.95, 'steel')
-        G.box(mx - 0.28, 0.85, 0.95, mx + 0.28, 0.9, 1.27, 'black')
-        G.quad_uv([(mx + 0.26, 0.845, 0.97), (mx - 0.26, 0.845, 0.97), (mx - 0.26, 0.845, 1.25), (mx + 0.26, 0.845, 1.25)], 'screen2')
+    C.box(-3.6, 0.45, 0, 3.6, 1.1, 0.76, 'WOOD_SOLID_POLISHED')
+    with at(0, 0, 0.76):
+        for mx in (-2.4, 0, 2.4):
+            workstation(mx, 0.75, 180)
     for mx in (-2.4, 2.4):
         with at(mx, 1.5, 0, 0):
             office_chair()
     G.box(-3.4, -0.5, 1.1, -3.0, -0.2, 1.12, 'art1')
-    G.box(3.1, -0.4, 1.1, 3.4, -0.1, 1.35, 'black')                # máquina de cartão
 # parede de destaque atrás do balcão
 text('LOCADORA', 0, -2.12, 3.25, 0.55, 'sign_white', depth=0.03)
 text('CAPITAL', 0, -2.12, 2.85, 0.34, 'sign_yellow', depth=0.03)
@@ -679,7 +648,8 @@ for sy in (-22.0, -12.0):
         armchair()
     with at(-6.0, sy + 2.2, FG, 0):
         armchair()
-    G.box(-7.6, sy - 1.6, FG, -4.4, sy + 1.6, FG + 0.012, 'carpet')
+    with at(0, 0, FG):
+        rug(-6.0, sy)
     with at(-7.68, sy, FG + 1.6, 90):
         frame(2.0, 1.1, 'art1' if sy < -15 else 'art3')
     light(-6.5, sy, CG - 0.4, (1.0, 0.9, 0.75), 2.5, 6.0)
@@ -708,17 +678,14 @@ G.box(-1.5, -25.85, FG, 1.5, -23.8, FG + 0.012, 'black')
 for ry0, ry1, art in ((-2.0, 8.5, 'art2'), (8.5, 17.0, 'art1')):
     cy = (ry0 + ry1) / 2
     with at(-4.0, cy + 0.6, FG):
-        G.box(-1.0, -0.6, 0.72, 1.4, 0.6, 0.76, 'oak'); C.box(-1.0, -0.6, 0, 1.4, 0.6, 0.76, 'WOOD_SOLID_POLISHED')
-        G.box(-0.9, -0.4, 0, 1.3, 0.4, 0.72, 'dark')
-        G.box(0.5, -0.1, 0.76, 0.9, 0.2, 0.78, 'white')              # contrato
-        G.box(-0.2, -0.3, 0.76, -0.17, 0.3, 0.77, 'black')
+        with at(0.2, 0, 0, 180):
+            desk()
+        G.box(0.6, -0.25, DESK_TOP, 0.9, 0.05, DESK_TOP + 0.01, 'white')     # contrato
         for sx in (-0.5, 0.6):
             with at(sx, -1.0, 0, 180):
                 chair('leather')
         with at(0.2, 1.05, 0, 0):
             office_chair()
-        G.box(-0.25, 0.25, 0.76, 0.25, 0.45, 1.06, 'black')
-        G.quad_uv([(0.23, 0.245, 0.78), (-0.23, 0.245, 0.78), (-0.23, 0.245, 1.04), (0.23, 0.245, 1.04)], 'screen2')
     with at(-7.68, cy, FG + 1.5, 90):
         frame(2.2, 1.2, art)
     with at(-7.2, ry0 + 0.6, FG):
@@ -727,7 +694,8 @@ for ry0, ry1, art in ((-2.0, 8.5, 'art2'), (8.5, 17.0, 'art1')):
         filing_cabinet()
     ceiling_panels(-7.0, ry0 + 1, -2.0, ry1 - 1, CG, 2, 2)
     light(-4.5, cy, CG - 0.3, (1.0, 0.94, 0.85), 3.0, 7.0)
-    G.box(-6.2, cy - 1.2, FG, -2.4, cy + 2.6, FG + 0.01, 'fabric2')
+    with at(0, 0, FG):
+        rug(-4.3, cy + 0.6)
 
 # ---------- sanitários do térreo (cabines na parede externa, pias na parede do corredor)
 for ry0, ry1, sink_y in ((17.0, 21.5, 20.35), (21.5, Y1 - 0.3, 24.4)):
@@ -773,7 +741,7 @@ with at(7.2, 15.9, FG, -90):
 with at(4.5, 11.8, FG):
     round_table(0.55)
     for a in range(4):
-        with at(0.85 * math.cos(a * math.pi / 2), 0.85 * math.sin(a * math.pi / 2), 0, 90 + a * 90):
+        with at(0.85 * math.cos(a * math.pi / 2), 0.85 * math.sin(a * math.pi / 2), 0, a * 90 - 90):
             chair('fabric')
 with at(2.0, 9.2, FG):
     water_cooler()
@@ -824,7 +792,7 @@ for sx in (-1, 1):
     with at(sx * 5.2, -23.6, FU):
         round_table(0.4)
         for a in (0, 180):
-            with at(0.7 * math.cos(math.radians(a)), 0, 0, 90 + a):
+            with at(0.7 * math.cos(math.radians(a)), 0, 0, a - 90):
                 chair('fabric')
     with at(sx * 7.3, -21.6, FU):
         plant_tall(1.7)
@@ -833,15 +801,17 @@ for sx in (-1, 1):
 
 # paredes internas do 1º andar
 wall_x(-XW + 0.3, XW - 0.3, -6.0, FU, CU, 0.2, 'walnut', INT, [(-1.4, 1.4, FU, 2.8 + FU)], glass=False)
-wall_y(-6.0, Y1 - 0.3, -1.4, FU, CU, 0.15, INT, INT, [(-4.0 + 2, -2.9 + 2, FU, FU + 2.3), (8.0, 9.1, FU, FU + 2.3), (18.0, 19.1, FU, FU + 2.3), (9.6, 15.4, FU + 0.9, FU + 2.4)])
-wall_y(-6.0, Y1 - 0.3, 1.4, FU, CU, 0.15, INT, INT, [(-2.0, -0.9, FU, FU + 2.3), (8.0, 9.1, FU, FU + 2.3), (18.0, 19.1, FU, FU + 2.3)])
+wall_y(-6.0, Y1 - 0.3, -1.4, FU, CU, 0.15, INT, INT, [(-2.0, -0.9, FU, FU + DH), (8.0, 9.1, FU, FU + DH), (18.0, 19.1, FU, FU + DH), (9.6, 15.4, FU + 0.9, FU + 2.4)])
+wall_y(-6.0, Y1 - 0.3, 1.4, FU, CU, 0.15, INT, INT, [(-2.0, -0.9, FU, FU + DH), (8.0, 9.1, FU, FU + DH), (18.0, 19.1, FU, FU + DH)])
 for y in (6.0, 16.0):
     wall_x(-XW + 0.3, -1.475, y, FU, CU, 0.15, INT, INT)
     wall_x(1.475, XW - 0.3, y, FU, CU, 0.15, INT, INT)
 for y0, y1, plate in ((-2.0, -0.9, 'DIRETORIA'), (8.0, 9.1, 'SALA DE REUNIÃO'), (18.0, 19.1, 'SANITÁRIOS')):
-    door_frame_y(-1.4, y0, y1, FU, t=0.15, plate=plate, facing=1)
+    door_frame_y(-1.4, y0, y1, FU, h=DH, t=0.15, plate=plate, facing=1)
+    door_y(-1.4, y0, y1, FU)
 for y0, y1, plate in ((-2.0, -0.9, 'SALA VIP'), (8.0, 9.1, 'DESCANSO'), (18.0, 19.1, 'ARQUIVO')):
-    door_frame_y(1.4, y0, y1, FU, t=0.15, plate=plate, facing=-1)
+    door_frame_y(1.4, y0, y1, FU, h=DH, t=0.15, plate=plate, facing=-1)
+    door_y(1.4, y0, y1, FU)
 door_frame_x(-6.0, -1.4, 1.4, FU, h=2.8, t=0.2)
 ceil_q(-XW + 0.3, YT + 0.1, XW - 0.3, Y1 - 0.3, CU)
 
@@ -851,14 +821,13 @@ with at(5.4, -9.0, FU):           # balcão do café
     G.box(-2.1, -0.5, 1.08, 2.1, 0.45, 1.13, 'dark')
     G.box(-2.0, -0.41, 0.05, 2.0, -0.4, 0.1, 'led_yellow')
     text('CAFÉ', 0, -0.42, 0.5, 0.3, 'sign_yellow', depth=0.008)
-    G.box(-0.9, -0.2, 1.13, -0.4, 0.2, 1.55, 'black'); G.box(-0.85, -0.21, 1.3, -0.45, -0.2, 1.5, 'metal')
+    prop('ex_mp_h_acc_coffeemachine_01', -0.65, 0.0, 1.13)
+    prop('prop_vend_coffe_01', 1.6, 1.0)
     G.box(0.4, -0.25, 1.13, 1.2, 0.25, 1.5, 'glass')                # vitrine de doces
     for i in range(3):
         G.blob(0.55 + i * 0.25, 0, 1.2, 0.08, 0.08, 0.05, 'orange', seg=8, rings=3)
     for sx in (-1.4, -0.5, 0.5, 1.4):
-        G.cyl(sx, -0.85, 0, 0.75, 0.03, 'metal', seg=6)
-        G.cyl(sx, -0.85, 0.75, 0.8, 0.2, 'leather', seg=12)
-        G.cyl(sx, -0.85, 0, 0.02, 0.18, 'metal', seg=12)
+        prop('prop_bar_stool_01', sx, -0.85)
 G.box(4.0, -6.12, FU + 1.2, 7.4, -6.1, FU + 2.3, 'dark')            # menu
 G.quad_uv([(4.1, -6.125, FU + 1.25), (7.3, -6.125, FU + 1.25), (7.3, -6.125, FU + 2.25), (4.1, -6.125, FU + 2.25)], 'screen2')
 for tx, ty in ((-5.2, -18.0), (-5.2, -13.2), (-1.6, -16.0), (1.8, -12.0), (5.2, -16.5)):
@@ -899,16 +868,16 @@ with at(-5.6, -3.6, FU, 90):
     coffee_table(0.9, 0.5)
 with at(-2.0, -5.4, FU):
     plant_tall(1.7)
-G.box(-6.8, -1.0, FU, -2.2, 4.8, FU + 0.012, 'fabric')
+with at(0, 0, FU):
+    rug(-4.5, 1.9)
 light(-4.6, 0.0, CU - 0.4, (1.0, 0.9, 0.75), 3.0, 8.0)
 ceiling_panels(-7.0, -5.0, -2.2, 5.0, CU, 2, 2)
 
 # ---------- SALA DE REUNIÃO (oeste)
 with at(-4.4, 11.0, FU):
-    box(-1.0, -2.6, 0.72, 1.0, 2.6, 0.77, 'walnut', 'WOOD_SOLID_POLISHED')
-    G.box(-0.5, -2.0, 0, 0.5, 2.0, 0.72, 'dark'); C.box(-1.0, -2.6, 0, 1.0, 2.6, 0.77, 'WOOD_SOLID_POLISHED')
-    for i in range(4):
-        y = -1.95 + i * 1.3
+    prop('ex_mp_h_din_table_04', 0, 0, 0, 90)
+    for i in range(3):
+        y = -1.2 + i * 1.2
         for sx in (-1, 1):
             with at(sx * 1.35, y, 0, -90 * sx):
                 office_chair()
@@ -947,7 +916,8 @@ with at(2.0, 5.4, FU):
     plant_tall(1.8)
 with at(7.2, 5.3, FU):
     water_cooler()
-G.box(3.0, -2.6, FU, 7.4, 2.6, FU + 0.012, 'fabric2')
+with at(0, 0, FU):
+    rug(5.1, 0.0)
 light(5.0, 0, CU - 0.4, (1.0, 0.9, 0.75), 3.0, 8.0)
 ceiling_panels(2.2, -5.0, 7.2, 5.0, CU, 2, 2)
 text('ATENDIMENTO VIP', 4.5, 5.9, FU + 2.6, 0.22, 'sign_yellow', depth=0.01)
@@ -960,7 +930,7 @@ with at(6.9, 9.6, FU, -90):
 with at(4.0, 10.6, FU):
     round_table(0.5)
     for a in (0, 180):
-        with at(0.8 * math.cos(math.radians(a)), 0, 0, 90 + a):
+        with at(0.8 * math.cos(math.radians(a)), 0, 0, a - 90):
             chair('fabric2')
 with at(2.0, 6.6, FU):
     water_cooler()
@@ -971,7 +941,7 @@ ceiling_panels(2.2, 6.8, 7.2, 15.2, CU, 2, 2)
 
 # ---------- ARQUIVO (leste)
 for i in range(5):
-    with at(2.4 + i * 0.55, 16.4, FU, 180):
+    with at(2.4 + i * 0.62, 16.4, FU, 180):
         filing_cabinet()
 with at(7.4, 21.0, FU, 90):
     shelf_unit(3.6, 2.2, 0.5)
@@ -1003,10 +973,7 @@ for i in range(5):            # spots na parte de baixo
     t = (i + 1) / 6
     light(-6 + 12 * t, -24.0, CU - 0.2, (1.0, 0.9, 0.7), 3.0, 8.0)
 light(0, -31.0, CU - 0.2, (1.0, 0.9, 0.7), 4.0, 9.0)
-# escoras em "A" da ponta até as laterais da passarela
-for sx in (-1, 1):
-    G.beam((sx * 2.15, -34.4, FU + 0.1), (0, TIP + 0.9, CU), 0.08, 'white', seg=8)
-    C.box(sx * 2.15 - 0.1, -34.5, FU, sx * 2.15 + 0.1, -34.3, FU + 1.2, 'METAL_SOLID_MEDIUM')
+# (sem escoras: a ponta é em balanço, a passarela fica livre)
 # mastro na ponta
 G.cyl(0, TIP + 0.6, ROOF, ROOF + 4.5, 0.07, 'white', seg=10)
 G.blob(0, TIP + 0.6, ROOF + 4.55, 0.14, 0.14, 0.14, 'led_yellow', seg=8, rings=5)
@@ -1031,27 +998,57 @@ for sx in (-1, 1):
     text('ALUGUEL DE VEÍCULOS', sx * (XW + 0.03), 13.0, CG + 0.75, 0.55, 'sign_white', rz=-90 if sx < 0 else 90, depth=0.04)
 
 # ---------- passarela (praça de cima → terraço do 1º andar)
-BY0, BY1 = -53.0, Y0
-G.face([(-2.0, BY0, 6.42), (2.0, BY0, 6.42), (2.0, -51.0, FU), (-2.0, -51.0, FU)], 'paver')
-C.hexa([(-2.0, BY0, 6.0), (2.0, BY0, 6.0), (2.0, -51.0, 6.0), (-2.0, -51.0, 6.0), (-2.0, BY0, 6.42), (2.0, BY0, 6.42), (2.0, -51.0, FU), (-2.0, -51.0, FU)], 'CONCRETE')
-box(-2.0, -51.0, 5.95, 2.0, BY1, FU, {'+z': 'paver', '-z': 'dark', 'all': 'dark'}, 'CONCRETE')
+# O começo passa POR CIMA da floreira/meio-fio do jogo (y -52,4 a -50,3, topo z 6,89):
+# rampa da praça até z 6,97, trecho plano sobre a floreira e rampa suave até o nível do terraço.
+BY1 = Y0
+BPROF = [(-54.6, 6.30), (-51.9, 6.97), (-50.1, 6.97), (-47.8, FU)]   # (y, z do piso)
+BZ = 5.95                                                            # fundo da laje
+
+
+def sloped_rail_y(ya, yb, x, za, zb, h=1.05):
+    """Guarda-corpo de vidro ao longo de Y acompanhando a inclinação do piso."""
+    G.hexa([(x - 0.01, ya, za + 0.08), (x + 0.01, ya, za + 0.08), (x + 0.01, yb, zb + 0.08), (x - 0.01, yb, zb + 0.08),
+            (x - 0.01, ya, za + h - 0.1), (x + 0.01, ya, za + h - 0.1), (x + 0.01, yb, zb + h - 0.1), (x - 0.01, yb, zb + h - 0.1)], 'glass')
+    G.hexa([(x - 0.04, ya, za + h - 0.04), (x + 0.04, ya, za + h - 0.04), (x + 0.04, yb, zb + h - 0.04), (x - 0.04, yb, zb + h - 0.04),
+            (x - 0.04, ya, za + h + 0.02), (x + 0.04, ya, za + h + 0.02), (x + 0.04, yb, zb + h + 0.02), (x - 0.04, yb, zb + h + 0.02)], 'metal')
+    for yy, zz in ((ya, za), (yb, zb)):
+        G.box(x - 0.03, yy - 0.03, zz, x + 0.03, yy + 0.03, zz + h, 'metal')
+    C.hexa([(x - 0.05, ya, za), (x + 0.05, ya, za), (x + 0.05, yb, zb), (x - 0.05, yb, zb),
+            (x - 0.05, ya, za + h + 0.02), (x + 0.05, ya, za + h + 0.02), (x + 0.05, yb, zb + h + 0.02), (x - 0.05, yb, zb + h + 0.02)], 'GLASS_BULLETPROOF')
+
+
+for (ya, za), (yb, zb) in zip(BPROF[:-1], BPROF[1:]):
+    base = 6.0 if ya < -51 else BZ
+    P = [(-2.0, ya, base), (2.0, ya, base), (2.0, yb, base), (-2.0, yb, base),
+         (-2.0, ya, za), (2.0, ya, za), (2.0, yb, zb), (-2.0, yb, zb)]
+    G.hexa(P, {'+z': 'paver', '-z': 'dark', 'all': 'dark'})
+    C.hexa(P, 'CONCRETE')
+YD = BPROF[-1][0]
+box(-2.0, YD, BZ, 2.0, BY1, FU, {'+z': 'paver', '-z': 'dark', 'all': 'dark'}, 'CONCRETE')
 for sx in (-1, 1):
-    box(sx * 2.0, -51.0, 5.35, sx * 2.25, BY1, FU + 0.15, 'white', 'METAL_SOLID_MEDIUM')     # vigas laterais
-    G.box(sx * 2.25, -51.0, 5.55, sx * 2.27, BY1, 5.62, 'led_yellow')
-    # guarda-corpo (com abertura onde a escada desce)
-    rail_y(-52.5, -33.2, sx * 1.95, FU)
+    box(sx * 2.0, YD, 5.35, sx * 2.25, BY1, FU + 0.15, 'white', 'METAL_SOLID_MEDIUM')     # vigas laterais
+    G.box(sx * 2.25, YD, 5.55, sx * 2.27, BY1, 5.62, 'led_yellow')
+    # guarda-corpo acompanhando a rampa (com abertura onde a escada desce)
+    for (ya, za), (yb, zb) in zip(BPROF[1:-1], BPROF[2:]):
+        sloped_rail_y(ya, yb, sx * 1.95, za, zb)
+    sloped_rail_y(BPROF[0][0] + 1.6, BPROF[1][0], sx * 1.95,
+                  BPROF[0][1] + (BPROF[1][1] - BPROF[0][1]) * 1.6 / (BPROF[1][0] - BPROF[0][0]), BPROF[1][1])
+    rail_y(YD, -33.2, sx * 1.95, FU)
     rail_y(-31.1, BY1, sx * 1.95, FU)
-    for y in range(-50, -26, 6):
+    for y in range(-46, -26, 6):
         with at(sx * 1.85, y, FU):
             G.box(-0.04, -0.04, 0, 0.04, 0.04, 0.7, 'steel')
             G.box(-0.05, -0.05, 0.7, 0.05, 0.05, 0.74, 'led_white')
     box(sx * 2.3 - 0.25, -34.25, 0.0, sx * 2.3 + 0.25, -33.75, 5.95, 'white', 'CONCRETE')    # pilares na calçada
 for y in (-48.0, -42.0, -38.0):
     light(0, y, FU + 2.5, (1.0, 0.9, 0.75), 2.0, 6.0)
-G.box(-2.0, -51.0, 5.94, 2.0, BY1, 5.95, 'led_white', skip='+z')
-text('BEM-VINDO À CAPITAL', 0, BY0 + 0.6, FU + 1.15, 0.0001 + 0.22, 'sign_yellow', depth=0.01)
-G.box(-1.9, BY0 + 0.55, FU, -1.75, BY0 + 0.7, FU + 1.45, 'steel'); G.box(1.75, BY0 + 0.55, FU, 1.9, BY0 + 0.7, FU + 1.45, 'steel')
-G.box(-1.9, BY0 + 0.62, FU + 1.1, 1.9, BY0 + 0.7, FU + 1.45, 'dark')
+G.box(-2.0, YD, 5.94, 2.0, BY1, 5.95, 'led_white', skip='+z')
+# pórtico "BEM-VINDO" sobre o trecho plano (em cima da floreira)
+ZW, YW = BPROF[1][1], -51.0
+text('BEM-VINDO À CAPITAL', 0, YW - 0.05, ZW + 2.35, 0.22, 'sign_yellow', depth=0.01)
+for sx in (-1, 1):
+    box(sx * 1.9 - 0.075, YW - 0.075, ZW, sx * 1.9 + 0.075, YW + 0.075, ZW + 2.65, 'steel', 'METAL_SOLID_MEDIUM')
+G.box(-1.9, YW - 0.04, ZW + 2.3, 1.9, YW + 0.04, ZW + 2.65, 'dark')
 
 
 # ---------- escadarias dos dois lados (passarela → calçada)
@@ -1092,7 +1089,12 @@ for sx in (-1, 1):
     box(sx * 7.5 - 0.2, -31.35, 0.0, sx * 7.5 + 0.2, -30.95, ZL - 0.25, 'white', 'CONCRETE')
     sloped_rail(xa, xb, LA[0] - 0.05, FU, ZL)                           # lado da rua
     sloped_rail(xb, xa, LB[1] + 0.05, ZL, 0.12)                         # lado do prédio
-    sloped_rail(xa + sx * 0.4, xb, (LA[1] + LB[0]) / 2, FU - 0.2, ZL)   # meio
+    # divisória branca entre os lances (do chão até 1 m acima do lance de cima)
+    p0, p1 = (xa, FU + 1.0), (xb, ZL + 1.0)
+    if xa > xb: p0, p1 = p1, p0
+    D = [(p0[0], LA[1], 0.0), (p1[0], LA[1], 0.0), (p1[0], LB[0], 0.0), (p0[0], LB[0], 0.0),
+         (p0[0], LA[1], p0[1]), (p1[0], LA[1], p1[1]), (p1[0], LB[0], p1[1]), (p0[0], LB[0], p0[1])]
+    G.hexa(D, 'white'); C.hexa(D, 'CONCRETE')
     rail_y(LA[0] - 0.05, LB[1] + 0.05, xl - sx * 0.05, ZL)
     G.box(min(xa, xb), LA[0] - 0.06, -0.1, max(xa, xb), LB[1] + 0.06, 0.12, 'paver')   # base
     light(sx * 6.0, -31.2, FU + 1.0, (1.0, 0.9, 0.75), 2.0, 6.0)
@@ -1219,11 +1221,26 @@ ent = Entity(archetype_name=NAME, position=ORIGIN.copy(), rotation=qrot, scale_x
              num_children=0, ambient_occlusion_multiplier=255, artificial_ambient_occlusion=255, tint_value=0, extensions=[])
 W3 = Matrix.Translation(ORIGIN) @ Matrix.Rotation(YAW, 4, 'Z')
 corners = [W3 @ Vector((x, y, z)) for x in (bmin.x, bmax.x) for y in (bmin.y, bmax.y) for z in (bmin.z, bmax.z)]
+# props do próprio GTA (móveis, portas, monitores): entidades soltas, com a colisão/física do jogo
+ents = [ent]
+for i, (pname, lp, lyaw) in enumerate(PROPS):
+    wp = W3 @ lp
+    ents.append(Entity(archetype_name=pname, position=wp, rotation=Quaternion((0, 0, 1), YAW + lyaw).conjugated(),
+                       scale_xy=1.0, scale_z=1.0, flags=EntityFlags.CAST_STATIC_SHADOWS | EntityFlags.CAST_DYNAMIC_SHADOWS,
+                       guid=0x5C1D0000 + i, parent_index=-1, lod_dist=120.0, child_lod_dist=0.0,
+                       lod_level=EntityLodLevel.ORPHANHD, priority_level=EntityPriorityLevel.REQUIRED, num_children=0,
+                       ambient_occlusion_multiplier=255, artificial_ambient_occlusion=255, tint_value=0, extensions=[]))
+    corners.append(wp)
+print('PROPS', len(PROPS))
+import json  # noqa: E402  (planta de conferência: props + paredes de colisão, coordenadas locais)
+with open(os.path.join(OUT, 'props.json'), 'w') as fh:
+    json.dump({'props': [(n, list(v), math.degrees(y)) for n, v, y in PROPS], 'bb': GP.BB,
+               'col': [[C.V[i] for i in f] for f in C.F]}, fh)
 emin = Vector((min(c.x for c in corners), min(c.y for c in corners), min(c.z for c in corners)))
 emax = Vector((max(c.x for c in corners), max(c.y for c in corners), max(c.z for c in corners)))
 smin = emin - Vector((LOD, LOD, LOD)); smax = emax + Vector((LOD, LOD, LOD))
 ymap = AssetMapData(name=NAME, parent_name='', flags=MapFlags(0), content_flags=MapContentFlags.HAS_ENTITIES_HD,
-                    streaming_extents=(smin, smax), entities_extents=(emin, emax), entities=[ent])
+                    streaming_extents=(smin, smax), entities_extents=(emin, emax), entities=ents)
 save_asset(ymap, targets, Path(BUILD), NAME)
 for r, d, f in os.walk(BUILD):
     for x in f: print('OUTFILE', os.path.join(r, x), os.path.getsize(os.path.join(r, x)))

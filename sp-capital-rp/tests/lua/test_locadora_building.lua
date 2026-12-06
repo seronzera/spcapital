@@ -29,7 +29,14 @@ describe('Prédio da locadora', function()
         for i, s in ipairs(C.Spots) do
             local dx, dy = s.x - L.Origin.x, s.y - L.Origin.y
             local lx = dx * math.cos(a) - dy * math.sin(a)
-            truthy(lx > 20 and lx < 40, ('vaga %d fora do estacionamento (x local %.1f)'):format(i, lx))
+            truthy(lx > 20 and lx < 50, ('vaga %d fora do estacionamento (x local %.1f)'):format(i, lx))
+        end
+    end)
+    it('vagas não se sobrepõem (carro cabe entre as faixas)', function()
+        for i = 2, #C.Spots do
+            local a, b = C.Spots[i - 1], C.Spots[i]
+            local d = math.sqrt((a.x - b.x) ^ 2 + (a.y - b.y) ^ 2)
+            truthy(d > 2 * C.SpotClearRadius * 0.7 and d > 3.0, ('vagas %d e %d a %.1f m'):format(i - 1, i, d))
         end
     end)
 end)

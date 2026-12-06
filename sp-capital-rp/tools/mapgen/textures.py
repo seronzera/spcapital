@@ -36,7 +36,7 @@ def wood_floor():
 
 def carpet():
     n = noise(S, S, 64, 2); m = noise(S, S, 4, 3, seed=3)
-    return rgb('2e3644')[None, None] * (0.8 + 0.25 * n[..., None] + 0.1 * m[..., None])
+    return rgb('77706a')[None, None] * (0.8 + 0.25 * n[..., None] + 0.1 * m[..., None])
 
 
 def plaster():

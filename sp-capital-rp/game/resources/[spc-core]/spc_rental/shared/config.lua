@@ -10,13 +10,16 @@ SPCRental.Config = {
     CooldownMs = 1500,
 
     -- Vagas de retirada no estacionamento à direita do prédio (a primeira livre é usada)
+    -- Centro de cada vaga pintada do estacionamento (lido das faixas do próprio mapa), carro de frente para a pista
     Spots = {
-        { x = -987.72, y = -2709.88, z = 13.40, h = 60.0 },
-        { x = -986.12, y = -2707.11, z = 13.40, h = 60.0 },
-        { x = -984.52, y = -2704.34, z = 13.40, h = 60.0 },
-        { x = -982.92, y = -2701.57, z = 13.40, h = 60.0 },
+        { x = -986.17, y = -2708.22, z = 13.40, h = 338.4 },
+        { x = -983.09, y = -2709.45, z = 13.40, h = 343.7 },
+        { x = -980.00, y = -2710.30, z = 13.40, h = 349.5 },
+        { x = -976.77, y = -2710.83, z = 13.40, h = 355.5 },
+        { x = -973.40, y = -2711.11, z = 13.40, h = 2.7 },
+        { x = -970.05, y = -2711.19, z = 13.40, h = 8.9 },
     },
-    SpotClearRadius = 3.0,
+    SpotClearRadius = 2.2,     -- vagas ficam a ~3,3 m uma da outra
 
     -- perHour em centavos; stats 0–100 só para a tela
     Cars = {

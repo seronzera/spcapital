@@ -139,3 +139,14 @@ Para voltar: `/liberar 1` no Discord (ou `UPDATE accounts SET whitelist_status='
   madeira dos batentes, LEDs, reboco). Batentes mais grossos que a parede.
 - Prédio regerado, copiado e servidor reiniciado; `spc_locadora` sobe sem erro.
 - ⏳ Em jogo (dono): reconectar e olhar as portas, a passarela e o começo dela na praça.
+
+## Prédio da locadora — 2º teste do dono: móveis do GTA, portas, passarela (2026-12-06)
+- Dono viu: buraco no começo da passarela, guarda-corpo cruzando a escada, escora no meio da passagem, móveis que
+  dá para atravessar, visual "quadrado", monitor que é só desenho, falta de portas, carros nascendo tortos.
+- Móveis feitos à mão trocados por 201 props do próprio GTA (cadeiras, mesas, sofás, monitores reais, TVs, plantas,
+  armários, geladeira, bebedouro, vasos, tapetes, luminárias) + 16 portas. Planta conferida em imagem.
+- Passarela: sobe por cima da floreira (sem buraco); escada com divisória; escoras removidas.
+- Vagas do `spc_rental`: 6 vagas em cima das faixas pintadas do estacionamento, com a direção de cada faixa.
+- Prédio regerado e copiado; servidor reiniciado, `spc_locadora` e `spc_rental` sobem sem erro. Testes Lua: 90 passando.
+- ⏳ Em jogo (dono): reconectar; ver se os móveis aparecem e têm colisão, se as portas abrem empurrando, o começo da
+  passarela, a escada, e alugar um carro para ver se ele nasce dentro da vaga.

@@ -12,8 +12,9 @@ dreno de dinheiro do dia a dia (o dinheiro do aluguel some da economia — conta
 - **Prédio próprio da Locadora Capital** (recurso `spc_locadora`), no lugar do toldo que ficava na parte de baixo,
   logo à frente de onde o jogador nasce. A fachada aponta para o terminal (ver §9).
 - Balcão no salão do térreo, com atendente NPC e blip "Locadora Capital".
-- 4 vagas de retirada no estacionamento à direita do prédio. Coordenadas em `config.lua` (testadas contra o
-  prédio em `tests/lua/test_locadora_building.lua`).
+- 6 vagas de retirada no estacionamento à direita do prédio, **em cima das vagas pintadas do jogo** (posição e
+  direção de cada faixa lidas do mapa; v1.3). Coordenadas em `config.lua` (testadas contra o prédio e entre si
+  em `tests/lua/test_locadora_building.lua`).
 
 ## 3. Carros (modelos do próprio GTA — marcas fictícias)
 | Opção | Modelo | Nível | Como se sente |
@@ -91,3 +92,10 @@ Gerado por código (`tools/mapgen/locadora.py`, Blender + Sollumz), sem nenhum a
   `ap1_01_b_ivy08_noshadb` na beira da praça de cima (lista em `shared/locadora_core.lua`, posições lidas dos ymaps).
   Portas "piscando": batentes agora são 1,5 cm mais grossos que a parede, e o gerador roda `fix_zfight`
   (`tools/mapgen/lib.py`), que acha faces no mesmo plano e sobrepostas e afasta a menor 6 mm (744 faces corrigidas).
+- **v1.3 (2º teste do dono, 2026-12-06):** móveis, portas, monitores e TVs agora são **props do próprio GTA**
+  (entidades no ymap, com colisão e física do jogo — dá para sentar/esbarrar, não se atravessa mais). Catálogo com
+  as caixas de cada prop em `tools/mapgen/gta_props.py`; 16 portas de verdade (`apa_p_mp_door_04`) em todos os vãos,
+  com vão de 2,22 m; porta dupla na saída lateral para o estacionamento. Cadeiras em volta das mesas viradas para a
+  mesa. Começo da passarela passa **por cima** da floreira do jogo (rampa → trecho plano a z 6,97 → rampa até o
+  terraço), com guarda-corpos acompanhando a rampa e pórtico "BEM-VINDO". Guarda-corpo do meio das escadas trocado
+  por divisória branca. Escoras em "A" retiradas (cruzavam a passarela). Carpete cinza quente no lugar do azul.
