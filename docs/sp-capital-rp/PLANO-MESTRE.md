@@ -27,7 +27,7 @@
 | # | Etapa | O que entra | Estado |
 |---|-------|-------------|--------|
 | 0 | **Consertar o que existe** | HUD aparecendo, TAB abrindo, kit inicial, comer/beber, banco, comandos de staff — tudo testado em jogo | 🔧 em andamento |
-| 1 | **Vida básica** | F9 documentos, menu de interação, emotes, mãos pra cima/agachar/apontar, aparência (roupa/cabelo), clima e hora, NPCs e polícia do GTA desligados, estamina no HUD | 🧪 maior parte pronta (2026-12-06, `specs/vida-basica.md`); falta aparência e estamina |
+| 1 | **Vida básica** | F9 documentos, menu de interação, emotes, mãos pra cima/agachar/apontar, aparência (roupa/cabelo), clima e hora, NPCs e polícia do GTA desligados, estamina no HUD | 🧪 pronta, falta testar no jogo (2026-12-06, `specs/vida-basica.md`) |
 | 2 | **Ferimentos e hospital** | Dano por parte do corpo (mancar, cair, tremer), sangramento, caído/morto, SAMU, tratamento | 📝 parcial |
 | 3 | **Celular** | Ligações, Zap, contatos, banco/PIX, 190/192, câmera, rede social, classificados, GPS | 📝 |
 | 4 | **Painel de staff** | Menu admin in-game, txAdmin, /report, ver inventário, logs | 🧪 parcial |
@@ -49,7 +49,7 @@
 | Conexão, ban por hardware, whitelist por ID | ✅ | | Testado 2026-12-05 |
 | Criar/escolher personagem (2 slots) | 🧪 | | Personagem "Romario Badboy" criado; kit inicial entregue (banco confirma) |
 | Tela de carregamento | 🧪 | | `spc_loadscreen` |
-| Aparência (rosto, cabelo, roupa) no primeiro spawn | ❌ | 🐕 | illenium-appearance 5.7.0 baixado; falta ponte `spc` (cobra pelo ledger) |
+| Aparência (rosto, cabelo, roupa) no primeiro spawn | 🧪 | | `spc_appearance` + editor do illenium (lojas dele desligadas); lojas de roupa/barbearia cobrando pelo ledger = próxima |
 | Escolher local de spawn (última posição / apê / rodoviária) | ❌ | 🐜 | |
 | Fila de entrada com prioridade (staff, VIP) | ❌ | 🐕 | `spc_queue` (03-sistemas) |
 | Salvar posição/estado periodicamente | ✅ | | a cada 5 min |
@@ -67,9 +67,9 @@
 | Fome / sede (servidor) | 🧪 | | `spc_needs`; dono não viu a barra → investigar |
 | Estresse (tremor de mira) | 🧪 | | |
 | HUD: vida, colete, fome, sede, estresse, voz, rua, bússola, velocímetro | 🔧 | | dono reportou que não aparece |
-| **Estamina** na HUD | ❌ | 🐜 | |
-| Oxigênio debaixo d’água na HUD | ❌ | 🐜 | |
-| Combustível e cinto na HUD | ❌ | 🐜 | vem com veículos |
+| **Estamina** na HUD | 🧪 | | |
+| Oxigênio debaixo d’água na HUD | 🧪 | | |
+| Combustível e cinto na HUD | 🧪 | | cinto e motor no HUD; combustível já aparecia |
 | Embriaguez (bebida alcoólica) | ❌ | 🐜 | andar torto, visão borrada |
 | Efeitos de drogas | ❌ | 🐕 | vem com ilegal |
 | Sono, banheiro, temperatura, doenças | ❌ | 🐘 | extremo — avaliar se diverte ou só irrita |

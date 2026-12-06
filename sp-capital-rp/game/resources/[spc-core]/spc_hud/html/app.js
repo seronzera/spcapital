@@ -19,6 +19,10 @@ const handlers = {
   vehicle: (v) => { $('#vehicle').hidden = !v; $('#hud').classList.toggle('in-vehicle', !!v); },
   speed: (v) => { $('#speed').textContent = v; },
   fuel: (v) => setBar('.fuel', v),
+  stamina: (v) => setBar('.stamina', v),
+  oxygen: (v) => { $('.oxygen').hidden = v === false; if (v !== false) setBar('.oxygen', v); },
+  belt: (v) => $('#belt').classList.toggle('on', !!v),
+  engine: (v) => $('#engine').classList.toggle('on', !!v),
 };
 
 window.addEventListener('message', ({ data }) => handlers[data?.t]?.(data.v));

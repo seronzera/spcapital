@@ -50,6 +50,9 @@ CreateThread(function()
             send('talking', NetworkIsPlayerTalking(PlayerId()))
             local prox = LocalPlayer.state.proximity
             send('voice', prox and prox.index or 2)
+            send('stamina', math.floor(100 - GetPlayerSprintStaminaRemaining(PlayerId())))
+            local under = IsPedSwimmingUnderWater(ped)
+            send('oxygen', under and math.floor(math.max(0, GetPlayerUnderwaterTimeRemaining(PlayerId())) * 10) or false)
         end
     end
 end)
@@ -79,6 +82,8 @@ CreateThread(function()
             send('vehicle', true)
             send('speed', math.floor(GetEntitySpeed(veh) * 3.6))
             send('fuel', math.floor(GetVehicleFuelLevel(veh)))
+            send('belt', LocalPlayer.state.cinto == true)
+            send('engine', GetIsVehicleEngineRunning(veh))
             Wait(100)
         else
             if last.vehicle then DisplayRadar(false); send('vehicle', false) end

@@ -51,6 +51,18 @@ Pacote de sistemas pequenos que fazem a cidade parecer viva logo no primeiro min
   vidros), Ações (mãos pra cima, cair, agachar), Ajuda. Cada item chama o mesmo comando da tecla.
 - **F10**: janela com a tabela de teclas e comandos.
 
+## 7. `spc_appearance` — aparência (rosto, cabelo, roupa)
+- Editor visual do **illenium-appearance 5.7.0** (terceiro, já baixado), usado **só como editor**: lojas, salas e
+  blips dele desligados; ponte `spc` no framework dele (ver `sp-capital-rp/game/vendor-patches/illenium-appearance`).
+- Ao entrar com o personagem: aparência salva em `characters.appearance` é aplicada. **Personagem sem aparência**
+  abre o editor (sem botão de sair) e o resultado é salvo de graça **uma vez** (o servidor só aceita esse
+  salvamento se o personagem ainda não tinha aparência).
+- O servidor valida: modelo só `mp_m_freemode_01`/`mp_f_freemode_01`, JSON ≤ 60 kB.
+- Trocar depois: lojas de roupa, barbearia, tatuagem e cirurgião (próxima etapa, cobrando pelo ledger).
+
+## 8. HUD
+- Estamina, oxigênio (debaixo d'água), indicadores de CINTO e MOTOR no veículo (`specs/hud.md`).
+
 ## Critérios de aceite
 1. Carro alugado liga ao entrar e com Z. 2. Só quem tem acesso tranca (validado no servidor). 3. Hora e clima iguais
 para todos. 4. `/me` não chega a quem está longe. 5. F9 só mostra para quem está perto. 6. Testes Lua passando.

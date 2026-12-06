@@ -81,6 +81,7 @@ sp-capital-rp/
 | `spc_emotes` | 78 emotes do GTA: F3 (menu com busca), `/e nome`, `/emotes`, Y cancela | `specs/vida-basica.md` §4 |
 | `spc_documents` | F9: RG (CPF = ID da cidade) para si e quem está a ≤ 3 m | `specs/vida-basica.md` §5 |
 | `spc_menu` | F1 menu de interação (documentos, emotes, veículo: motor/portas/vidros), F10 ajuda com teclas | `specs/vida-basica.md` §6 |
+| `spc_appearance` | Aparência: aplica a salva ao entrar; personagem novo abre o editor do illenium (só o editor, ponte em `game/vendor-patches/illenium-appearance`) e salva uma vez de graça | `specs/vida-basica.md` §7 |
 | `spc_devcam` | Ferramenta de desenvolvimento: passeio de câmera que salva fotos do prédio tiradas no próprio jogo (`/fotos_locadora` ou `shots/pedido.txt`; com DLSS use o modo `janela` + `tools/devcam_janela.py`); liga só com `set spc_devcam true` — **remover antes de abrir ao público** | `TESTE-LOCAL.md` |
 | `spc_economy` | Economia inteligente E1: preço de 11 produtos muda sozinho por estoque e procura (máx. 10%/h, piso 50%, teto 200%), ICMS por categoria (vai para a conta do Governo), Cesta Capital e indicadores por hora, `/economia` (painel) e `/imposto` — falta conferir em jogo | `specs/economia-inteligente.md` §9 |
 | `spc_shops` | 12 lojas (conveniência 24 h ×10, ferramentas, eletrônicos) com atendente e menu; cartão ou dinheiro; lojas padrão do ox_inventory desligadas — falta conferir em jogo | `specs/economia-inteligente.md` §9.5 |

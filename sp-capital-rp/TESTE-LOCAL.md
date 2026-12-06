@@ -226,3 +226,5 @@ Recursos novos em `game/resources/[spc-life]` (já no `server.cfg` local e no ar
 - [ ] `/me pega a carteira` aparece sobre a cabeça (roxo), `/do` (amarelo).
 - [ ] Hora andando (1 min = 2 s) e clima mudando; nada de estrela de procurado; sem viatura NPC.
 - [ ] Rádio no **Caps Lock** (`setr voice_defaultRadio CAPITAL`), alcance da voz no **F11**.
+- [ ] Personagem sem visual (ex.: Romario) abre o **editor de aparência** ao entrar; salvar; sair e voltar mantém o visual.
+- [ ] HUD: barra de **estamina** (correr gasta), **oxigênio** debaixo d'água, **CINTO** e **MOTOR** no carro.

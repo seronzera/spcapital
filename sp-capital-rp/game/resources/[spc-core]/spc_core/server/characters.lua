@@ -117,6 +117,7 @@ function Characters.select(session, citizenid)
     state:set('citizenid', character.citizenid, true)
     state:set('name', character.firstName .. ' ' .. character.lastName, true)
     state:set('status', character.status, true)
+    state:set('gender', character.gender, true)
     state:set('jailMinutes', character.jailMinutes, false)
     state:set('loaded', true, true)
 

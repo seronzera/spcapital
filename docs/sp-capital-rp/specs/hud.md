@@ -22,3 +22,7 @@
 1. Medido no `resmon` dentro do orçamento.
 2. Barras refletem mudanças de status enviadas pelo servidor.
 3. Velocímetro só aparece dentro de veículo.
+
+## Adições (2026-12-06, Vida básica)
+- Barra de **estamina** (100 − `GetPlayerSprintStaminaRemaining`) e de **oxigênio** (só debaixo d'água).
+- No veículo: indicadores **CINTO** (statebag `cinto` do `spc_vehicles`) e **MOTOR** (verde = ligado).
