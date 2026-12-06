@@ -346,3 +346,10 @@ Coordenadas escolhidas de memória — **conferir se caem no lugar certo**: plan
 - Teste com 2 pessoas: contratar, cobrar (o cliente vê "Pagar R$ X?", 6% vão de imposto), folha de 30 min (precisa saldo na
   empresa — deposite antes). Sem saldo: aviso para os dois.
 - `/empresa fechar <id> <motivo>` fecha (o saldo fica na conta).
+
+## Lazer v1 (`spc_leisure`) (2026-12-06) — ⏳ testar no jogo
+Coordenadas de memória — **conferir**: Peixaria do Píer (-1820, -1200), Peixaria do Alamo (1310, 4230), áreas de pesca
+(píer de Del Perro -1850,-1240; píer de Paleto -275,6635; Alamo Sea 1330,4225) e academia (Muscle Beach -1202,-1566).
+- Peixaria (mire no vendedor): comprar vara e isca, vender peixes (teto R$ 15.000/dia).
+- Pescar: na ponta do píer, **use a vara** no inventário (ou `/pescar`) → espera → minigame → peixe.
+- Academia: chegue na Muscle Beach, **E** → escolha o treino → 20 s. Condicionamento sobe 1 por treino (10 por dia).

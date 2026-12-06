@@ -24,6 +24,18 @@ local spc = {
     ['splint'] = { label = 'Tala', weight = 300, consume = 1, description = 'Imobiliza braço ou perna machucados.', client = { anim = { dict = 'missheistdockssetup1clipboard@idle_a', clip = 'idle_a', flag = 49 }, usetime = 5000 } },
     ['lockpick'] = { label = 'Grampo', weight = 160 },
     -- Crime v1 (specs/crime-v1.md): o efeito da trouxinha (estresse −15 e visual) vem do spc_crime pelo usedItem
+    -- Lazer v1 (specs/lazer-v1.md): a vara chama o spc_leisure (pescar perto da água)
+    ['fishingrod'] = { label = 'Vara de pesca', weight = 1200, stack = false, close = true, client = { export = 'spc_leisure.useRod' } },
+    ['fishbait'] = { label = 'Isca', weight = 10 },
+    ['fish_sardinha'] = { label = 'Sardinha', weight = 300 },
+    ['fish_robalo'] = { label = 'Robalo', weight = 2500 },
+    ['fish_garoupa'] = { label = 'Garoupa', weight = 4000 },
+    ['fish_dourado'] = { label = 'Dourado', weight = 5000 },
+    ['fish_tilapia'] = { label = 'Tilápia', weight = 600 },
+    ['fish_tucunare'] = { label = 'Tucunaré', weight = 2000 },
+    ['fish_pintado'] = { label = 'Pintado', weight = 4000 },
+    ['fish_pirarucu'] = { label = 'Pirarucu', weight = 8000 },
+    ['fish_boot'] = { label = 'Bota velha', weight = 800 },
     ['weed_leaf'] = { label = 'Folha de erva', weight = 20, description = 'Precisa ser processada.' },
     ['weed_bag'] = { label = 'Trouxinha de erva', weight = 10, consume = 1, client = { anim = { dict = 'amb@world_human_smoking@male@male_a@enter', clip = 'enter' }, prop = { model = 'prop_cs_ciggy_01', pos = vec3(0.0, 0.0, 0.0), rot = vec3(0.0, 0.0, 0.0) }, usetime = 4000 } },
     ['repairkit'] = { label = 'Kit de reparo', weight = 2500, stack = false },

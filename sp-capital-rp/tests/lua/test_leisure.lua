@@ -1,0 +1,47 @@
+-- Testes do lazer v1 (specs/lazer-v1.md)
+dofile('game/resources/[spc-life]/spc_leisure/shared/leisure_core.lua')
+local L = SPCLeisure
+
+describe('spc_leisure', function()
+    it('áreas de pesca e academia', function()
+        eq(L.spotAt({ x = -1850, y = -1240, z = 8 }).water, 'sea')
+        eq(L.spotAt({ x = 1330, y = 4225, z = 34 }).water, 'fresh')
+        eq(L.spotAt({ x = 0, y = 0, z = 0 }), nil)
+        truthy(L.inGym({ x = -1200, y = -1560, z = 5 }) and not L.inGym({ x = 0, y = 0, z = 0 }))
+    end)
+    it('todo peixe tem preço e pesos fecham 100', function()
+        for water, t in pairs(L.FISH) do
+            local w = 0
+            for _, f in ipairs(t) do truthy(L.PRICES[f.item] ~= nil, f.item) w = w + f.w end
+            eq(w, 100, water)
+        end
+    end)
+    it('sorteio pela tabela', function()
+        eq(L.rollFish('sea', function() return 1 end), 'fish_sardinha')
+        eq(L.rollFish('sea', function(_, b) return b end), 'fish_boot')
+        eq(L.rollFish('fresh', function() return 41 end), 'fish_tucunare')
+        eq(L.rollFish('lava', function() return 1 end), nil)
+    end)
+    it('venda respeita o teto diário vendendo os caros primeiro', function()
+        local sold, total = L.saleValue({ fish_dourado = 2, fish_sardinha = 3, fish_boot = 1 }, 0)
+        eq(sold.fish_dourado, 2); eq(sold.fish_sardinha, 3); eq(sold.fish_boot, 1); eq(total, 76000) -- a bota sai de graça
+        sold, total = L.saleValue({ fish_dourado = 10 }, L.SALE_DAY_MAX - 70000)
+        eq(sold.fish_dourado, 2); eq(total, 64000)
+        sold, total = L.saleValue({ fish_robalo = 1 }, L.SALE_DAY_MAX)
+        eq(total, 0)
+    end)
+    it('treino: +1 por vez, 10 por dia, máximo 100', function()
+        local st, ok = L.train(nil, 'd1', 0); truthy(ok); eq(st.fit, 1)
+        for _ = 1, 9 do st = L.train(st, 'd1', 0) end
+        eq(st.fit, 10)
+        st, ok = L.train(st, 'd1', 0); truthy(not ok); eq(st.fit, 10)
+        st, ok = L.train(st, 'd2', 0); truthy(ok); eq(st.fit, 11)
+        st.fit = 100; st = L.train(st, 'd3', 0); eq(st.fit, 100)
+    end)
+    it('perde condicionamento depois de 7 dias parado', function()
+        local st = L.decay({ fit = 20, last = 0 }, 10 * 86400)
+        eq(st.fit, 17)
+        st = L.decay({ fit = 20, last = 0 }, 5 * 86400); eq(st.fit, 20)
+        st = L.decay({ fit = 2, last = 0 }, 30 * 86400); eq(st.fit, 0)
+    end)
+end)
