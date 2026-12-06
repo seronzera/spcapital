@@ -49,6 +49,25 @@ exports('Charge', function(src, amount, to, reason, ref)
     return SPC.Ledger.charge(src, amount, to, reason, ref, GetInvokingResource())
 end)
 
+--- Cria conta bancária para empresa/organização (só esses tipos). Retorna o id ou nil.
+exports('CreateAccount', function(ownerType, ownerId, kind)
+    if ownerType ~= 'business' and ownerType ~= 'organization' then return nil end
+    if kind ~= 'business' and kind ~= 'dirty' then return nil end
+    ownerId = math.tointeger(tonumber(ownerId))
+    if not ownerId or ownerId < 1 then return nil end
+    local id
+    local ok = SPC.DB.transaction(function(query)
+        local r = query('INSERT INTO bank_accounts (number, owner_type, owner_id, kind) VALUES (?, ?, ?, ?)',
+            { ('TMP%d%d'):format(ownerId, math.random(100000, 999999)), ownerType, ownerId, kind })
+        id = SPC.DB.int(r.insertId)
+        query("UPDATE bank_accounts SET number = CONCAT('0003-', LPAD(id, 7, '0')) WHERE id = ?", { id })
+        return true
+    end)
+    if not ok then id = nil end
+    if id then SPC.Log('bank', 'account_created', { id = id, ownerType = ownerType, ownerId = ownerId, kind = kind, resource = GetInvokingResource() }) end
+    return id
+end)
+
 exports('GetBalance', function(accountId) return SPC.Ledger.balance(accountId) end)
 
 exports('GetStatement', function(accountId, limit) return SPC.Ledger.statement(accountId, limit) end)

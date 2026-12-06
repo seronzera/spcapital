@@ -59,6 +59,8 @@ execute(tx):
 | `Pay(src, amount, mintAccount, reason, ref?)` | Credita o personagem ativo a partir de uma conta `MINT_*` ou de uma conta real (ex.: governo) |
 | `Charge(src, amount, sinkAccount, reason, ref?)` | Debita o personagem ativo para uma conta `SINK_*` ou real |
 | `GetBalance(accountId)` | Saldo atual (consulta direta) |
+| `GetDebitedToday(accountId, reason)` / `GetCreditedToday(accountId, reason)` | Soma (centavos) do que saiu/entrou hoje com aquele motivo (limites diários) |
+| `CreateAccount(ownerType, ownerId, kind)` | Cria conta de `business`/`organization` (`kind` `business` ou `dirty`), número `0003-xxxxxxx`; retorna o id |
 
 `actor` padrão: `char:<citizenid>` quando há `src`, senão `system`. O recurso chamador
 (`GetInvokingResource()`) é gravado em `ledger_tx.resource` — permite auditar qual script emitiu dinheiro.

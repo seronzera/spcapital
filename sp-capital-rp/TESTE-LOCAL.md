@@ -338,3 +338,11 @@ Coordenadas escolhidas de memória — **conferir se caem no lugar certo**: plan
   não cai no vazio. Se cair, me avise: troco as coordenadas.
 - Teste com 2 pessoas: dar chave, campainha (aparece "Deixar Fulano entrar?"), e dois apartamentos da mesma porta não se veem.
 - Sair do jogo dentro do imóvel → ao voltar, aparece na porta.
+
+## Empresas v1 (`spc_business`) (2026-12-06) — ⏳ testar no jogo
+- Staff (head): vá ao local e use `/empresa criar bar <id do dono> Bar do Teste` → aparece o ponto (blip verde) "pendente".
+- Dono no ponto (**E**): "Pagar licença" (bar = R$ 60.000) → empresa aberta com conta `0003-…`.
+- Painel: Bater ponto, Cobrar cliente (ou `/cobrar`), Estoque, Saldo, Depositar/Sacar, Salários por hora, Equipe (contratar quem está a 5 m).
+- Teste com 2 pessoas: contratar, cobrar (o cliente vê "Pagar R$ X?", 6% vão de imposto), folha de 30 min (precisa saldo na
+  empresa — deposite antes). Sem saldo: aviso para os dois.
+- `/empresa fechar <id> <motivo>` fecha (o saldo fica na conta).

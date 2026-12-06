@@ -35,7 +35,7 @@
 | 6 | **Trabalho e comércio** | Agência de empregos, empregos iniciais, salário, lojas, postos | 🧪 v1: Agência + Entregador + Gari, níveis e anti-farm (testar no jogo); outros empregos e salário de governo depois |
 | 7 | **Polícia, DETRAN e justiça** | Algemas, revista, MDT, prisão, multas, CNH, porte | 🧪 grupos/serviço/salário + polícia v1 + DETRAN v1 (testar no jogo); porte e justiça depois |
 | 8 | **Ilegal** | Facções, drogas, armas, roubos, desmanche, lavagem | 🧪 v1: erva, roubo a loja, doleiro, alerta à polícia (testar no jogo); facções/armas/desmanche na v2 |
-| 9 | **Casas e empresas** | Imóveis, baús, empresas de jogador | 🧪 imóveis v1 (testar no jogo); empresas de jogador a seguir |
+| 9 | **Casas e empresas** | Imóveis, baús, empresas de jogador | 🧪 imóveis v1 + empresas v1 (testar no jogo); produção/cardápio e NPC cliente na v2 |
 | 10 | **Lazer e extremos** | Academia, pesca, caça, corrida, cassino, eventos, bombeiros… | ❌ |
 | H | **Hospedagem 24 h** (em paralelo) | Ver §17 | ❌ decidir |
 | L | **Loja do site** (depois do lançamento interno) | Login Discord, Tebex, entrega instantânea por ID | ❌ |
@@ -178,7 +178,7 @@ fazer apps próprios, ou escrever do zero. Recomendação: avaliar o NPWD primei
 | Agência de Empregos + emprego livre | 🧪 | 🐕 | `specs/empregos.md` (`spc_jobs`) |
 | Empregos: lixeiro, caminhoneiro, motoboy, taxista, ônibus, pescador, minerador, lenhador, fazendeiro, carteiro, guincho, eletricista | 🧪 lixeiro + motoboy; resto 📝 | 🐘 | um por vez |
 | Mecânico, advogado, jornalista, corretor, segurança | 📝 | 🐘 | |
-| Empresas de jogador (bar, restaurante, oficina) | 📝 | 🐘 | `07-empresas.md` |
+| Empresas de jogador (bar, restaurante, oficina) | 🧪 v1 | 🐘 | `07-empresas.md` |
 
 ## 10. Veículos
 
