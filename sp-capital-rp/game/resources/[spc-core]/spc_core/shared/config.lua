@@ -31,7 +31,7 @@ SPC.Config = {
         helper = { 'players.read', 'whitelist.review', 'tickets.handle' },
         mod    = { 'players.kick', 'players.spectate', 'players.teleport', 'players.revive', 'warnings.write', 'bans.temp', 'logs.read', 'players.freeze' },
         admin  = { 'bans.write', 'inventory.read', 'vehicles.manage', 'server.announce' },
-        head   = { 'economy.read', 'economy.manage', 'orgs.manage', 'staff.manage', 'items.give' },
+        head   = { 'economy.read', 'economy.manage', 'orgs.manage', 'staff.manage', 'items.give', 'properties.manage' },
         dev    = { 'server.manage', 'economy.revert' },
         owner  = { '*' },
     },

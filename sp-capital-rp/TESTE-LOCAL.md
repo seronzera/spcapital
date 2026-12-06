@@ -328,3 +328,13 @@ Coordenadas escolhidas de memória — **conferir se caem no lugar certo**: plan
 - Doleiro: "Lavar dinheiro" (mín. R$ 1.000, taxa 40%, teto R$ 25.000/dia) cai no banco.
 - Usar a trouxinha: tira estresse e dá tontura por 30 s.
 - **Mudança no hospital:** a espécie perdida no respawn agora só vai para o log (o ledger recusava o lançamento antigo).
+
+## Imóveis v1 (`spc_housing`) (2026-12-06) — ⏳ testar no jogo
+- 8 imóveis de exemplo com porta escolhida de memória — **conferir**: Integrity Way (-47.3, -585.9), Del Perro Heights
+  (-1447.1, -537.8) e "Motel Rosa" (313.3, -225.8). Se alguma porta estiver errada: vá até a porta certa e use
+  `/imovel criar medium Nome do apto` (ou `low`); depois `/imovel remover <id>` no errado.
+- Na porta: **E** → lista de unidades → Comprar / Alugar 7 dias / Entrar / Campainha. Dentro: **/casa** (ou F1 → Imóvel) → Baú, Chaves, Sair.
+- **Conferir se o interior aparece** (apartamento simples em 266, -1007, -101; médio em 346.5, -1012.6, -99.2) e se você
+  não cai no vazio. Se cair, me avise: troco as coordenadas.
+- Teste com 2 pessoas: dar chave, campainha (aparece "Deixar Fulano entrar?"), e dois apartamentos da mesma porta não se veem.
+- Sair do jogo dentro do imóvel → ao voltar, aparece na porta.

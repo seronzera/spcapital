@@ -49,6 +49,7 @@ local function openMenu()
             { title = 'Mostrar documentos', description = 'Tecla F9', icon = 'id-card', onSelect = cmd('documentos') },
             { title = 'Emotes', description = 'Tecla F3', icon = 'person-walking', onSelect = cmd('menuemotes') },
             { title = 'Veículo', icon = 'car', arrow = true, onSelect = vehicleMenu },
+            { title = 'Imóvel (baú, chaves, sair)', description = '/casa — quando estiver dentro', icon = 'house', onSelect = cmd('casa') },
             { title = 'Mãos pra cima', description = 'Tecla X', icon = 'hand', onSelect = cmd('maos') },
             { title = 'Agachar', description = 'Ctrl', icon = 'person', onSelect = cmd('agachar') },
             { title = 'Cair / levantar', description = 'Tecla U', icon = 'person-falling', onSelect = cmd('cair') },

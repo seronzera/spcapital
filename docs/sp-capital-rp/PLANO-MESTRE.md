@@ -35,7 +35,7 @@
 | 6 | **Trabalho e comércio** | Agência de empregos, empregos iniciais, salário, lojas, postos | 🧪 v1: Agência + Entregador + Gari, níveis e anti-farm (testar no jogo); outros empregos e salário de governo depois |
 | 7 | **Polícia, DETRAN e justiça** | Algemas, revista, MDT, prisão, multas, CNH, porte | 🧪 grupos/serviço/salário + polícia v1 + DETRAN v1 (testar no jogo); porte e justiça depois |
 | 8 | **Ilegal** | Facções, drogas, armas, roubos, desmanche, lavagem | 🧪 v1: erva, roubo a loja, doleiro, alerta à polícia (testar no jogo); facções/armas/desmanche na v2 |
-| 9 | **Casas e empresas** | Imóveis, baús, empresas de jogador | 📝 parcial |
+| 9 | **Casas e empresas** | Imóveis, baús, empresas de jogador | 🧪 imóveis v1 (testar no jogo); empresas de jogador a seguir |
 | 10 | **Lazer e extremos** | Academia, pesca, caça, corrida, cassino, eventos, bombeiros… | ❌ |
 | H | **Hospedagem 24 h** (em paralelo) | Ver §17 | ❌ decidir |
 | L | **Loja do site** (depois do lançamento interno) | Login Discord, Tebex, entrega instantânea por ID | ❌ |
@@ -159,7 +159,7 @@ fazer apps próprios, ou escrever do zero. Recomendação: avaliar o NPWD primei
 |------|--------|-----------|
 | ox_inventory com ponte `spc`, itens PT-BR, kit inicial | 🔧 | kit entregue, mas TAB não abriu para o dono |
 | Porta-luvas / porta-malas | 🧪 | vem com veículos |
-| Baús (casa, facção, empresa), lixeiras, chão | ❌ | |
+| Baús (casa, facção, empresa), lixeiras, chão | 🧪 baú da casa | |
 | Armas como item com nº de série e munição | 🧪 | |
 | Comida e bebida com efeito | 🧪 | |
 | Crafting (bancadas legais e ilegais) | ❌ | |
@@ -233,7 +233,7 @@ Spec: `specs/veiculos.md`.
 | Item | Estado |
 |------|--------|
 | Apartamento inicial / motel | ❌ |
-| Casas compráveis e alugáveis, chave compartilhada, baú, móveis | 📝 |
+| Casas compráveis e alugáveis, chave compartilhada, baú, móveis | 🧪 v1 sem móveis |
 | Academia (aumenta estamina/força) | ❌ |
 | Pesca, caça, mineração recreativa | ❌ |
 | Kart, autódromo, corrida legal | ❌ |
