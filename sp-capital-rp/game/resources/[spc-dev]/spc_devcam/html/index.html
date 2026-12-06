@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html>
+<head><meta charset="utf-8"><style>html,body{margin:0;background:transparent;overflow:hidden}canvas{display:none}</style></head>
+<body>
+<canvas id="gl"></canvas>
+<script>
+// Lê a imagem do jogo (textura especial do CEF do FiveM) e devolve um JPEG para o client.lua.
+// O "truque" da textura do jogo: depois de criar uma textura 1x1, trocar TEXTURE_WRAP_T três vezes
+// (CLAMP_TO_EDGE → MIRRORED_REPEAT → REPEAT) faz o FiveM ligar a imagem da tela a ela.
+const cv = document.getElementById('gl');
+const gl = cv.getContext('webgl', { preserveDrawingBuffer: true, alpha: false });
+function resize() { cv.width = window.innerWidth; cv.height = window.innerHeight; gl.viewport(0, 0, cv.width, cv.height); }
+resize(); window.addEventListener('resize', resize);
+
+const tex = gl.createTexture();
+gl.bindTexture(gl.TEXTURE_2D, tex);
+gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
+gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, 1, 1, 0, gl.RGB, gl.UNSIGNED_BYTE, new Uint8Array(3));
+gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+gl.texParameterf(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+gl.texParameterf(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.MIRRORED_REPEAT);
+gl.texParameterf(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.REPEAT);
+
+function sh(type, src) { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return s; }
+const prog = gl.createProgram();
+gl.attachShader(prog, sh(gl.VERTEX_SHADER, 'attribute vec2 p; varying vec2 uv; void main(){ uv = vec2((p.x+1.0)*0.5, (p.y+1.0)*0.5); gl_Position = vec4(p,0.0,1.0); }'));
+gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, 'precision mediump float; varying vec2 uv; uniform sampler2D t; void main(){ gl_FragColor = vec4(texture2D(t, uv).rgb, 1.0); }'));
+gl.linkProgram(prog); gl.useProgram(prog);
+const buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+const loc = gl.getAttribLocation(prog, 'p'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+
+function draw() { gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); requestAnimationFrame(draw); }
+requestAnimationFrame(draw);
+
+const RES = (typeof GetParentResourceName === 'function') ? GetParentResourceName() : 'spc_devcam';
+window.addEventListener('message', ev => {
+  const d = ev.data || {};
+  if (d.action !== 'shot') return;
+  gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+  // reduz para no máximo 1600 px de largura (arquivo menor, rápido de mandar ao servidor)
+  const w = Math.min(1600, cv.width), h = Math.round(cv.height * w / cv.width);
+  const c2 = document.createElement('canvas'); c2.width = w; c2.height = h;
+  const x = c2.getContext('2d');
+  x.drawImage(cv, 0, 0, w, h);
+  const img = c2.toDataURL('image/jpeg', 0.88).split(',')[1];
+  fetch(`https://${RES}/shot`, { method: 'POST', body: JSON.stringify({ name: d.name, img }) });
+});
+</script>
+</body>
+</html>

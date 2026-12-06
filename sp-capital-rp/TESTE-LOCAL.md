@@ -185,3 +185,14 @@ Para voltar: `/liberar 1` no Discord (ou `UPDATE accounts SET whitelist_status='
 - Quinas arredondadas em balcões, colunas, totem, TVs, bancadas e divisórias; rodapé grafite nas paredes internas.
 - Verificador: 0 problemas; fotos conferidas. Prédio publicado e servidor reiniciado (recursos sobem sem erro).
 - ⏳ Em jogo (dono): olhar balcão, colunas e banheiros.
+
+## Fotos automáticas do jogo (`spc_devcam`, ferramenta de desenvolvimento) (2026-12-06)
+- Recurso próprio em `game/resources/[spc-dev]/spc_devcam` (nada baixado): a câmera passeia por 28 pontos do prédio
+  (interior, vidros vistos de fora, fachada, passarela, escadas, estacionamento), às 13 h com sol, e grava uma foto de
+  cada em `shots/<ponto>.jpg` no servidor. Imagem capturada pela tela do jogo (textura do CEF), enviada ao servidor por
+  evento latente e salva com `SaveResourceFile`.
+- Como disparar: no jogo `/fotos_locadora [hora] [ponto]`, ou escrevendo `13` (ou `22 salao`) em
+  `server/data/resources/[spc-dev]/spc_devcam/shots/pedido.txt` — o Claude faz isso sozinho com alguém conectado.
+  Ao terminar, `shots/pronto.txt` diz quantas fotos saíram. O personagem fica invisível e parado e volta ao lugar.
+- Só liga com `set spc_devcam true` (já no `server.cfg` local). **Tirar antes de abrir o servidor ao público.**
+- ⏳ Primeiro teste: precisa de alguém conectado (o jogo aberto uns 2 min). Ainda não rodado.
