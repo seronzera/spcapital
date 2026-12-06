@@ -335,6 +335,17 @@ end)
 
 exports('GetInside', function(src) return inside[src] end)
 
+--- imóveis em que o personagem pode entrar (dono ou chave, contrato válido) — usado na escolha de onde nascer
+exports('MyHomes', function(src)
+    local c = char(src); if not c then return {} end
+    local out, now = {}, os.time()
+    for id, p in pairs(props) do
+        if H.canEnter(p, c.citizenid, p.keys, now) then out[#out + 1] = { id = id, label = p.label, x = p.x, y = p.y, z = p.z, h = p.h } end
+    end
+    table.sort(out, function(a, b) return a.id < b.id end)
+    return out
+end)
+
 CreateThread(function()
     load()
     pushDoors()

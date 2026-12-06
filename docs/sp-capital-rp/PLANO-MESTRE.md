@@ -50,7 +50,7 @@
 | Criar/escolher personagem (2 slots) | 🧪 | | Personagem "Romario Badboy" criado; kit inicial entregue (banco confirma) |
 | Tela de carregamento | 🧪 | | `spc_loadscreen` |
 | Aparência (rosto, cabelo, roupa) no primeiro spawn | 🧪 | | `spc_appearance` + editor do illenium (lojas dele desligadas); lojas de roupa/barbearia cobrando pelo ledger = próxima |
-| Escolher local de spawn (última posição / apê / rodoviária) | ❌ | 🐜 | |
+| Escolher local de spawn (última posição / apê / rodoviária) | 🧪 | 🐜 | |
 | Fila de entrada com prioridade (staff, VIP) | ❌ | 🐕 | `spc_queue` (03-sistemas) |
 | Salvar posição/estado periodicamente | ✅ | | a cada 5 min |
 | Clima e hora sincronizados (garoa paulistana) | 🧪 | | `spc_world`: /clima /hora /congelarhora |

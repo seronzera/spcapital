@@ -33,6 +33,12 @@ no `spc_core` (callbacks já existentes); a NUI só coleta dados e mostra erros.
 - Nenhum dado sensível além do que o servidor devolveu.
 - Orçamento: 0 ms de CPU quando fechada (sem loops), NUI < 200 KB.
 
+## 4b. Onde aparecer (spawn) — `spc_spawn` (2026-12-06)
+- Logo depois de entrar com um personagem que já tem visual, abre o menu "Onde você quer aparecer?": **Onde parei**
+  (padrão), **Casa — <imóvel>** (só imóveis em que pode entrar, pelo `spc_housing`), **Rodoviária**, **Aeroporto**.
+- O servidor valida: só nos primeiros 90 s, uma vez por entrada, e nunca para quem está preso, caído ou algemado.
+- Personagem novo não vê o menu (vai para o editor de visual).
+
 ## 5. Critérios de aceite
 1. Jogador novo vê slots vazios, cria personagem e entra.
 2. Erros de validação aparecem em português no formulário.

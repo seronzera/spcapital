@@ -126,3 +126,18 @@ describe('spc_appearance', function()
         eq(select(2, A.validate({ model = 'mp_m_freemode_01', props = 'x' }, 10)), 'bad_props')
     end)
 end)
+
+dofile('game/resources/[spc-life]/spc_spawn/shared/spawn_core.lua')
+describe('spc_spawn', function()
+    local S = SPCSpawn
+    it('valida a escolha de onde aparecer', function()
+        local homes = { { id = 3, x = 1, y = 2, z = 3 } }
+        eq(S.resolve('last', homes, {}, 100, 110), nil)
+        eq(S.resolve('bus', homes, {}, 100, 110).x, S.POINTS.bus.x)
+        eq(S.resolve('home:3', homes, {}, 100, 110).id, 3)
+        eq(select(2, S.resolve('home:4', homes, {}, 100, 110)), 'not_yours')
+        eq(select(2, S.resolve('bus', homes, { jailed = true }, 100, 110)), 'blocked')
+        eq(select(2, S.resolve('bus', homes, {}, 100, 100 + S.WINDOW_S + 1)), 'late')
+        eq(select(2, S.resolve('marte', homes, {}, 100, 110)), 'invalid')
+    end)
+end)
