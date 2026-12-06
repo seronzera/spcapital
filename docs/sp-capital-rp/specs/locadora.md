@@ -86,3 +86,8 @@ Gerado por código (`tools/mapgen/locadora.py`, Blender + Sollumz), sem nenhum a
   no estacionamento.
 - **Limite conhecido (v1):** é um prédio "de fora" (sem MLO): a luz e a chuva do lado de fora valem lá dentro.
   Converter em MLO fica para depois, se incomodar.
+- **v1.2 (teste do dono, 2026-12-06):** o cliente também esconde objetos do jogo que atravessavam a passarela —
+  o poste `prop_streetlight_03` e a placa `prop_sign_road_05a` embaixo dela, e as heras `ap1_01_b_ivy03` /
+  `ap1_01_b_ivy08_noshadb` na beira da praça de cima (lista em `shared/locadora_core.lua`, posições lidas dos ymaps).
+  Portas "piscando": batentes agora são 1,5 cm mais grossos que a parede, e o gerador roda `fix_zfight`
+  (`tools/mapgen/lib.py`), que acha faces no mesmo plano e sobrepostas e afasta a menor 6 mm (744 faces corrigidas).

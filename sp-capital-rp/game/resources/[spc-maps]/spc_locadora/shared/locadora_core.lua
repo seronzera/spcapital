@@ -33,9 +33,13 @@ L.Points = {
     elevatorUpper = { 0.0, 22.9, L.FloorUpper },
 }
 
--- Modelo do jogo escondido (toldo que ficava no lugar do prédio)
+-- Objetos do jogo escondidos (posições lidas dos ymaps do aeroporto)
 L.Hide = {
-    { model = 'ap1_03_towr69', x = -1004.41, y = -2674.80, z = 18.27, radius = 3.0 },
+    { model = 'ap1_03_towr69', x = -1004.41, y = -2674.80, z = 18.27, radius = 3.0 },          -- toldo no lugar do prédio
+    { model = 'prop_streetlight_03', x = -1020.95, y = -2703.59, z = 12.72, radius = 2.0 },    -- poste embaixo da passarela
+    { model = 'prop_sign_road_05a', x = -1024.63, y = -2701.80, z = 12.75, radius = 2.0 },     -- placa ao lado da escada
+    { model = 'ap1_01_b_ivy03', x = -1051.53, y = -2698.08, z = 18.27, radius = 2.0 },         -- hera atravessando a passarela
+    { model = 'ap1_01_b_ivy08_noshadb', x = -1040.97, y = -2712.06, z = 17.80, radius = 2.0 }, -- hera atravessando a passarela
 }
 
 return L

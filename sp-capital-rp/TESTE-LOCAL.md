@@ -129,3 +129,13 @@ Para voltar: `/liberar 1` no Discord (ou `UPDATE accounts SET whitelist_status='
 - ⏳ Em jogo (dono): ir a uma conveniência 24 h (ícone verde no mapa), falar com o atendente, comprar 1 água no cartão
   e 1 em dinheiro; conferir se o item chega, se o saldo cai e se `/economia` mostra o cofre com o ICMS.
   Testar `/imposto alimento 10`. Se o atendente estiver fora do lugar, usar `/coords` e me passar a posição.
+
+## Prédio da locadora — correções do teste do dono (2026-12-06)
+- Dono viu: portas piscando/faixas estranhas, um "farol" atravessando a passagem e uma "grama" no "BEM-VINDO".
+- Achado nos arquivos do jogo: o "farol" é o poste `prop_streetlight_03` embaixo da passarela (mais a placa
+  `prop_sign_road_05a` ao lado); a "grama" são duas heras (`ap1_01_b_ivy03`, `ap1_01_b_ivy08_noshadb`) pendentes na
+  beira da praça de cima. As quatro agora são escondidas pelo `spc_locadora`.
+- Piscando = duas superfícies no mesmo plano. Gerador ganhou `fix_zfight`: 744 faces afastadas (aço, metal,
+  madeira dos batentes, LEDs, reboco). Batentes mais grossos que a parede.
+- Prédio regerado, copiado e servidor reiniciado; `spc_locadora` sobe sem erro.
+- ⏳ Em jogo (dono): reconectar e olhar as portas, a passarela e o começo dela na praça.

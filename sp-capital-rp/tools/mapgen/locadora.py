@@ -228,21 +228,24 @@ def rail_x(x0, x1, y, z0, h=1.05):
 
 def door_frame_y(x, y0, y1, z0, h=2.3, t=0.2, plate=None, facing=1):
     """Batente de porta numa parede ao longo de Y (abertura de y0 a y1) e placa com o nome da sala."""
-    G.box(x - t / 2, y0, z0 + h, x + t / 2, y1, z0 + h + 0.07, 'walnut')
-    G.box(x - t / 2, y0 - 0.06, z0, x + t / 2, y0, z0 + h + 0.07, 'walnut')
-    G.box(x - t / 2, y1, z0, x + t / 2, y1 + 0.06, z0 + h + 0.07, 'walnut')
+    # batente 1,5 cm mais grosso que a parede e cobrindo a quina da abertura (sem faces no mesmo plano)
+    T = t / 2 + 0.015
+    G.box(x - T, y0 - 0.06, z0 + h - 0.03, x + T, y1 + 0.06, z0 + h + 0.07, 'walnut')
+    G.box(x - T, y0 - 0.06, z0, x + T, y0 + 0.03, z0 + h - 0.03, 'walnut')
+    G.box(x - T, y1 - 0.03, z0, x + T, y1 + 0.06, z0 + h - 0.03, 'walnut')
     if plate:
-        off = (t / 2 + 0.012) * facing
+        off = (t / 2 + 0.03) * facing
         G.box(x + off - 0.01, (y0 + y1) / 2 - 0.55, z0 + h + 0.15, x + off + 0.01, (y0 + y1) / 2 + 0.55, z0 + h + 0.45, 'dark')
         text(plate, x + off + 0.015 * facing, (y0 + y1) / 2, z0 + h + 0.23, 0.14, 'sign_white', rz=90 if facing > 0 else -90, depth=0.004)
 
 
 def door_frame_x(y, x0, x1, z0, h=2.3, t=0.2, plate=None, facing=-1):
-    G.box(x0, y - t / 2, z0 + h, x1, y + t / 2, z0 + h + 0.07, 'walnut')
-    G.box(x0 - 0.06, y - t / 2, z0, x0, y + t / 2, z0 + h + 0.07, 'walnut')
-    G.box(x1, y - t / 2, z0, x1 + 0.06, y + t / 2, z0 + h + 0.07, 'walnut')
+    T = t / 2 + 0.015
+    G.box(x0 - 0.06, y - T, z0 + h - 0.03, x1 + 0.06, y + T, z0 + h + 0.07, 'walnut')
+    G.box(x0 - 0.06, y - T, z0, x0 + 0.03, y + T, z0 + h - 0.03, 'walnut')
+    G.box(x1 - 0.03, y - T, z0, x1 + 0.06, y + T, z0 + h - 0.03, 'walnut')
     if plate:
-        off = (t / 2 + 0.012) * facing
+        off = (t / 2 + 0.03) * facing
         G.box((x0 + x1) / 2 - 0.55, y + off - 0.01, z0 + h + 0.15, (x0 + x1) / 2 + 0.55, y + off + 0.01, z0 + h + 0.45, 'dark')
         text(plate, (x0 + x1) / 2, y + off + 0.015 * facing, z0 + h + 0.23, 0.14, 'sign_white', rz=0 if facing < 0 else 180, depth=0.004)
 
@@ -1120,6 +1123,7 @@ with at(20.8, -24.5, 0.0, 90):
     light(0, -0.8, 3.4, (1.0, 0.95, 0.85), 2.0, 6.0)
 
 # ================================================================== MONTAGEM
+G.fix_zfight()
 print('FACES', len(G.F), 'VERTS', len(G.V), 'COL_FACES', len(C.F), 'LIGHTS', len(LIGHTS))
 for k in sorted(set(G.M)): MATS[k] = make_material(k)
 vis = G.to_object(NAME, MATS)

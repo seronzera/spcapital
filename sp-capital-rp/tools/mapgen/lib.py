@@ -98,6 +98,24 @@ def write_dds(path, img, alpha=None):
 
 
 # ---------------------------------------------------------------- geometria
+def _sat(A, B):
+    """Penetração mínima entre dois polígonos convexos 2D (eixos separadores). <= 0 = não se sobrepõem."""
+    best = float('inf')
+    for poly in (A, B):
+        n = len(poly)
+        for i in range(n):
+            (x0, y0), (x1, y1) = poly[i], poly[(i + 1) % n]
+            ax, ay = y0 - y1, x1 - x0
+            L = math.hypot(ax, ay)
+            if L < 1e-9: continue
+            ax /= L; ay /= L
+            pa = [x * ax + y * ay for x, y in A]; pb = [x * ax + y * ay for x, y in B]
+            o = min(max(pa), max(pb)) - max(min(pa), min(pb))
+            if o < best: best = o
+            if best <= 0: return best
+    return best
+
+
 class Builder:
     """Acumula faces (cada face com seus vértices/UVs) e uma chave de material."""
 
@@ -207,6 +225,63 @@ class Builder:
             self.UV.extend((p[0] / t, p[2] / t) for p in pts)
             self.F.append(tuple(range(base, base + len(pts))))
             self.M.append(mk)
+
+    def fix_zfight(self, tol=0.003, step=0.006, passes=4, log=print):
+        """Acha faces no mesmo plano, viradas para o mesmo lado e sobrepostas (o jogo "pisca" entre elas)
+        e afasta a MENOR alguns milímetros na direção da normal. Faces não compartilham vértices, então mover
+        uma não deforma as outras. Repete para casos com 3+ camadas."""
+        total = 0
+        for _ in range(passes):
+            info = []
+            for fi, f in enumerate(self.F):
+                P = [Vector(self.V[i]) for i in f]
+                n = Vector((0, 0, 0))
+                for k in range(1, len(P) - 1):
+                    n += (P[k] - P[0]).cross(P[k + 1] - P[0])
+                area = n.length / 2
+                if area < 1e-6:
+                    info.append(None); continue
+                n.normalize()
+                # base do plano (u, v)
+                a = Vector((1, 0, 0)) if abs(n.x) < 0.9 else Vector((0, 1, 0))
+                u = n.cross(a).normalized(); v = n.cross(u)
+                pts = [(p.dot(u), p.dot(v)) for p in P]
+                us = [q[0] for q in pts]; vs = [q[1] for q in pts]
+                info.append((n, P[0].dot(n), area, min(us), max(us), min(vs), max(vs), pts))
+            buckets = {}
+            for fi, it in enumerate(info):
+                if it is None: continue
+                n, d = it[0], it[1]
+                key = (round(n.x, 2), round(n.y, 2), round(n.z, 2), int(math.floor(d / tol)))
+                buckets.setdefault(key, []).append(fi)
+            move = set()
+            def check(fa, fb):
+                a, b = info[fa], info[fb]
+                if abs(a[1] - b[1]) > tol: return
+                ou = min(a[4], b[4]) - max(a[3], b[3]); ov = min(a[6], b[6]) - max(a[5], b[5])
+                if ou > 0.002 and ov > 0.002 and _sat(a[7], b[7]) > 0.002:
+                    move.add(fa if a[2] <= b[2] else fb)
+
+            for key, lst in buckets.items():
+                for i in range(len(lst)):
+                    for j in range(i + 1, len(lst)):
+                        check(lst[i], lst[j])
+                nb = buckets.get(key[:3] + (key[3] + 1,))
+                if nb:
+                    for fa in lst:
+                        for fb in nb:
+                            check(fa, fb)
+            if not move: break
+            for fi in move:
+                n = info[fi][0] * step
+                for vi in self.F[fi]:
+                    x, y, z = self.V[vi]
+                    self.V[vi] = (x + n.x, y + n.y, z + n.z)
+            total += len(move)
+            from collections import Counter
+            log('ZFIGHT passada:', len(move), Counter(self.M[i] for i in move).most_common(12))
+        log('ZFIGHT faces afastadas:', total)
+        return total
 
     def to_object(self, name, materials):
         """materials: chave → bpy material. Cria o objeto com UVMap 1 e Color 1 brancos."""
