@@ -33,7 +33,7 @@
 | 4 | **Painel de staff** | Menu admin in-game, txAdmin, /report, ver inventário, logs | 🧪 painel F5 + /report F7 prontos (testar no jogo); falta txAdmin e report no Discord |
 | 5 | **Veículos** | Chaves, garagens, combustível, concessionária, pátio, mecânica, os ~70 carros | 🧪 v1: concessionária, 4 garagens, combustível/postos, pátio (testar no jogo); chaves no final; mecânica depois |
 | 6 | **Trabalho e comércio** | Agência de empregos, empregos iniciais, salário, lojas, postos | 🧪 v1: Agência + Entregador + Gari, níveis e anti-farm (testar no jogo); outros empregos e salário de governo depois |
-| 7 | **Polícia, DETRAN e justiça** | Algemas, revista, MDT, prisão, multas, CNH, porte | 📝 |
+| 7 | **Polícia, DETRAN e justiça** | Algemas, revista, MDT, prisão, multas, CNH, porte | 🧪 grupos/serviço/salário + polícia v1 (testar no jogo); DETRAN e justiça a seguir |
 | 8 | **Ilegal** | Facções, drogas, armas, roubos, desmanche, lavagem | 📝 parcial |
 | 9 | **Casas e empresas** | Imóveis, baús, empresas de jogador | 📝 parcial |
 | 10 | **Lazer e extremos** | Academia, pesca, caça, corrida, cassino, eventos, bombeiros… | ❌ |

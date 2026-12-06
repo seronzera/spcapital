@@ -103,7 +103,8 @@ sp-capital-rp/
 | `spc_admin` v1.1 — painel F5 (lista de jogadores e ações), /report F7, /congelar, /curar, /inventario, /daritem, /dardinheiro (ledger `MINT_STAFF`), /anuncio, etiqueta STAFF | ✅ código + testes · ⏳ testar no jogo |
 | `spc_jobs` — Agência de Empregos (Prefeitura), Entregador Rapidinho (R$ 350/entrega) e Gari CapLimpa (R$ 300/ponto), veículo de trabalho, níveis 1–10 (+8 %/nível), cansaço 3 h/5 h; migração `0009` | ✅ código + testes · ⏳ testar no jogo |
 | `spc_groups` — grupos de governo salvos (pmc, pciv, prc, ems, fire, detran), `/setgrupo` (head), `/servico` no posto, salário a cada 15 min pago pelo Governo (mint só abaixo do piso de R$ 100.000), anti-AFK, teto 8 h/dia; migração `0010`. Hospital e 190/192/193 passam a contar só quem está em serviço | ✅ código + testes · ⏳ testar no jogo |
-| Polícia/MDT/prisão, DETRAN | ⏳ especificado, a implementar |
+| `spc_police` v1 — algemar, escoltar, pôr/tirar do carro, revistar, multar, prender com cálculo do Código Penal (atenuantes/agravantes, primário e reincidência automáticos, teto 120), presídio online, MDT por `/mdt`; migração `0011` | ✅ código + testes · ⏳ testar no jogo |
+| DETRAN (CNH, provas) | ⏳ especificado, a implementar |
 
 ### Testes (todos passando em 2026-12-05)
 | Suíte | Resultado | Comando (a partir de `sp-capital-rp/`) |

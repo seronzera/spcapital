@@ -1,6 +1,6 @@
 # Spec: `spc_police` — Ferramentas da Polícia e MDT
 
-**Status:** APROVADO · **Versão:** 1.0 · **Dono:** Lead Dev + Comando da Polícia · **Fase:** F2 · **Prioridade:** P0
+**Status:** APROVADO · **Versão:** 1.1 (implementação v1: 2026-12-06) · **Dono:** Lead Dev + Comando da Polícia · **Fase:** F2 · **Prioridade:** P0
 Regras de negócio: [08-policia.md](../08-policia.md) · Código Penal: [publico/codigo-penal.md](../publico/codigo-penal.md).
 
 ## 1. Serviço
@@ -25,6 +25,27 @@ Alertas de crime com atraso e imprecisão configuráveis, chamadas 190 do celula
 Pena em minutos (1 mês = 1 min), contada no servidor só com o jogador online; `jail_minutes` persiste.
 Desconectar algemado ou em abordagem → pena em dobro no próximo login.
 
-## 6. Critérios de aceite
+## 6. Implementação v1 (2026-12-06, Etapa 7)
+Recurso `spc_police`. Polícia = grupo `pmc`/`pciv`/`prc` **em serviço** (`spc_groups`). Tudo pelo olho (Alt) no jogador:
+- **Algemar / desalgemar** (≤ 2 m; alvo com mãos para cima, caído ou de costas — v1: qualquer alvo a ≤ 2 m).
+  Statebag `handcuffed`; algemado não corre, não pula, não atira, não entra no carro sozinho, não abre celular.
+- **Escoltar / soltar**, **colocar no veículo** (banco de trás do carro mais próximo, ≤ 5 m) e **tirar do veículo**.
+- **Revistar**: abre o inventário do alvo (`ox_inventory`), só com ele algemado ou caído.
+- **Multar**: valor (R$ 100 a R$ 50.000) e motivo; cobra na hora do banco (`SINK_FINE`, `fine.pay`); sem saldo,
+  fica em aberto na tabela `fines` (o DETRAN cobra depois).
+- **Prender** (alvo algemado a ≤ 3 m, policial a ≤ 40 m do Batalhão): escolhe artigos do Código Penal e marca
+  atenuantes (confissão, colaboração, advogado com acordo) e agravantes (contra servidor em serviço, máscara, zona
+  segura). O servidor soma, aplica −25 %/+25 % cada (máx. −50 %/+50 %), acrescenta **réu primário** (sem condenação em
+  30 dias: −25 %) e **reincidência** (mesmo artigo em 7 dias: +25 %) sozinho, limita a 120 meses, cobra a multa
+  (ou deixa em aberto) e grava `criminal_records`.
+- **Presídio** (Bolingbroke): 1 mês = 1 min **online**; `characters.jail_minutes` guarda o que falta. Fugir para
+  longe (> 250 m) volta para o pátio. Ao terminar, solto no portão. Voltar ao jogo preso continua a pena.
+- **Sair do jogo algemado**: na próxima entrada, a staff vê o alerta no log (`police.cuffed_disconnect`); pena em
+  dobro automática fica para a v2 (precisa de sentença antes).
+- **MDT (`/mdt`, polícia em serviço)**: busca pessoa por nome, RG ou telefone (dados, multas em aberto, ficha) e
+  veículo por placa (modelo, dono, situação).
+- Fica para depois: armário/equipamentos com série, mandados, boletins, fiança, trabalho no presídio, despacho de crimes.
+
+## 7. Critérios de aceite
 1. Cálculo de pena idêntico ao documento público (testes unitários com o `penal-code.json`).
 2. Cliente não consegue prender/multar sem estar em serviço e próximo do alvo.

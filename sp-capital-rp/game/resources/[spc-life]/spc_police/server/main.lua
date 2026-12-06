@@ -1,0 +1,233 @@
+-- Servidor da polícia: todas as ações conferidas aqui. Spec: specs/policia-mdt.md §6
+local P = SPCPolice
+local core = exports.spc_core
+local CODE = json.decode(LoadResourceFile(GetCurrentResourceName(), 'data/penal-code.json'))
+local IDX = P.index(CODE)
+local jailed = {}            -- src → minutos restantes
+local cuffedLeft = {}        -- citizenid → true (saiu algemado)
+
+local function log(action, data, level) pcall(function() exports.spc_logs:Log('police', action, data, level) end) end
+local function notify(src, msg, kind) TriggerClientEvent('ox_lib:notify', src, { title = 'Polícia', description = msg, type = kind or 'inform' }) end
+local function char(src) local p = core:GetPlayer(src) return p and p.character end
+local function onDuty(src) return P.isPolice(Player(src).state.duty) end
+local function dist(a, b) return #(GetEntityCoords(GetPlayerPed(a)) - GetEntityCoords(GetPlayerPed(b))) end
+local function valid(src, target, maxDist)
+    target = tonumber(target)
+    if not target or target == src or not GetPlayerName(target) or not char(target) then return nil end
+    if not onDuty(src) then notify(src, 'Você não está em serviço.', 'error') return nil end
+    if dist(src, target) > maxDist then notify(src, 'Chegue mais perto.', 'error') return nil end
+    return target
+end
+local function nameOf(c) return c.firstName .. ' ' .. c.lastName end
+
+-- ===== algemas / escolta / veículo =====
+RegisterNetEvent('spc_police:cuff', function(target)
+    local src = source
+    target = valid(src, target, P.CUFF_DIST); if not target then return end
+    local st = Player(target).state
+    local now = not st.handcuffed
+    st:set('handcuffed', now, true)
+    if not now then st:set('escortedBy', nil, true) end
+    TriggerClientEvent('spc_police:cuffed', target, now, src)
+    log(now and 'cuff' or 'uncuff', { src = target, actor = src })
+end)
+
+RegisterNetEvent('spc_police:escort', function(target)
+    local src = source
+    target = valid(src, target, P.CUFF_DIST); if not target then return end
+    local st = Player(target).state
+    if not st.handcuffed then return notify(src, 'Algeme primeiro.', 'error') end
+    if st.escortedBy then st:set('escortedBy', nil, true) else st:set('escortedBy', src, true) end
+end)
+
+RegisterNetEvent('spc_police:seat', function(target, netId, out)
+    local src = source
+    target = valid(src, target, out and 8.0 or P.VEHICLE_DIST); if not target then return end
+    if not Player(target).state.handcuffed then return notify(src, 'Algeme primeiro.', 'error') end
+    Player(target).state:set('escortedBy', nil, true)
+    if out then return TriggerClientEvent('spc_police:unseat', target) end
+    local veh = NetworkGetEntityFromNetworkId(tonumber(netId) or 0)
+    if veh == 0 or not DoesEntityExist(veh) or #(GetEntityCoords(veh) - GetEntityCoords(GetPlayerPed(src))) > 8.0 then
+        return notify(src, 'Nenhum veículo perto.', 'error')
+    end
+    TriggerClientEvent('spc_police:seat', target, netId)
+end)
+
+RegisterNetEvent('spc_police:search', function(target)
+    local src = source
+    target = valid(src, target, P.CUFF_DIST); if not target then return end
+    local st = Player(target).state
+    if not st.handcuffed and not st.downed then return notify(src, 'Só dá para revistar alguém algemado ou caído.', 'error') end
+    log('search', { src = target, actor = src })
+    exports.ox_inventory:forceOpenInventory(src, 'player', target)
+end)
+
+-- ===== multa =====
+local function issueFine(target, amount, reason, issuerCid, plate)
+    local c = char(target)
+    local ok = core:Charge(target, amount, 'SINK_FINE', 'fine.pay', { type = 'fine', id = issuerCid or 'system' })
+    MySQL.insert.await('INSERT INTO fines (citizenid, plate, reason, amount, issuer_cid, paid_at) VALUES (?, ?, ?, ?, ?, IF(?, NOW(), NULL))',
+        { c.citizenid, plate, reason, amount, issuerCid, ok and 1 or 0 })
+    return ok
+end
+exports('IssueFine', issueFine)
+
+lib.callback.register('spc_police:fine', function(src, target, reais, reason)
+    target = valid(src, target, 5.0); if not target then return { ok = false } end
+    local amount = P.fineAmount(reais)
+    if not amount then return { ok = false, error = 'Valor entre R$ 100 e R$ 50.000.' } end
+    reason = type(reason) == 'string' and reason:gsub('[%c]', ' '):sub(1, 120) or ''
+    if #reason < 5 then return { ok = false, error = 'Escreva o motivo.' } end
+    local paid = issueFine(target, amount, reason, char(src).citizenid)
+    notify(target, ('Você foi multado em R$ %d: %s%s'):format(amount // 100, reason, paid and '' or ' (sem saldo: ficou em aberto)'), 'warning')
+    log('fine', { src = target, actor = src, amount = amount, paid = paid })
+    return { ok = true, paid = paid }
+end)
+
+-- ===== prisão =====
+local function sendToJail(src, minutes)
+    jailed[src] = minutes
+    Player(src).state:set('jailed', true, true)
+    local y = P.PRISON.yard
+    SetEntityCoords(GetPlayerPed(src), y.x, y.y, y.z, false, false, false, false)
+    TriggerClientEvent('spc_police:jailed', src, minutes)
+end
+
+local function release(src)
+    jailed[src] = nil
+    Player(src).state:set('jailed', nil, true)
+    local c = char(src)
+    if c then MySQL.update('UPDATE characters SET jail_minutes = 0 WHERE citizenid = ?', { c.citizenid }) end
+    local r = P.PRISON.release
+    SetEntityCoords(GetPlayerPed(src), r.x, r.y, r.z, false, false, false, false)
+    TriggerClientEvent('spc_police:jailed', src, 0)
+    notify(src, 'Você cumpriu a pena e foi solto.', 'success')
+    log('released', { src = src })
+end
+
+lib.callback.register('spc_police:articles', function(src)
+    if not onDuty(src) then return nil end
+    local out = {}
+    for _, a in ipairs(CODE.articles) do out[#out + 1] = { value = tostring(a.article), label = ('%d — %s (%d meses)'):format(a.article, a.crime, a.months) } end
+    return { articles = out, attenuants = P.ATTENUANTS, aggravants = P.AGGRAVANTS }
+end)
+
+lib.callback.register('spc_police:jail', function(src, target, arts, mods)
+    target = valid(src, target, P.JAIL_DIST); if not target then return { ok = false } end
+    if #(GetEntityCoords(GetPlayerPed(src)) - vector3(P.STATION.x, P.STATION.y, P.STATION.z)) > P.STATION_RADIUS then
+        return { ok = false, error = 'Leve o preso até o Batalhão.' }
+    end
+    if not Player(target).state.handcuffed then return { ok = false, error = 'O preso precisa estar algemado.' } end
+    if type(arts) ~= 'table' then return { ok = false } end
+    local c = char(target)
+    -- automáticos: réu primário (sem condenação em 30 dias) e reincidência (mesmo artigo em 7 dias)
+    local clean = {}
+    for k in pairs(P.ATTENUANTS) do clean[k] = type(mods) == 'table' and mods[k] == true or nil end
+    for k in pairs(P.AGGRAVANTS) do clean[k] = type(mods) == 'table' and mods[k] == true or nil end
+    local recent = MySQL.query.await([[SELECT charges, created_at > NOW() - INTERVAL 7 DAY AS week FROM criminal_records
+        WHERE citizenid = ? AND created_at > NOW() - INTERVAL 30 DAY]], { c.citizenid }) or {}
+    clean.primary = #recent == 0
+    local wanted = {}
+    for _, n in ipairs(arts) do wanted[tonumber(n) or -1] = true end
+    for _, r in ipairs(recent) do
+        if tonumber(r.week) == 1 then
+            for _, n in ipairs(json.decode(r.charges) or {}) do if wanted[n] then clean.recidivism = true end end
+        end
+    end
+    local s, err = P.sentence(IDX, arts, clean, CODE.maxMonths)
+    if not s then return { ok = false, error = err == 'no_charges' and 'Escolha ao menos um artigo.' or err } end
+    local paid = s.fine == 0 or core:Charge(target, s.fine, 'SINK_FINE', 'fine.pay', { type = 'sentence', id = c.citizenid })
+    MySQL.insert.await([[INSERT INTO criminal_records (citizenid, charges, modifiers, sentence_months, fine, fine_paid, officer_cid)
+        VALUES (?, ?, ?, ?, ?, ?, ?)]], { c.citizenid, json.encode(s.charges), json.encode(clean), s.months, s.fine, paid and 1 or 0, char(src).citizenid })
+    local minutes = s.months * (CODE.monthToMinutes or 1)
+    MySQL.update.await('UPDATE characters SET jail_minutes = ? WHERE citizenid = ?', { minutes, c.citizenid })
+    Player(target).state:set('handcuffed', false, true)
+    Player(target).state:set('escortedBy', nil, true)
+    TriggerClientEvent('spc_police:cuffed', target, false, src)
+    sendToJail(target, minutes)
+    notify(target, ('Você foi condenado a %d meses (%d min) e multa de R$ %d%s.'):format(s.months, minutes, s.fine // 100,
+        paid and '' or ' (em aberto)'), 'error')
+    log('jail', { src = target, actor = src, charges = s.charges, months = s.months, fine = s.fine, att = s.attPct, agg = s.aggPct })
+    return { ok = true, months = s.months, fine = s.fine, att = s.attPct, agg = s.aggPct }
+end)
+
+CreateThread(function()
+    while true do
+        Wait(60000)
+        for src, left in pairs(jailed) do
+            local c = char(src)
+            if not c then jailed[src] = nil else
+                left = left - 1
+                if left <= 0 then release(src) else
+                    jailed[src] = left
+                    MySQL.update('UPDATE characters SET jail_minutes = ? WHERE citizenid = ?', { left, c.citizenid })
+                    TriggerClientEvent('spc_police:jailed', src, left)
+                end
+            end
+        end
+    end
+end)
+
+-- fuga
+CreateThread(function()
+    while true do
+        Wait(5000)
+        for src in pairs(jailed) do
+            local ped = GetPlayerPed(src)
+            if ped ~= 0 then
+                local c = GetEntityCoords(ped)
+                if P.escaped({ x = c.x, y = c.y }) then
+                    local y = P.PRISON.yard
+                    SetEntityCoords(ped, y.x, y.y, y.z, false, false, false, false)
+                    notify(src, 'Você não pode sair do presídio.', 'error')
+                    log('escape_attempt', { src = src }, 'warn')
+                end
+            end
+        end
+    end
+end)
+
+AddEventHandler('spc_core:server:characterLoaded', function(src, citizenid)
+    CreateThread(function()
+        Wait(4000)
+        local m = tonumber(MySQL.scalar.await('SELECT jail_minutes FROM characters WHERE citizenid = ?', { citizenid })) or 0
+        if m > 0 then sendToJail(src, m); notify(src, ('Você ainda tem %d min de pena.'):format(m), 'warning') end
+        if cuffedLeft[citizenid] then
+            cuffedLeft[citizenid] = nil
+            log('cuffed_disconnect', { src = src, citizenid = citizenid }, 'warn')
+        end
+    end)
+end)
+
+AddEventHandler('playerDropped', function()
+    local src = source
+    local c = char(src)
+    if c and Player(src).state.handcuffed then cuffedLeft[c.citizenid] = true; log('cuffed_drop', { src = src, citizenid = c.citizenid }, 'warn') end
+    jailed[src] = nil
+end)
+
+-- ===== MDT =====
+lib.callback.register('spc_police:mdtPerson', function(src, query)
+    if not onDuty(src) or type(query) ~= 'string' or #query < 3 or #query > 40 then return nil end
+    local like = '%' .. query:gsub('[%%_]', '') .. '%'
+    local rows = MySQL.query.await([[SELECT citizenid, first_name, last_name, DATE_FORMAT(birthdate, '%d/%m/%Y') AS birth, rg, phone_number, jail_minutes
+        FROM characters WHERE deleted_at IS NULL AND (CONCAT(first_name, ' ', last_name) LIKE ? OR rg = ? OR phone_number = ?) LIMIT 10]],
+        { like, query, query }) or {}
+    for _, r in ipairs(rows) do
+        r.fines = MySQL.query.await([[SELECT reason, amount, DATE_FORMAT(created_at, '%d/%m %H:%i') AS at FROM fines
+            WHERE citizenid = ? AND paid_at IS NULL ORDER BY id DESC LIMIT 10]], { r.citizenid }) or {}
+        r.records = MySQL.query.await([[SELECT charges, sentence_months, DATE_FORMAT(created_at, '%d/%m/%Y') AS at FROM criminal_records
+            WHERE citizenid = ? ORDER BY id DESC LIMIT 10]], { r.citizenid }) or {}
+        r.vehicles = MySQL.query.await([[SELECT v.plate, v.model, v.state FROM vehicles v JOIN characters c ON v.owner_type = 'character' AND v.owner_id = c.id
+            WHERE c.citizenid = ?]], { r.citizenid }) or {}
+    end
+    log('mdt_person', { actor = src, query = query })
+    return rows
+end)
+
+lib.callback.register('spc_police:mdtPlate', function(src, plate)
+    if not onDuty(src) or type(plate) ~= 'string' or #plate < 3 or #plate > 8 then return nil end
+    log('mdt_plate', { actor = src, plate = plate })
+    return MySQL.single.await([[SELECT v.plate, v.model, v.state, v.stolen, c.first_name, c.last_name, c.rg FROM vehicles v
+        LEFT JOIN characters c ON v.owner_type = 'character' AND v.owner_id = c.id WHERE v.plate = ?]], { plate:upper():gsub('%s', '') })
+end)

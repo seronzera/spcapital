@@ -297,3 +297,13 @@ piso (R$ 100.000) o salário de servidor é criado (mint) com alerta no log. Dec
 - [ ] 15 min em serviço andando: salário no banco. Parado 10 min: "Sem salário… AFK".
 - [ ] Médico em serviço: Reanimar aparece; fora de serviço: não aparece. 192 do celular só chama quem está em serviço.
 - [ ] `/setgrupo <id> ems -1` demite.
+
+## Polícia v1 (`spc_police`) (2026-12-06) — ⏳ testar no jogo (2 pessoas)
+Migração `0011_police` aplicada; servidor sobe sem erro; 151 testes Lua passando (inclui o cálculo de pena).
+Antes: `/setgrupo <id> pmc 2` e `/servico` no Batalhão (Mission Row). Para testar (spec `policia-mdt.md` §6):
+- [ ] Alt no outro jogador: Algemar (ele não corre/atira/entra no carro), Escoltar (vai grudado), Colocar no veículo, e Alt no carro → Tirar preso.
+- [ ] Revistar (algemado) abre o inventário dele. Multar R$ 500 com motivo: cobra do banco (ou fica em aberto).
+- [ ] No Batalhão, Prender: escolher artigos e marcar atenuantes → vai para o presídio, contador na tela; tentar fugir volta.
+- [ ] Sair e voltar preso: continua a pena. Ao zerar, solto no portão.
+- [ ] `/mdt`: buscar pessoa pelo nome (multas, ficha, veículos) e veículo pela placa.
+- [ ] Algemado não abre celular (K) nem emotes.
