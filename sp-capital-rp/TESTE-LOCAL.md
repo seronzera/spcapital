@@ -85,3 +85,11 @@ Log do cliente: `%APPDATA%\FiveM for GTAV Enhanced\logs\fivem-for-gtav-enhanced.
 2. **pma-voice × `sv_stateBagStrictMode true`:** `StateBags can't be modified from the client` — a voz não inicializa.
    Dono decidiu (2026-12-06): `sv_stateBagStrictMode false` **temporário** — religar antes de abrir ao público.
 3. `Failed to fetch NUI callback uiLoaded` — consequência do item 1 (o script que responde ao NUI tinha quebrado).
+
+## Segunda rodada (2026-12-06): TAB ok; faltavam imagens; voz; HUD
+- TAB passou a abrir depois do patch do ox_lib.
+- `Unable to find file web/images/sandwich.png / id_card.png` → desenhadas 10 imagens próprias (SVG → PNG) para os
+  itens da SP Capital; ficam em `game/overlays/ox_inventory/web/images/` (vão junto com a sobreposição).
+- Voz: o aviso pede **`setr`** (replicado ao cliente), não `set` → trocado para `setr sv_stateBagStrictMode false`.
+- HUD: passa a aparecer também quando o `spc_hud` reinicia com o personagem já em jogo.
+- Atenção: o dono testou num cliente aberto antes de um reinício do servidor — sempre reconectar após reiniciar.

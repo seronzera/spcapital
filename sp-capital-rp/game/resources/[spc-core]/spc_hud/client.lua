@@ -30,6 +30,15 @@ AddEventHandler('spc_core:client:spawned', function()
     setVisible(true)
 end)
 
+-- Reinício do spc_hud com o personagem já em jogo: o evento de spawn não vem de novo
+CreateThread(function()
+    Wait(1000)
+    if LocalPlayer.state.loaded and not visible then
+        pushStatus(LocalPlayer.state.status)
+        setVisible(true)
+    end
+end)
+
 -- Pé: vida, colete, voz (250 ms)
 CreateThread(function()
     while true do
