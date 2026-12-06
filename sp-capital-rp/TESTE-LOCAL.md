@@ -83,5 +83,5 @@ Log do cliente: `%APPDATA%\FiveM for GTAV Enhanced\logs\fivem-for-gtav-enhanced.
    Correção: `infra/scripts/patch-ox-lib.sh <caminho do ox_lib>` (usa o substituto em Lua do próprio ox_lib). Aplicado.
    `No such export addModel in resource ox_target` e `module 'Ox.Game.Player' not found` eram consequência.
 2. **pma-voice × `sv_stateBagStrictMode true`:** `StateBags can't be modified from the client` — a voz não inicializa.
-   ⏳ Decisão do dono pendente (desligar o strict mode reabre um risco de segurança).
+   Dono decidiu (2026-12-06): `sv_stateBagStrictMode false` **temporário** — religar antes de abrir ao público.
 3. `Failed to fetch NUI callback uiLoaded` — consequência do item 1 (o script que responde ao NUI tinha quebrado).

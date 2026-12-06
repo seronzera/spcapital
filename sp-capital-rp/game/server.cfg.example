@@ -12,7 +12,8 @@ sv_maxclients 512
 sv_entityLockdown strict
 set sv_filterRequestControl 4
 # Endurecimento recomendado pelo ox_lib (primeiro boot, 2026-12-05)
-set sv_stateBagStrictMode true
+# TEMPORARIO (dono, 2026-12-06): pma-voice grava state bags pelo cliente. Religar (true) antes de abrir ao publico.
+set sv_stateBagStrictMode false
 set sv_enableNetworkedSounds false
 set sv_enableNetworkedScriptEntityStates false
 

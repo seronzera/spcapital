@@ -101,7 +101,7 @@ sp-capital-rp/
 1. **Primeiro boot feito** (Enhanced build 182, 2026-12-05): todos os recursos sobem; conexão → "Seu ID" → liberação OK.
    Falta testar em jogo: personagem, HUD, inventário, banco, comandos de staff (NUI agora é *strict* no Enhanced).
    Bot/Discord: montado no Discord real (layout v1.1, Comunidade + fóruns, auditoria sem problemas) e bot online; **teste de ponta a ponta da whitelist e dos tickets pendente**.
-   **Voz:** `sv_mumble` permite canais controlados pelo cliente (escuta indevida) — não abrir ao público assim.
+   **Strict mode de state bags DESLIGADO temporariamente (pma-voice) — religar antes do público.** **Voz:** `sv_mumble` permite canais controlados pelo cliente (escuta indevida) — não abrir ao público assim.
    **ox_lib 3.43 × Enhanced:** checagem de convars quebra (`"FilterAll" is not valid JSON`); só o aviso é afetado.
 2. **CI do GitHub não inicia** (job termina em ~2 s sem logs) — provável Actions desativado ou limite de cobrança da conta.
 3. **PR #1** (branch → `main`) ainda **não foi mergeado**: a `main` ainda contém o app antigo FC 26.
