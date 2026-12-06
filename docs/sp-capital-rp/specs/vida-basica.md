@@ -63,8 +63,11 @@ Pacote de sistemas pequenos que fazem a cidade parecer viva logo no primeiro min
 - Editor visual do **illenium-appearance 5.7.0** (terceiro, já baixado), usado **só como editor**: lojas, salas e
   blips dele desligados; ponte `spc` no framework dele (ver `sp-capital-rp/game/vendor-patches/illenium-appearance`).
 - Ao entrar com o personagem: aparência salva em `characters.appearance` é aplicada. **Personagem sem aparência**
-  abre o editor (sem botão de sair) e o resultado é salvo de graça **uma vez** (o servidor só aceita esse
-  salvamento se o personagem ainda não tinha aparência).
+  abre o **criador próprio, desenhado pelo jogo (sem NUI)** — painel com ↑↓/←→: pai, mãe, semelhança, pele, cabelo e
+  cor, barba (homem), sobrancelha, camisa, por baixo, braços, calça, sapato (com cores); A/D gira, Q/E alterna rosto/corpo,
+  ENTER duas vezes em "Pronto" salva. Motivo: o editor do illenium depende do navegador embutido do FiveM, que em alguns
+  PCs não desenha (`nui-core: non-OSR paint`) e prendia o jogador. O resultado é salvo de graça **uma vez** (o servidor só
+  aceita esse salvamento se o personagem ainda não tinha aparência). O editor completo do illenium fica para as lojas.
 - O servidor valida: modelo só `mp_m_freemode_01`/`mp_f_freemode_01`, JSON ≤ 60 kB.
 - Trocar depois: lojas de roupa, barbearia, tatuagem e cirurgião (próxima etapa, cobrando pelo ledger).
 

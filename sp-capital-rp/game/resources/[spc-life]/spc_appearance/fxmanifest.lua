@@ -4,8 +4,8 @@ fx_version 'cerulean'
 game 'gta5'
 lua54 'yes'
 name 'spc_appearance'
-version '1.0.0'
+version '1.1.0'
 dependencies { 'spc_core', 'oxmysql', 'ox_lib', 'illenium-appearance' }
-shared_scripts { '@ox_lib/init.lua', 'shared/appearance_core.lua' }
+shared_scripts { '@ox_lib/init.lua', 'shared/appearance_core.lua', 'shared/creator_core.lua' }
 server_scripts { '@oxmysql/lib/MySQL.lua', 'server/main.lua' }
 client_script 'client/main.lua'

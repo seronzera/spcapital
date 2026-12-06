@@ -417,5 +417,6 @@ Coordenadas de memória — **conferir**: Peixaria do Píer (-1820, -1200), Peix
 ## Editor de visual travado (2026-12-06) — achado no teste
 - Personagem novo: o editor (illenium-appearance) abriu a câmera, mas a tela não apareceu. O F8 mostrou `nui-core: Attempted
   to use non-OSR paint rendering.` em loop — problema de desenho do NUI no FiveM Enhanced, não de script.
-- Saída de emergência: **F8 → `sairvisual`** fecha o editor e salva o visual atual (troca depois nas lojas).
-- A testar: nas Configurações do FiveM, ligar/desligar "NUI in-process GPU" e reabrir o FiveM.
+- **Corrigido:** personagem novo agora usa um **criador próprio desenhado pelo jogo (sem NUI)** — funciona em qualquer PC.
+  Painel à esquerda: ↑↓ escolhe, ←→ muda, A/D gira, Q/E rosto/corpo, ENTER 2x em "Pronto" salva.
+- Testar: criar um personagem novo e montar o visual; sair e voltar mantém o visual.
