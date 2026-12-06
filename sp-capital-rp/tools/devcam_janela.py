@@ -24,11 +24,11 @@ def find_window():
             t = b.value
             if 'FiveM' in t or 'Grand Theft Auto' in t:
                 r = W.RECT(); u32.GetClientRect(h, ctypes.byref(r))
-                found.append((r.right * r.bottom, h, t))
+                found.append(('Grand Theft Auto' in t, r.right * r.bottom, h, t))
         return True
     u32.EnumWindows(cb, 0)
     found.sort(reverse=True)
-    return found[0] if found else None
+    return found[0][1:] if found else None
 
 
 def grab(h):

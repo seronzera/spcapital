@@ -204,4 +204,10 @@ Para voltar: `/liberar 1` no Discord (ou `UPDATE accounts SET whitelist_status='
   pias, plantas e móveis no lugar. A conferir: telas (TV/totem) mostram só a imagem padrão, não o conteúdo animado;
   espelho do banheiro aparece branco liso; ponto `copa` da câmera fica dentro de um objeto azul.
 - Correções (v1.6.1): telas num `spc_locadora.ytd` próprio (para a animação aparecer), espelho escuro, câmera da
-  copa saiu de dentro do galão de água. Servidor reiniciado 08:55; ⏳ conferir com novas fotos do jogo.
+  copa saiu de dentro do galão de água. Conferido no jogo (2026-12-06): ✅ copa, ✅ espelho, ✅ TV do balcão, totem e cardápio do café
+  animados (precisou também esperar `IsDuiAvailable` antes de criar a textura da DUI).
+- `devcam_janela.py`: existem duas janelas do mesmo tamanho ("FiveM for GTAV Enhanced", preta, e "Grand Theft Auto V");
+  o script prefere a do GTA. A janela do jogo não pode estar minimizada (pode ficar atrás de outras). No Git Bash, passar
+  a pasta como `C:/...` (com `/c/...` e colchetes no caminho o Python não acha a pasta).
+- `spc_devcam` aceita `reiniciar spc_xxx` no `pedido.txt`, mas só funciona se o dono liberar no `server.cfg` local:
+  `add_ace resource.spc_devcam command.restart allow` (não liberado ainda; sem isso, mudança no prédio = reiniciar o servidor).
