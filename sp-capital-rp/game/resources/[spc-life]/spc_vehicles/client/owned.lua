@@ -139,7 +139,7 @@ CreateThread(function()
 
     for id, g in pairs(D.GARAGES) do
         blip(g.point, 357, 3, g.label, 0.7)
-        local ped = npc('s_m_y_valet_01', g.point, 0.0)
+        local ped = npc('s_m_y_valet_01', g.point, g.point.h or 0.0)
         exports.ox_target:addLocalEntity(ped, {
             { name = 'spc_garage_take_' .. id, icon = 'fa-solid fa-warehouse', label = ('Retirar veículo (%s)'):format(brl(D.TAKE_FEE)), distance = 2.5, onSelect = function() takeMenu(id) end },
             { name = 'spc_garage_store_' .. id, icon = 'fa-solid fa-square-parking', label = 'Guardar veículo', distance = 2.5, onSelect = function() store(id) end },

@@ -38,7 +38,7 @@ D.GARAGES = {
     praca = { label = 'Garagem da Praça', point = { x = 215.9, y = -809.7, z = 30.73 },
         spots = { { x = 229.7, y = -800.1, z = 30.57, h = 157.8 }, { x = 233.2, y = -801.6, z = 30.52, h = 157.8 },
                   { x = 236.7, y = -803.0, z = 30.45, h = 157.8 }, { x = 226.2, y = -798.6, z = 30.62, h = 157.8 } } },
-    aeroporto = { label = 'Garagem do Aeroporto', point = { x = -1001.5, y = -2690.8, z = 13.9 },
+    aeroporto = { label = 'Garagem do Aeroporto', point = { x = -977.5, y = -2711.2, z = 13.4, h = 270.0 },   -- ao lado das vagas (conferir)
         spots = { { x = -973.5, y = -2711.2, z = 13.4, h = 358.0 }, { x = -970.2, y = -2711.5, z = 13.4, h = 2.0 } } },
     sandy = { label = 'Garagem de Sandy Shores', point = { x = 1737.6, y = 3710.2, z = 34.14 },
         spots = { { x = 1725.4, y = 3713.9, z = 34.2, h = 20.0 }, { x = 1721.6, y = 3712.4, z = 34.2, h = 20.0 } } },

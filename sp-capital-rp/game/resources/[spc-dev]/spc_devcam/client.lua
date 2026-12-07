@@ -109,3 +109,12 @@ end
 RegisterNetEvent('spc_devcam:start', function(token, hour, only, mode)
     tour(token, hour or 13, only, mode)
 end)
+
+-- /pos: mostra e registra a posição (para o dono mandar onde está um problema no mapa). Ferramenta de desenvolvimento.
+RegisterCommand('pos', function()
+    local p, h = GetEntityCoords(PlayerPedId()), GetEntityHeading(PlayerPedId())
+    local s = ('x = %.2f, y = %.2f, z = %.2f, h = %.1f'):format(p.x, p.y, p.z, h)
+    print('[pos] ' .. s)
+    TriggerServerEvent('spc_devcam:pos', s)
+    BeginTextCommandThefeedPost('STRING'); AddTextComponentSubstringPlayerName('Posição: ' .. s); EndTextCommandThefeedPostTicker(false, true)
+end, false)

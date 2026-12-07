@@ -107,3 +107,9 @@ CreateThread(function()
         end
     end
 end)
+
+-- /pos do cliente: grava no log do servidor para o Claude ler
+RegisterNetEvent('spc_devcam:pos', function(s)
+    if type(s) ~= 'string' or #s > 80 then return end
+    print(('[pos] jogador %d: %s'):format(source, s))
+end)

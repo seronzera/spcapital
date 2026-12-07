@@ -420,3 +420,9 @@ Coordenadas de memória — **conferir**: Peixaria do Píer (-1820, -1200), Peix
 - **Corrigido:** personagem novo agora usa um **criador próprio desenhado pelo jogo (sem NUI)** — funciona em qualquer PC.
   Painel à esquerda: ↑↓ escolhe, ←→ muda, A/D gira, Q/E rosto/corpo, ENTER 2x em "Pronto" salva.
 - Testar: criar um personagem novo e montar o visual; sair e voltar mantém o visual.
+
+## Locadora: manobrista e parede invisível (2026-12-06) — achado no teste
+- O "maninho de jaqueta vermelha" parado na calçada da locadora era o **manobrista da Garagem do Aeroporto**. Mudou
+  para perto das vagas da garagem (-977.5, -2711.2 — **conferir**), olhando para elas.
+- **Parede invisível** ao lado da locadora (indo para a janela): ainda sem causa. Ferramenta nova: `/pos` (F8 ou chat)
+  mostra a posição e grava no log do servidor — encostar na parede e usar `/pos` para o Claude achar o que bloqueia.
