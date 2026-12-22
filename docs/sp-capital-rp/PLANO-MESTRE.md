@@ -20,14 +20,14 @@
 
 **Situação:** as etapas 1 a 10 têm a v1 em código, mas quase nada foi testado em jogo.
 **Regra:** uma fase por vez. **Sistema novo só depois da Fase 2.** Problema achado no teste entra na fila da Fase 2.
-**Estado:** pausado pelo dono; a Fase 1 começa quando ele liberar.
+**Estado:** em andamento. Junção e Fase 1B prontas no PC (falta conferir no jogo); próximo passo: push com OK do dono.
 
 ### Fase 1 — Fechar o que ficou aberto
 - [ ] Ligar banco (Docker), API, bot e servidor
-- [ ] Espelho da locadora: copiar o prédio já gerado para o servidor, ver no jogo, commit
+- [ ] Espelho da locadora: já está no servidor e commitado; falta ver no jogo
 - [ ] Parede invisível ao lado da locadora — **dono:** encostar e digitar `/pos`
 - [ ] Foto da passarela — **dono:** dizer qual era o problema
-- [ ] **Juntar com o GitHub** (antes do push): o GitHub ganhou o Fort Zancudo, a Pistola Xeno e o `GUIA-COMPLETO.md`
+- [x] **Juntar com o GitHub** (antes do push): o GitHub ganhou o Fort Zancudo, a Pistola Xeno e o `GUIA-COMPLETO.md`
       (commit `5ba6ae9`) enquanto o PC seguiu outro caminho. Detalhes em "Fort Zancudo" logo abaixo das fases
 - [ ] Push dos commits locais — **dono:** autorizar. Nunca com `--force` (apagaria o Zancudo do GitHub)
 
