@@ -34,6 +34,8 @@
 Código pronto sem teste no jogo fica marcado 🧪, nunca [x].
 
 **Ordem:** uma etapa por vez. PC e NUVEM trabalham ao mesmo tempo, em arquivos diferentes.
+**Detalhe de cada item:** este plano diz o quê e em que ordem; o como fica na spec (`specs/`). A parte da NUVEM está em `PLANO-ZANCUDO.md`.
+**Pedido novo do dono:** entra aqui, na etapa certa, no mesmo dia.
 Se o dono não puder testar no dia, o PC adianta a próxima etapa, com o recurso **desligado** até a vez dele no teste.
 
 | Etapa | O que é | Quem |
@@ -74,6 +76,7 @@ servidor sem confiar em state bag, dinheiro vivo e estornos corretos no ledger. 
 - [ ] CPF = ID da cidade em **todo lugar**: o F9 já mostra assim, mas o `spc_core` ainda gera outro CPF (conferir RG do inventário e MDT)
 - [ ] `spc_phone` parar de ler o canal da chamada do state bag
 - [ ] Atualizar `GUIA-COMPLETO.md` e as pendências velhas do `ESTADO-ATUAL.md`
+- [ ] Licença de empresa: hoje, se a conta não abre depois do pagamento, o dono paga e fica sem. Abrir a conta antes de cobrar
 
 ### Etapa 2 — Testar no jogo o que já existe (PC + DONO)
 Problema achado é consertado antes da próxima rodada.
@@ -150,6 +153,11 @@ delegacia e entrega do preso ao policial jogador (4) → `Down` (5 e 10) → `sp
 - [ ] Crafting: bancada comum usada pelas etapas 9, 13 e 14
 - [ ] Minigames comuns (grampo, hacking, furadeira), usados nas etapas 14 e 15
 - [ ] Rádio completo: frequências do governo bloqueadas, interfone e megafone
+- [ ] Sincronizar portas e objetos entre jogadores; carros de NPC trancados; trânsito e pedestres ajustados no jogo
+- [ ] Itens do dia a dia: lanterna, binóculo, corda, fita, cadeado, isqueiro, cigarro, vape, guarda-chuva, ferramentas, notebook, pendrive, power bank, maleta, envelope
+- [ ] Aperto de mão para se apresentar (o nome só aparece depois), ajoelhar, pedir e aceitar ajuda; /ooc limitado
+- [ ] Lixeiras, bancos de praça e estacionamentos pagos
+- [ ] Registros de tudo no Discord e no painel: dinheiro, itens, mortes, chat e staff
 
 ### Etapa 5 — Aparência (PC)
 - [ ] Loja de roupa popular e de grife, loja de máscaras
@@ -157,6 +165,8 @@ delegacia e entrega do preso ao policial jogador (4) → `Down` (5 e 10) → `sp
 - [ ] Roupas salvas, guarda-roupa em casa, uniforme de trabalho
 - [ ] Tirar e pôr máscara, chapéu, óculos, colete, mochila
 - [ ] Espelho com reflexo de verdade (pedido do dono: "TINHA QUE REFLETIR")
+- [ ] Mochila, mala, sacola, capacete, óculos e luvas como itens de vestir
+- [ ] Idade, aniversário e história do personagem
 
 ### Etapa 6 — Prefeitura e documentos (PC)
 - [ ] Prefeitura e cartório: segunda via, certidões, licenças, casamento e divórcio
@@ -164,6 +174,8 @@ delegacia e entrega do preso ao policial jogador (4) → `Down` (5 e 10) → `sp
 - [ ] Carteira completa no F9: RG, CNH, porte, CRLV, carteira de trabalho, distintivo, crachá, OAB, licenças
 - [ ] Farmácia, supermercado e feira
 - [ ] Documento falso (liga na etapa 14)
+- [ ] Nota fiscal, recibo, contrato assinado, multa impressa e cheque como itens
+- [ ] Shopping, atacado e mercado municipal
 
 ### Etapa 7 — Celular completo (PC)
 - [ ] Câmera, galeria e selfie (precisa de lugar para guardar as fotos)
@@ -174,6 +186,8 @@ delegacia e entrega do preso ao policial jogador (4) → `Down` (5 e 10) → `sp
 - [ ] Papel de parede, toque, modo avião, bateria
 - [ ] Deep web com item especial, app da facção, corridas
 - [ ] Orelhão
+- [ ] Vídeos curtos e namoro, boletos, bolsa e cripto fictícias, chaves da casa, telefone fixo
+- [ ] Viva-voz; carregador
 
 ### Etapa 8 — Veículos completos (PC + DONO)
 - [ ] ~70 carros da comunidade: PC manda os links, **DONO** baixa, PC converte, testa e ajusta. Marca real só enquanto produz;
@@ -185,6 +199,9 @@ delegacia e entrega do preso ao policial jogador (4) → `Down` (5 e 10) → `sp
 - [ ] Piloto automático, alarme, ligação direta, rastreador, galão de gasolina, lava-rápido
 - [ ] Quilometragem e desgaste
 - [ ] Viaturas com sirene e luzes
+- [ ] Concessionárias por tipo: popular, luxo, motos, caminhões, barcos e aeronaves; jet ski, lancha, iate, drone
+- [ ] Peças com desgaste: óleo, pneu, bateria, freio, motor, transmissão; nitro, neon, xenon, insulfilm, pintura
+- [ ] Heliporto e píer com garagem própria
 
 ### Etapa 9 — Empregos (PC)
 Um por vez, cada um com spec, uniforme, veículo, nível e anti-farm.
@@ -194,6 +211,10 @@ Um por vez, cada um com spec, uniforme, veículo, nível e anti-farm.
 - [ ] Estivador no porto com **navio cargueiro**, mudança, ambulante, frentista, panfleteiro
 - [ ] Segurança e carro-forte, jornalista, corretor, instrutor, piloto, capitão, maquinista
 - [ ] Cursos e certificados
+- [ ] Encomenda, construção, coletor de ovos e leite, taxista aéreo, despachante, bancário, perito, guarda municipal, agente penitenciário
+- [ ] Barbeiro, tatuador, cozinheiro, bartender, garçom, DJ, caixa e gerente nas empresas da etapa 13
+- [ ] Lugares de trabalho: fazenda, serraria, mineradora, pedreira, refinaria, lixão, usina, terminal de ônibus, ferrovia
+- [ ] Itens de coleta: minérios, madeira, sementes, adubo, colheita, peixes do comum ao raro
 
 ### Etapa 10 — Economia inteligente E2–E4 (PC)
 Pedido do dono: "TEM QUE TER ABSOLUTAMENTE TUDO O QUE INFLUENCIA UM VALOR NA VIDA REAL".
@@ -216,6 +237,8 @@ Pedido do dono: "TEM QUE TER ABSOLUTAMENTE TUDO O QUE INFLUENCIA UM VALOR NA VID
 - [ ] Julgamento com juiz, promotor e advogado; mandados
 - [ ] Prefeito, eleições e leis da cidade
 - [ ] Cão farejador e grupo tático
+- [ ] Batalhão rodoviário, sala de interrogatório, celas e fórum como lugares de verdade
+- [ ] Cassetete, bafômetro, câmera corporal, saco de evidência, rastrear celular, rebelião
 
 ### Etapa 12 — Hospital e bombeiros completos (PC)
 - [ ] Fratura por queda e batida; gesso, muleta, cadeira de rodas
@@ -224,6 +247,9 @@ Pedido do dono: "TEM QUE TER ABSOLUTAMENTE TUDO O QUE INFLUENCIA UM VALOR NA VID
 - [ ] IML, perícia, funerária e cemitério
 - [ ] Bombeiros: fogo que se espalha, desencarceramento, resgate em altura e na água, vistoria
 - [ ] Doença, frio e calor, sono, higiene: leves, com chave para desligar se irritar
+- [ ] Itens: antibiótico, adrenalina, desfibrilador, gaze, máscara de oxigênio, remédio controlado
+- [ ] Triagem, exames, psicólogo, doação de sangue, posto de saúde e UPA
+- [ ] Salva-vidas na praia
 
 ### Etapa 13 — Casas e empresas completas (PC)
 - [ ] Apartamento inicial, motel e hotel
@@ -234,6 +260,9 @@ Pedido do dono: "TEM QUE TER ABSOLUTAMENTE TUDO O QUE INFLUENCIA UM VALOR NA VID
 - [ ] Tipos: restaurante, padaria, bar, boate com DJ, oficina, lava-rápido, roupas, barbearia, tatuagem, táxi, transportadora, segurança,
       jornal, rádio, advocacia, clínica, farmácia, posto, usados
 - [ ] Outdoor com anúncio de empresa
+- [ ] Mansões, prédios e escritórios; escritura e chaves da casa
+- [ ] Comidas, pratos e bebidas de verdade: lanches, marmita, doces, salgados, café, sucos, cerveja, vinho, drinks
+- [ ] Presentes e decoração: flores, buquê, aliança, pelúcia, bolo
 
 ### Etapa 14 — Facções, armas e crimes (PC)
 - [ ] Facções: cargos, baú, cofre, uniforme, carros, painel, territórios, guerra com regras
@@ -246,6 +275,10 @@ Pedido do dono: "TEM QUE TER ABSOLUTAMENTE TUDO O QUE INFLUENCIA UM VALOR NA VID
 - [ ] Banco Central comum: o assalto a dinheiro usa o mesmo prédio da etapa 15
 - [ ] Sequestro com regras, extorsão, agiotagem, jogo do bicho, mercado negro, racha com aposta
 - [ ] Mínimo de policiais, recarga, alerta e evidência em todo crime
+- [ ] Lugares: comunidades, plantação, laboratório, fábrica de armas, desmanche, lavanderia e boca, sem nome de facção real
+- [ ] Armas brancas, pistolas, submetralhadoras, escopetas, fuzis e munição por calibre; mira, silenciador, lanterna, granada de fumaça
+- [ ] Itens: cartão clonado, bloqueador de sinal, explosivo, luvas sem digital, joias, ouro e obra de arte roubados
+- [ ] Alianças, mural e avisos da facção; missões de hacker
 
 ### Etapa 15 — Investigação da arma Xeno e cofre do Banco Central (PC)
 Depende das etapas 3, 11 e 14. Exports da NUVEM: `MarkSeized`, `MarkRecovered`, contador de armas.
@@ -263,6 +296,9 @@ Depende das etapas 3, 11 e 14. Exports da NUVEM: `MarkSeized`, `MarkRecovered`, 
 - [ ] Trem, metrô e ônibus com NPC; **navio** no porto; animais; ambulantes; trânsito de pico; apagão; tempestade
 - [ ] Placas em português, lojas fictícias, igreja, escola e faculdade
 - [ ] Habilidades que sobem com o uso
+- [ ] Airsoft, naufrágio, trilha de moto, concurso de carro e de moda, rifa, praia, estádio e quadra
+- [ ] Animais de rua, lixo na rua, pichação, obras na pista, outdoors, antena de rádio e TV
+- [ ] Garoa, neblina e frio de São Paulo conferidos no jogo
 
 ### Etapa 17 — Staff, painel web, Discord e site (PC)
 - [ ] Painel in-game: histórico do jogador, captura de tela, modo invisível, ver contas
@@ -271,6 +307,8 @@ Depende das etapas 3, 11 e 14. Exports da NUVEM: `MarkSeized`, `MarkRecovered`, 
 - [ ] Site: regras, Código Penal, guia do novato, mapa
 - [ ] Loja: login com Discord, compra pelo ID, entrega na hora, estorno e log. O dono pediu carro e dinheiro; **conferir antes
       o que as regras atuais do FiveM e da Tebex permitem** e mostrar a ele
+- [ ] Advertência, punição e histórico em um lugar só; anúncios e eventos agendados
+- [ ] Site: lista de empresas e facções, ranking, tag e regras para streamer
 
 ### Etapa 18 — Chave do carro e chaveiro (PC)
 Pedido do dono: "mais pra frente la por ultimo".
@@ -299,6 +337,7 @@ Pedido do dono: "BACKUP DE LOOT É A ULTIMA COISA A SER FEITA". Migração 0017.
 - [ ] Wipe de fim de season: a cidade inteira volta do zero, personagens inclusive; ficam whitelist e banimentos. Só o dono dispara, com backup antes (E2)
 - [ ] Equilibrar preços e ganhos com dados do beta
 - [ ] Beta fechado; consertar tudo o que aparecer
+- [ ] Otimização: medir cada recurso e cortar o que pesa
 
 ### Etapa 21 — Lançamento
 - [ ] Abrir ao público, ligar a loja, primeiro evento
