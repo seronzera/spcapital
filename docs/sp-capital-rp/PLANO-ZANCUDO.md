@@ -95,3 +95,14 @@ Convenções:
 | R10.4 | Resgate | Saldo ≥ R$ 100.000 | `cb('payRansom')` | Saldo −R$ 100.000 (`zancudo.ransom`/`SINK_FEE`); `status='paid'`; bucket 0; P na `ReleasePoint` |
 | R10.5 | Morte | Capturado sem saldo | Avançar as 3 noites (12 min) | `status='died'`; evento `interrogationEnd` 'died'; bucket 0; `spc_ems:Down(P,'zancudo')` chamado |
 | R10.6 | Bloqueios | P caído (`downed=true`) com perseguição ativa | Encostar num alienígena | Sem captura; a perseguição termina com o motivo `blocked_downed` |
+
+### Roteiros de tela — passo 8 (cliente da `spc_xeno`, pronto em 22/12)
+
+| # | Preparação | Ações | Resultado esperado (fotos) |
+|---|---|---|---|
+| T8.1 | `/giveweapon` não vale: pegue a Xeno comum de um alienígena morto (R7.3) | Equipar e mirar | Modelo `w_pi_xeno` na mão, sem flutuar nem atravessar; nome "Pistola Xeno" na roda de armas; pente de 30 |
+| T8.2 | Igual, com a XL (R9.1) | Equipar, atirar 40 vezes | Modelo dourado com coroa; raio mais grosso, com núcleo dourado; munição não acaba |
+| T8.3 | Dois jogadores a 15 m | Atirar com a comum | Quem leva o tiro fica com a vida −40 (colete absorve primeiro), aura azul e é jogado ~10 m para trás; o outro jogador vê o raio |
+| T8.4 | Igual, com a XL | 1 tiro | O atingido cai (estado do spc_ems), sem empurrão |
+| T8.5 | NPC comum da cidade | 1 tiro da comum | O NPC perde vida, ganha aura e é jogado longe |
+| T8.6 | Alienígenas atirando (perseguição do subsolo) | Ficar na mira | Raio azul saindo da boca da arma do alienígena (osso `gun_muzzle`) |

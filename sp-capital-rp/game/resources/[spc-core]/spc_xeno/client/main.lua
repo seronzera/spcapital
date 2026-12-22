@@ -1,16 +1,22 @@
--- Pistola Xeno: raio azul (estilo filme de alienígena), aura e levitação de quem é atingido.
--- O dano base vem do weapons.meta; aqui ficam o visual, a levitação e o dano extra enquanto flutua.
+-- Armas Xeno (cliente): raio azul, aura, empurrão e aplicação do dano decidido pelo servidor.
+-- O cliente NUNCA decide dano: o servidor cancela o dano do jogo (weaponDamageEvent) e manda
+-- 'spc_xeno:client:hit' (para o jogador atingido) ou 'spc_xeno:client:hitPed' (para o dono do ped atingido).
+-- Spec: docs/sp-capital-rp/specs/fort-zancudo-projeto-et.md §9
 local X = SPCX.Core
 local Cfg = X.Config
-local XENO = GetHashKey(X.Weapon)
 local C = Cfg.Color
 local FX = 'scr_rcbarry1' -- efeitos alienígenas do jogo base (raio, carga, impacto)
-local tracked = {}        -- NPCs armados com a Xeno controlados por este cliente
-local levitating = {}     -- ped → { untilT, startZ, startT, ticks, fx }
 
-AddTextEntry('WT_XENOPISTOL', X.Label)
+local HASHES = {}        -- hash → perfil (4 armas)
+for name, p in pairs(X.Weapons) do HASHES[GetHashKey(name)] = { name = name, kind = p.kind, holder = p.holder } end
+local LEADER = GetHashKey(X.Item.leader)
+local tracked = {}       -- peds (NPCs) vistos segurando uma Xeno: disparos deles também desenham o raio
+
+AddTextEntry('WT_XENOPISTOL', X.Weapons.WEAPON_XENOPISTOL.label)
+AddTextEntry('WT_XENOPISTOL_LDR', X.Weapons.WEAPON_XENOPISTOL_LEADER.label)
 
 local function loadFx()
+    if HasNamedPtfxAssetLoaded(FX) then return true end
     RequestNamedPtfxAsset(FX)
     local t = GetGameTimer() + 3000
     while not HasNamedPtfxAssetLoaded(FX) and GetGameTimer() < t do Wait(0) end
@@ -24,30 +30,37 @@ local function burst(name, pos, scale)
     StartParticleFxNonLoopedAtCoord(name, pos.x, pos.y, pos.z, 0.0, 0.0, 0.0, scale, false, false, false)
 end
 
---- Desenha o raio azul de `from` até `to` por alguns instantes.
-local function beam(from, to)
-    burst('scr_alien_impact_bul', from, 0.5)
-    burst('scr_alien_impact', to, 1.0)
+--- Raio de `from` até `to`. O do Líder é mais grosso e dourado no núcleo.
+local function beam(from, to, kind)
+    local leader = kind == 'leader'
+    burst('scr_alien_impact_bul', from, leader and 0.8 or 0.5)
+    burst('scr_alien_impact', to, leader and 1.6 or 1.0)
     CreateThread(function()
         local endT = GetGameTimer() + Cfg.BeamMs
+        local w = leader and 2 or 1
         while GetGameTimer() < endT do
-            for k = -1, 1 do
+            for k = -w, w do
                 local o = k * 0.012
                 DrawLine(from.x, from.y + o, from.z + o, to.x, to.y + o, to.z + o, C.r, C.g, C.b, 230)
             end
-            DrawLine(from.x, from.y, from.z, to.x, to.y, to.z, 210, 240, 255, 255) -- núcleo claro do raio
-            DrawLightWithRange(to.x, to.y, to.z, C.r, C.g, C.b, 4.0, 6.0)
+            if leader then DrawLine(from.x, from.y, from.z, to.x, to.y, to.z, 255, 215, 90, 255)
+            else DrawLine(from.x, from.y, from.z, to.x, to.y, to.z, 210, 240, 255, 255) end
+            DrawLightWithRange(to.x, to.y, to.z, C.r, C.g, C.b, leader and 6.0 or 4.0, 6.0)
             DrawLightWithRange(from.x, from.y, from.z, C.r, C.g, C.b, 2.0, 4.0)
             Wait(0)
         end
     end)
 end
 
-RegisterNetEvent('spc_xeno:client:beam', function(from, to) beam(from, to) end)
+RegisterNetEvent('spc_xeno:client:beam', function(from, to, kind) beam(from, to, kind) end)
 
 local function muzzleOf(ped)
     local w = GetCurrentPedWeaponEntityIndex(ped)
-    if w and w ~= 0 then return GetOffsetFromEntityInWorldCoords(w, 0.30, 0.0, 0.04) end
+    if w and w ~= 0 then
+        local bone = GetEntityBoneIndexByName(w, 'gun_muzzle') -- osso do nosso modelo (tools/xeno-pistol)
+        if bone ~= -1 then return GetWorldPositionOfEntityBone(w, bone) end
+        return GetOffsetFromEntityInWorldCoords(w, 0.13, 0.0, 0.027)
+    end
     return GetPedBoneCoords(ped, 57005, 0.15, 0.0, 0.0) -- mão direita
 end
 
@@ -58,20 +71,29 @@ local function aimEnd(from)
     return from + dir * Cfg.Range
 end
 
-local function fire(from, to)
-    beam(from, to)
-    TriggerServerEvent('spc_xeno:server:beam', from, to)
+local function fire(from, to, kind)
+    beam(from, to, kind)
+    TriggerServerEvent('spc_xeno:server:beam', from, to, kind)
 end
 
--- Disparos do próprio jogador
+-- Disparos do próprio jogador; a Xeno do Líder tem munição infinita (spec §9)
 CreateThread(function()
+    local infinite = false
     while true do
         local ped = PlayerPedId()
-        if GetSelectedPedWeapon(ped) == XENO then
+        local hash = GetSelectedPedWeapon(ped)
+        local p = HASHES[hash]
+        local wantInfinite = hash == LEADER
+        if wantInfinite ~= infinite then
+            infinite = wantInfinite
+            SetPedInfiniteAmmoClip(ped, infinite)
+            if infinite then SetPedInfiniteAmmo(ped, true, LEADER) else SetPedInfiniteAmmo(ped, false, LEADER) end
+        end
+        if p then
             if IsPedShooting(ped) then
                 local from = muzzleOf(ped)
                 local hit, impact = GetPedLastWeaponImpactCoord(ped)
-                fire(from, hit and impact or aimEnd(from))
+                fire(from, hit and impact or aimEnd(from), p.kind)
             end
             Wait(0)
         else
@@ -80,8 +102,20 @@ CreateThread(function()
     end
 end)
 
--- Disparos de NPCs (alienígenas) controlados por este cliente
+-- NPCs: quem está perto e segura uma Xeno entra na lista (sem depender de quem criou o ped)
 exports('Track', function(ped) tracked[ped] = true end)
+CreateThread(function()
+    while true do
+        local me = GetEntityCoords(PlayerPedId())
+        for _, ped in ipairs(GetGamePool('CPed')) do
+            if not IsPedAPlayer(ped) and not tracked[ped] and #(GetEntityCoords(ped) - me) <= Cfg.RelayRadius
+                and HASHES[GetSelectedPedWeapon(ped)] then
+                tracked[ped] = true
+            end
+        end
+        Wait(1500)
+    end
+end)
 CreateThread(function()
     while true do
         local any = false
@@ -90,11 +124,14 @@ CreateThread(function()
                 tracked[ped] = nil
             else
                 any = true
-                if IsPedShooting(ped) then
-                    local from = muzzleOf(ped)
-                    local target = GetEntityCoords(PlayerPedId())
-                    local to = #(target - from) <= Cfg.Range and target + vector3(0.0, 0.0, 0.3) or from + GetEntityForwardVector(ped) * Cfg.Range
-                    fire(from, to)
+                -- só quem controla o NPC relata o raio aos outros; os demais recebem pelo servidor
+                if NetworkHasControlOfEntity(ped) and IsPedShooting(ped) then
+                    local p = HASHES[GetSelectedPedWeapon(ped)]
+                    if p then
+                        local from = muzzleOf(ped)
+                        local hit, impact = GetPedLastWeaponImpactCoord(ped)
+                        fire(from, hit and impact or (from + GetEntityForwardVector(ped) * Cfg.Range), p.kind)
+                    end
                 end
             end
         end
@@ -103,44 +140,61 @@ CreateThread(function()
 end)
 
 ---------------------------------------------------------------------------
--- Levitação de quem é atingido (aplicada por quem controla o ped atingido)
+-- Efeito do acerto: aura azul e "jogado longe" (comum); impacto dourado (Líder)
 ---------------------------------------------------------------------------
-local function levitate(ped)
-    local now = GetGameTimer()
-    local l = levitating[ped]
-    if l then l.untilT = now + Cfg.LevitateMs return end
-    l = { untilT = now + Cfg.LevitateMs, startZ = GetEntityCoords(ped).z, startT = now, ticks = 0 }
-    levitating[ped] = l
+local function aura(ped, ms)
     CreateThread(function()
+        local fx
         if loadFx() then
             UseParticleFxAssetNextCall(FX)
-            l.fx = StartParticleFxLoopedOnEntity('scr_alien_charging', ped, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.3, false, false, false)
-            SetParticleFxLoopedColour(l.fx, C.r / 255, C.g / 255, C.b / 255, false)
+            fx = StartParticleFxLoopedOnEntity('scr_alien_charging', ped, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.3, false, false, false)
+            SetParticleFxLoopedColour(fx, C.r / 255, C.g / 255, C.b / 255, false)
         end
-        SetPedToRagdoll(ped, Cfg.LevitateMs + 1500, Cfg.LevitateMs + 1500, 0, false, false, false)
-        while GetGameTimer() < l.untilT and DoesEntityExist(ped) and not IsEntityDead(ped) do
-            local t = GetGameTimer()
+        local endT = GetGameTimer() + ms
+        while GetGameTimer() < endT and DoesEntityExist(ped) do
             local pos = GetEntityCoords(ped)
-            SetPedToRagdoll(ped, 1000, 1000, 0, false, false, false)
-            SetEntityVelocity(ped, 0.0, 0.0, X.liftVelocity(pos.z, l.startZ, t - l.startT, Cfg))
-            DrawLightWithRange(pos.x, pos.y, pos.z, C.r, C.g, C.b, 3.0, 5.0) -- aura azul
-            local due = X.ticksDue(t - l.startT, l.ticks, Cfg)
-            if due > 0 then
-                l.ticks = l.ticks + due
-                ApplyDamageToPed(ped, Cfg.TickDamage * due, false)
-            end
+            DrawLightWithRange(pos.x, pos.y, pos.z, C.r, C.g, C.b, 3.0, 5.0)
             Wait(0)
         end
-        if l.fx then StopParticleFxLooped(l.fx, false) end
-        levitating[ped] = nil -- a gravidade faz o resto
+        if fx then StopParticleFxLooped(fx, false) end
     end)
 end
 
-AddEventHandler('gameEventTriggered', function(name, args)
-    if name ~= 'CEventNetworkEntityDamage' then return end
-    local victim, weapon = args[1], args[7]
-    if weapon ~= XENO or not DoesEntityExist(victim) or not IsEntityAPed(victim) or IsEntityDead(victim) then return end
-    if victim == PlayerPedId() or NetworkHasControlOfEntity(victim) then levitate(victim) end
+local function push(ped, v)
+    if not v then return end
+    SetPedToRagdoll(ped, 2500, 2500, 0, false, false, false)
+    CreateThread(function() -- o ragdoll precisa de 1 frame antes de aceitar a velocidade
+        Wait(0)
+        SetEntityVelocity(ped, v.x + 0.0, v.y + 0.0, v.z + 0.0)
+    end)
+end
+
+--- Eu fui atingido: o servidor já decidiu vida, colete, queda e empurrão.
+RegisterNetEvent('spc_xeno:client:hit', function(r)
+    local ped = PlayerPedId()
+    if type(r) ~= 'table' then return end
+    SetPedArmour(ped, math.floor(r.armor or 0))
+    aura(ped, 1500)
+    if r.down then
+        SetEntityHealth(ped, 0) -- o spc_ems trata a queda normalmente
+    else
+        SetEntityHealth(ped, 100 + math.floor(r.hp or 0))
+        push(ped, r.push)
+    end
 end)
 
-exports('IsXeno', function(hash) return hash == XENO end)
+--- Um ped que eu controlo foi atingido (NPC comum da cidade, não do Projeto ET).
+RegisterNetEvent('spc_xeno:client:hitPed', function(netId, kind, holder, from)
+    local ped = NetworkGetEntityFromNetworkId(netId)
+    if not ped or ped == 0 or not DoesEntityExist(ped) or not NetworkHasControlOfEntity(ped) then return end
+    local p = { kind = kind, holder = holder }
+    local hp = math.max(0, GetEntityHealth(ped) - 100)
+    local newHp, newArmor, down = X.playerDamage(p, hp, GetPedArmour(ped))
+    SetPedArmour(ped, newArmor)
+    aura(ped, 1500)
+    if down then SetEntityHealth(ped, 0) return end
+    SetEntityHealth(ped, 100 + newHp)
+    if from then push(ped, X.knockback(p, from, GetEntityCoords(ped))) end
+end)
+
+exports('IsXeno', function(hash) return HASHES[hash] ~= nil end)

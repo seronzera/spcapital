@@ -18,8 +18,8 @@ describe('Xeno', function()
     end)
     it('no máximo 3 disparos por segundo', function()
         local h, ok = {}
-        for i = 1, 3 do ok, h = X.allowShot(h, i * 10, C); truthy(ok) end
-        ok, h = X.allowShot(h, 50, C); truthy(not ok)
+        for i = 1, C.MaxShotsPerSecond do ok, h = X.allowShot(h, i * 5, C); truthy(ok) end
+        ok, h = X.allowShot(h, 60, C); truthy(not ok)
         ok = X.allowShot(h, 1100, C); truthy(ok, 'janela andou')
     end)
 end)

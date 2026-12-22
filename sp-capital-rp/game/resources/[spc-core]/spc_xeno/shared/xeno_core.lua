@@ -16,7 +16,7 @@ X.Config = {
     TickMs = 500,
     RelayRadius = 200.0, -- quem está a essa distância vê o raio de outro jogador/NPC
     ShooterRadius = 150.0,
-    MaxShotsPerSecond = 3,
+    MaxShotsPerSecond = 8,  -- por cliente; inclui os NPCs que ele controla (o raio é só visual)
 }
 
 local function dist(a, b)

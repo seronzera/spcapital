@@ -13,8 +13,9 @@ SPCX.byHash = byHash
 ---------------------------------------------------------------------------
 -- Raio: retransmite para quem está perto (só visual)
 ---------------------------------------------------------------------------
-RegisterNetEvent('spc_xeno:server:beam', function(from, to)
+RegisterNetEvent('spc_xeno:server:beam', function(from, to, kind)
     local src = source
+    kind = kind == 'leader' and 'leader' or 'common'
     local sender = GetEntityCoords(GetPlayerPed(src))
     local ok
     ok, history[src] = X.allowShot(history[src] or {}, GetGameTimer(), Cfg)
@@ -23,7 +24,7 @@ RegisterNetEvent('spc_xeno:server:beam', function(from, to)
     for _, id in ipairs(GetPlayers()) do
         local p = tonumber(id)
         if p ~= src and X.distance(GetEntityCoords(GetPlayerPed(p)), from) <= Cfg.RelayRadius then
-            TriggerClientEvent('spc_xeno:client:beam', p, from, to)
+            TriggerClientEvent('spc_xeno:client:beam', p, from, to, kind)
         end
     end
 end)
