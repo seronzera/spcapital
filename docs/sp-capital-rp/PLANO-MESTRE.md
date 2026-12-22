@@ -1,6 +1,6 @@
 # SP Capital RP — Plano Mestre (o mapa da cidade inteira)
 
-**Criado em:** 2026-12-06 · **Atualizar sempre que um item mudar de estado.**
+**Criado em:** 2026-12-06 · **Plano completo:** 2026-12-22 · **Atualizar sempre que um item mudar de estado.**
 
 > Este é o checklist de **tudo** o que uma cidade de GTA RP tem — do básico ao extremo — e em que pé cada coisa está.
 > O `ESTADO-ATUAL.md` conta *como* está o que já existe; este arquivo diz *o que falta* e *em que ordem*.
@@ -16,135 +16,305 @@
 
 ---
 
-## 0. Onde estamos agora (plano de organização, 2026-12-22)
+## 0. Plano completo — a ordem de tudo (2026-12-22)
 
-**Situação:** as etapas 1 a 10 têm a v1 em código, mas quase nada foi testado em jogo.
-**Regra:** uma fase por vez. **Sistema novo só depois da Fase 2.** Problema achado no teste entra na fila da Fase 2.
-**Estado:** em andamento. Junção e Fase 1B prontas no PC (falta conferir no jogo); próximo passo: push com OK do dono.
+> Montado depois de reler todas as mensagens do dono, o `CATALOGO-CIDADE-RP.md`, os documentos 00–13 e o que cada spec deixou "para a v2".
+> **Regra do dono:** "QUERO QUE TUDO SEJA FEITO COM PERFEICAO, NADA MEIA BOCA OU IMCOMPLETO."
 
-### Fase 1 — Fechar o que ficou aberto
-- [ ] Ligar banco (Docker), API, bot e servidor
-- [ ] Espelho da locadora: já está no servidor e commitado; falta ver no jogo
-- [ ] Parede invisível ao lado da locadora — **dono:** encostar e digitar `/pos`
-- [ ] Foto da passarela — **dono:** dizer qual era o problema
-- [x] **Juntar com o GitHub** (antes do push): o GitHub ganhou o Fort Zancudo, a Pistola Xeno e o `GUIA-COMPLETO.md`
-      (commit `5ba6ae9`) enquanto o PC seguiu outro caminho. Detalhes em "Fort Zancudo" logo abaixo das fases
-- [ ] Push dos commits locais — **dono:** autorizar. Nunca com `--force` (apagaria o Zancudo do GitHub)
+**Quem faz:** **PC** = Claude do computador do dono · **NUVEM** = Claude da nuvem · **DONO** = só ele pode fazer
 
-**Pronto quando:** não sobrar nada pela metade e o código estiver no GitHub.
+**Um item só recebe [x] quando:**
+1. tem spec, e a spec bate com o que o dono pediu;
+2. o servidor decide tudo, e dinheiro só passa pelo ledger;
+3. os testes automáticos passam;
+4. foi **testado no jogo**, com foto ou com o dono olhando;
+5. ninguém fica preso, e o jogador não precisa configurar nada no PC;
+6. este plano e o `ESTADO-ATUAL.md` foram atualizados.
 
-### Fase 1B — Segurança e dinheiro (antes dos testes; achado na conversa com o outro chat, 2026-12-22)
-- [x] **Trapaceiro pode virar policial ou médico, se soltar das algemas ou zerar a fome.** O servidor lê de volta state bags que o cliente
-      consegue alterar (`sv_stateBagStrictMode` está desligado por causa do pma-voice, que escreve state bags no cliente).
-      Correção: a verdade fica em memória no servidor; o state bag só é escrito para os clientes verem
-  - `duty`: polícia, hospital, bombeiros, justiça, crime, celular, imóveis → usar `spc_groups:GetDuty`
-  - `handcuffed`, `downed`, `jailed`: polícia, celular, eventos, spawn, admin → exports de `spc_police`/`spc_ems`
-  - `status`, `drunk`, `staffMode`, `jailMinutes`: `spc_core/persistence.lua` e `spc_needs`
-  - Conferir também os state bags de veículo (`fuel`, `spc_vid`)
-- [x] **Compra em loja com dinheiro vivo falha sempre** (visto no código, falta confirmar no jogo): `spc_economy` lança
-      `CASH_VAULT` → `SINK_SHOP`, que o ledger recusa. O dinheiro é devolvido e a compra não sai. Mesma correção do item abaixo;
-      o estorno (`SINK_SHOP` → `CASH_VAULT`) também precisa ser aceito
-- [x] **Dinheiro vivo que sai sem lançamento:** lockpick e espécie perdida ao morrer. O ledger hoje recusa conta de sistema →
-      conta de sistema; liberar **só** `CASH_VAULT` → `SINK_*`, com teste e spec, e lançar os dois casos
-  - **Regra combinada com o outro chat:** permitido `CASH_VAULT` → `SINK_*`; permitido `SINK_*` → `CASH_VAULT` só como estorno,
-    com `ref` da transação original; qualquer outro sistema → sistema continua proibido
-  - Estorno conta como sink **negativo** em `flows()` (hoje não é descontado nem no cartão)
-  - Motivo do estorno com um ponto só (`shop.refund`): o ledger recusa dois pontos
-  - Já existe estorno em uso (loja e locadora): conferir desde já que ele, **somado aos estornos anteriores da mesma
-    transação**, não passa do valor original. O da loja precisa apontar para a transação (hoje aponta para a loja)
-  - Corrida: devolver a inscrição como estorno de `SINK_FEE` (hoje sai de `MINT_EVENT` e infla os dois lados)
-  - Relatórios: tirar `CASH_VAULT` do `mint_sink_daily.sql` e criar `cash_in_circulation.sql`
-  - Mudar junto: `test_ledger_core.lua` e `specs/ledger.md` (§2, §3 e §6)
-- [x] Regerar `packages/shared/permissions.json` (faltam 4 permissões) e corrigir a contagem de testes no `ESTADO-ATUAL.md`
-- [x] Testes de integração (53) e da API (24) com o banco ligado, antes do push
+Código pronto sem teste no jogo fica marcado 🧪, nunca [x].
 
-### Fase 2 — Testar no jogo (uma rodada por vez; conserta antes de passar para a próxima)
-- [ ] Rodada 1 — Entrar: criar personagem, HUD, TAB, comer/beber, F9, emotes
-- [ ] Rodada 2 — Telas: celular, banco/PIX, menus (conferir se abrem em qualquer PC)
-- [ ] Rodada 3 — Carros: locadora, concessionária, garagem, posto, pátio, mecânica
-- [ ] Rodada 4 — Trabalho: agência, entregador, gari, empresas, imóveis
-- [ ] Rodada 5 — Serviços: hospital, polícia, DETRAN, justiça, bombeiros (2 jogadores)
+**Ordem:** uma etapa por vez. PC e NUVEM trabalham ao mesmo tempo, em arquivos diferentes.
+Se o dono não puder testar no dia, o PC adianta a próxima etapa, com o recurso **desligado** até a vez dele no teste.
+
+| Etapa | O que é | Quem |
+|---|---|---|
+| 1 | Fechar pendências e dar à NUVEM o que ela precisa | PC |
+| 2 | Testar no jogo tudo o que já existe | PC + DONO |
+| 3 | Fort Zancudo e armas Xeno (corre junto com 1, 2 e 4) | NUVEM; PC liga e testa |
+| 4 | Base da cidade | PC |
+| 5 | Aparência | PC |
+| 6 | Prefeitura e documentos | PC |
+| 7 | Celular completo | PC |
+| 8 | Veículos completos e os ~70 carros | PC + DONO |
+| 9 | Empregos | PC |
+| 10 | Economia inteligente E2–E4 | PC |
+| 11 | Polícia, DETRAN e justiça completos | PC |
+| 12 | Hospital e bombeiros completos | PC |
+| 13 | Casas e empresas completas | PC |
+| 14 | Facções, armas e crimes | PC |
+| 15 | Investigação da arma Xeno e cofre do Banco Central | PC |
+| 16 | Lazer e mundo vivo | PC |
+| 17 | Staff, painel web, Discord e site com loja | PC |
+| 18 | Chave do carro e chaveiro | PC |
+| 19 | **Backup de loot — o último sistema** | PC |
+| 20 | Preparar para abrir | PC + DONO |
+| 21 | Lançamento | todos |
+
+**Já feito:** fundação, whitelist e Discord, locadora, v1 das etapas da tabela §1, junção com o GitHub, `main` só com a cidade,
+servidor sem confiar em state bag, dinheiro vivo e estornos corretos no ledger. Falta testar quase tudo no jogo.
+
+### Etapa 1 — Pendências (PC)
+- [ ] `spc_ems:Down(src, motivo)`: derruba o jogador pelo caminho normal de "caído"
+- [ ] `spc_events:IsJoined(src)`
+- [ ] Artigo 606 "Invasão de área militar": 10 meses, R$ 10.000, sem atenuantes
+- [ ] `spc_police:Arrest(src, {articles, reason})`, com pena fixa opcional para a regra D1 (15 meses sem policial jogador)
+- [ ] Entregar o preso a um policial jogador em serviço na delegacia, e avisar os policiais
+- [ ] Testes de integração de dinheiro: empresas, imóveis, crime, cassino
+- [ ] Tarefa mensal que cria as partições do ledger (**prazo: antes de 2027-03**)
+- [ ] CPF = ID da cidade em **todo lugar**: o F9 já mostra assim, mas o `spc_core` ainda gera outro CPF (conferir RG do inventário e MDT)
+- [ ] `spc_phone` parar de ler o canal da chamada do state bag
+- [ ] Atualizar `GUIA-COMPLETO.md` e as pendências velhas do `ESTADO-ATUAL.md`
+
+### Etapa 2 — Testar no jogo o que já existe (PC + DONO)
+Problema achado é consertado antes da próxima rodada.
+- [ ] Rodada 1 — Entrar: criar personagem, onde aparecer, HUD (vida, fome, sede, estamina), TAB, comer e beber, F9, F1, emotes
+- [ ] Rodada 2 — Telas: celular, banco e PIX, menus, em qualquer PC
+- [ ] Rodada 3 — Carros: locadora, concessionária, garagem, posto, pátio, mecânica, cinto e ejeção
+- [ ] Rodada 4 — Trabalho: agência, entregador, gari, empresas, imóveis, lojas no cartão e em dinheiro
+- [ ] Rodada 5 — Serviços, com 2 jogadores: hospital e ferimento em cada parte do corpo, polícia, DETRAN, justiça, bombeiros
 - [ ] Rodada 6 — Ilegal e lazer: erva, roubo a loja, doleiro, pesca, caça, academia, cassino, corridas
-- [ ] Rodada 7 — Staff: painel F5, /report F7, eventos
+- [ ] Rodada 7 — Staff: F5, /report, eventos
+- [ ] Rodada 8 — Discord: whitelist e tickets do começo ao fim, com uma conta de verdade
+- [ ] Locadora: espelhos, barreira invisível perto da janela (**DONO:** encostar e digitar `/pos`), passarela (**DONO:** dizer o que havia de errado na foto)
 
-**Pronto quando:** cada etapa testada virar ✅ na tabela abaixo.
+### Etapa 3 — Fort Zancudo e armas Xeno (NUVEM)
+Decisões com as palavras do dono: `specs/decisoes-dono-zancudo.md`. Spec v2: branch `nuvem/zancudo-completo`.
+Plano detalhado da NUVEM: `PLANO-ZANCUDO.md` (na mesma branch; entra no `main` com o PR). A ordem dela, em 15 passos:
+0 base e migração 0016 → 1 simulador de testes → 2 robustez (ninguém preso, anti-abuso) → 3 visita e invasão → 4 condução e prisão →
+5 sobrevoo → 6 superfície viva → 7 subsolo → 8 armas → 9 líderes → 10 interrogatório → 11 modelos 3D em Gen9 (em paralelo) →
+12 desempenho → 13 validação no jogo → 14 entrega.
 
-### Fase 3 — Completar a cidade (uma spec por vez, nesta ordem)
-0. **Fort Zancudo / Projeto ET + Pistola Xeno** (código já existe: adaptar, testar e ligar — ver abaixo)
-1. Mais empregos e salário de governo
-2. Porte de arma
-3. Facções, armas e desmanche
-4. Portas trancadas (ox_doorlock — pedir confirmação antes de instalar)
-5. Barbearia e tatuagem
-6. Impostos e economia E2–E4
-7. Espelho com reflexo de verdade (banheiro vira interior/MLO)
-8. Lista de carros — **dono:** enviar
-9. Chave do carro como item + chaveiro (por último, pedido do dono)
+O que ela precisa do PC, nesta ordem: `IsJoined` (passo 2) → como ler "em serviço" (3) → `Arrest`, artigo 606, 15 meses, posição da
+delegacia e entrega do preso ao policial jogador (4) → `Down` (5 e 10) → `spc_locadora.ydr` em Gen9 e Gen8 (11) → testes no jogo (13).
 
-### Fase 4 — Preparar para abrir
-- [ ] Hospedagem 24 h — **dono:** decidir (§17)
-- [ ] txAdmin, backup e reinício automático
-- [ ] Anticheat e fila de entrada
-- [ ] /report no Discord
-- [ ] Limpeza: remover `spc_devcam` e `/pos`, trocar o token do bot, corrigir `sv_mumble`
-- [ ] Beta fechado com poucas pessoas
+**Superfície**
+- [ ] Base viva: soldados treinando, marcha, estande, hangar, caças em treino
+- [ ] Funeral de soldado com salvas
+- [ ] Visita de R$ 1.000 por 1 hora; polícia, SAMU e bombeiro em serviço entram livres
+- [ ] Invasão sem visita: só soldados perseguem; capturado = 10 meses + R$ 10.000 (**15 meses** sem policial jogador, E3)
+- [ ] Sobrevoo: som, legenda "VOCE ESTA SOBREVOANDO UMA AREA RESTRITA. SAIA IMEDIATAMENTE.", depois caças e mísseis
+- [ ] Visitante que agride soldado: imobilizado, algemado, viatura ou helicóptero, delegacia, preso por desacato e agressão.
+      Sem policial jogador: preso automaticamente por **15 meses** (D1)
+- [ ] Pistas pela cidade, panfletos e escotilha com objeto visível
 
-### Fase 5 — Lançamento
-- [ ] Abrir ao público; depois, loja do site
+**Subsolo**
+- [ ] Alienígenas treinando, jogando bilhar (taco e bolas se movem), fabricando armas e vagando
+- [ ] Quem paga a visita e desce é tratado como invasor, mas só é perseguido se for visto
+- [ ] Avistamento → rádio → sirene → perseguição 5 estrelas, com várias naves e alienígenas
+- [ ] Minimapa mostra só alienígenas e NPCs que estão lá dentro; nunca jogador
+- [ ] Alienígenas renascem só quando a perseguição acaba
+- [ ] Sala do trono: 3 líderes com coroa e roupa de rei, reverência; sacar arma faz todos atacarem
+- [ ] Líderes não renascem: funeral e depois cerimônia de nomeação
+- [ ] Laboratório de munição para invadir
 
-### Fort Zancudo / Projeto ET (`spc_zancudo` + `spc_xeno`)
-Veio do GitHub (zip conferido em 2026-12-22). Spec aprovada: `specs/fort-zancudo-projeto-et.md` (chega junto com a junção).
-**O que é:** base militar viva, 10 pistas pela cidade, escotilha secreta, subsolo com alienígenas, alarme e perseguição
-5 estrelas, captura e interrogatório de 3 noites (12 min, só áudio) com resgate de R$ 100.000.
+**Captura**
+- [ ] Interrogatório em cutscene, individual, por humano ou alienígena; o jogador fica calado
+- [ ] Saco na cabeça antes da sala; alienígena suga para a nave
+- [ ] Tortura só com som e tela preta (gota na testa, sala pequena sem dormir, ossos), só a legenda "(tortura)"; 3 noites de 4 minutos; paga R$ 100.000 ou morre (não é morte permanente)
+- [ ] Desconectar não escapa, e ninguém fica preso na tela preta
 
-**A. Juntar o código (Fase 1)** — os dois recursos entram **desligados** (sem `ensure`)
-- [ ] Resolver conflitos: `ESTADO-ATUAL.md` (3) e `tests/lua/run.lua` (1); os outros arquivos juntam sozinhos
-- [x] Renomear a migração `0004_zancudo.sql` → `0015_zancudo.sql` (já temos uma 0004)
-- [ ] Atualizar o `GUIA-COMPLETO.md`, que não conhece os sistemas feitos no PC
-- [ ] Rodar todos os testes dos dois lados
+**Armas**
+- [ ] Xeno comum: joga longe, 5 tiros matam, no máximo **10 na cidade**, vem carregada, munição só do laboratório
+- [ ] Xeno do líder: 1 tiro mata na mão do jogador, 2,5 na do líder, munição infinita, só **3 na season toda, sem arma nova** (D2)
+- [ ] Arma de líder que deixou de existir volta para um líder; largada ou com dono banido vai para o cofre (E1)
+- [ ] Alienígena comum: 2 tiros na cabeça; líder: 5 tiros na cabeça
+- [ ] A arma cai no chão uma vez só, e o dono pode vender ou perder
+- [ ] Xeno do líder com modelo próprio; as duas em Gen9, com tamanho real, posição na mão e som
 
-**Respostas do outro chat (2026-12-22):** tudo dele já está no GitHub e ele não mexe na branch até o dono avisar.
-Nada rodou num FiveM de verdade; só testes automáticos.
+**PC, quando a NUVEM entregar**
+- [ ] Revisar, juntar, aplicar a migração 0016 e instalar a arma no inventário
+- [ ] Conferir no jogo todas as coordenadas, objetos, animações e sons
+- [ ] Testar perseguição com 2 jogadores e o peso no cliente; só então ligar no servidor
 
-**Divisão proposta (falta o dono confirmar):** PC = junção, `game/resources`, mapas, migrações e testes no jogo.
-Nuvem, em branch própria depois da junção = testes de integração (começando por dinheiro), worker das partições do ledger
-(prazo: 2027-03), `GUIA-COMPLETO.md` e `--gen9` no `cwconvert`. Próxima migração livre: 0016.
+### Etapa 4 — Base da cidade (PC)
+- [ ] Portas trancadas: delegacia, hospital, presídio, lojas (**DONO:** ok para instalar o ox_doorlock)
+- [ ] Blips e nomes dos bairros da SP Capital
+- [ ] Tutorial do novato: os primeiros 10 minutos guiados
+- [ ] Configurações do jogador: volume, HUD
+- [ ] Todas as teclas do catálogo §17 (faltam F2 serviço, F6 facção/empresa, J algemar, O porta-malas, Q sirene), sem conflito
+- [ ] Sentar e deitar em qualquer cadeira ou cama, rastejar, estilos de andar, expressões, emotes a dois
+- [ ] Troca segura entre jogadores
+- [ ] Abraçadeira, capuz, venda, amordaçar, render-se
+- [ ] Efeito do peso da mochila; mochilas que aumentam espaço; itens que estragam
+- [ ] Fila de entrada com prioridade; apagar personagem; morte permanente por decisão da staff
+- [ ] Crafting: bancada comum usada pelas etapas 9, 13 e 14
+- [ ] Minigames comuns (grampo, hacking, furadeira), usados nas etapas 14 e 15
+- [ ] Rádio completo: frequências do governo bloqueadas, interfone e megafone
 
-**B. Adaptar aos sistemas atuais (Fase 3)**
+### Etapa 5 — Aparência (PC)
+- [ ] Loja de roupa popular e de grife, loja de máscaras
+- [ ] Barbearia e salão, tatuagem, cirurgião plástico
+- [ ] Roupas salvas, guarda-roupa em casa, uniforme de trabalho
+- [ ] Tirar e pôr máscara, chapéu, óculos, colete, mochila
+- [ ] Espelho com reflexo de verdade (pedido do dono: "TINHA QUE REFLETIR")
 
-*Primeiro — decide se o resto vale:*
-- [ ] **Arma no formato certo:** `w_pi_xeno.ydr/.ytd` estão em Legacy (Gen8) e nosso servidor é Enhanced. Gerar em Gen9
-      (opção `--gen9` no `cwconvert`, nunca testada, ou pelo Blender/Sollumz, que já usamos na locadora)
-- [ ] Conferir se existem: nave (`p_spinning_anus_s`), caixão, bancada, capelão, continência, bilhar, sirene, `PlayPain`,
-      sets do bunker, som da arma e o hash da marcha (`0x7D8F4411`, de memória). Trocar o que não existir
+### Etapa 6 — Prefeitura e documentos (PC)
+- [ ] Prefeitura e cartório: segunda via, certidões, licenças, casamento e divórcio
+- [ ] Foto do personagem no documento
+- [ ] Carteira completa no F9: RG, CNH, porte, CRLV, carteira de trabalho, distintivo, crachá, OAB, licenças
+- [ ] Farmácia, supermercado e feira
+- [ ] Documento falso (liga na etapa 14)
 
-*Ninguém pode ficar preso:*
-- [ ] **Tela preta para sempre:** o `spc_ems:Kill` foi palpite e não existe aqui. O fim do interrogatório passa a **sempre**
-      devolver tela e controle; o `spc_ems` cuida só do estado (caído → socorro ou hospital)
-- [ ] **Resgate sem NUI:** aviso e confirmação desenhados pelo jogo. Sons continuam em NUI: se falhar, só fica sem som
-- [ ] Bloquear a captura de quem está caído, preso, algemado, na autoescola, em corrida ou em evento
-      (instância diferente de 0 cobre autoescola, corrida e imóvel; evento precisa de flag). Em veículo: tirar do carro antes
-- [ ] Encerrar nave, guardas e perseguidores se o jogador morrer ou cair do servidor
+### Etapa 7 — Celular completo (PC)
+- [ ] Câmera, galeria e selfie (precisa de lugar para guardar as fotos)
+- [ ] Zap com grupos, foto e localização
+- [ ] Rede social e fotos
+- [ ] Empregos, empresa, casa, multas com pagamento, táxi, mecânico, advogado
+- [ ] Notícias, e-mail, notas, calculadora, relógio, música
+- [ ] Papel de parede, toque, modo avião, bateria
+- [ ] Deep web com item especial, app da facção, corridas
+- [ ] Orelhão
 
-*Segurança e desempenho:*
-- [ ] Servidor conferir mais: avistamento só no subsolo; captor `alien` só no subsolo ou com a nave ativa; morte de soldado
-      confere a distância até aquele soldado (hoje um trapaceiro dispara alarme e funeral para todos)
-- [ ] Instâncias: 5000 + ID → 40000 + ID (só `BucketBase` no config)
-- [ ] Caças recebem ordem a cada segundo: medir e espaçar
-- [ ] Instalar a sobreposição `weapons.lua` do ox_inventory e aplicar a migração 0015
+### Etapa 8 — Veículos completos (PC + DONO)
+- [ ] ~70 carros da comunidade: PC manda os links, **DONO** baixa, PC converte, testa e ajusta. Marca real só enquanto produz;
+      nome fictício e licença antes de abrir
+- [ ] Caminhões, ônibus, motos, bicicletas, barcos, helicópteros e aviões; marina e hangar
+- [ ] Test drive, financiamento, venda e transferência entre jogadores
+- [ ] Seguro, IPVA, CRLV, placa personalizada
+- [ ] Tunagem visual e de desempenho; mecânico jogador, guincho e chamado pelo celular
+- [ ] Piloto automático, alarme, ligação direta, rastreador, galão de gasolina, lava-rápido
+- [ ] Quilometragem e desgaste
+- [ ] Viaturas com sirene e luzes
 
-**C. Testar no jogo e só então ligar**
-- [ ] **Todas as coordenadas** foram postas de memória. Mais confiáveis: portão, soltura, hospital e interior do bunker.
-      Chute: centro da base, escotilha, 10 pistas, estande, hangar, torre, funeral, sala, bilhar e bancada
-- [ ] Escotilha e panfletos ainda não têm objeto visível
-- [ ] Pistola Xeno: tamanho (~36 cm, grande), posição na mão, boca do cano, recarga, raio, levitação e som
-- [ ] Perseguição com 2 jogadores; peso no cliente
+### Etapa 9 — Empregos (PC)
+Um por vez, cada um com spec, uniforme, veículo, nível e anti-farm.
+- [ ] Ônibus, táxi e motorista de app, caminhoneiro, guincho, carteiro
+- [ ] Pescador profissional, lenhador, minerador, agricultor, leiteiro, reciclador
+- [ ] Eletricista com apagão, encanador, jardineiro, piscineiro, faxineiro, pedreiro
+- [ ] Estivador no porto com **navio cargueiro**, mudança, ambulante, frentista, panfleteiro
+- [ ] Segurança e carro-forte, jornalista, corretor, instrutor, piloto, capitão, maquinista
+- [ ] Cursos e certificados
 
-**D. Decisões do dono**
-- [ ] A Pistola Xeno é só dos alienígenas (como está hoje) ou jogador também pode ter?
-- [ ] Manter o aviso "[E] pagar R$ 100.000" por 10 s em cada noite? (o pedido original era só tela preta e "(tortura)")
+### Etapa 10 — Economia inteligente E2–E4 (PC)
+Pedido do dono: "TEM QUE TER ABSOLUTAMENTE TUDO O QUE INFLUENCIA UM VALOR NA VIDA REAL".
+- [ ] **E2 Governo:** cargos (Fazenda, Banco Central, Abastecimento, Procon), app Capital Gov, juros, poupança, empréstimo, crédito,
+      orçamento, subsídio, tabelamento, multa por preço abusivo
+- [ ] Impostos: IR, IPVA, IPTU
+- [ ] **E3 Cidade viva:** insumos, caminhoneiro abastecendo lojas, salário por escassez, época e clima, risco do bairro, concorrência,
+      item raro, tabela de usados, notícias e eventos
+- [ ] **E4 Extremos:** Dólar Capital e importados, bolsa das empresas, leilões
+- [ ] Alertas de inflação e de ganho anormal
 
-## 1. Ordem das etapas
+### Etapa 11 — Polícia, DETRAN e justiça completos (PC)
+- [ ] Armário por patente, garagem e viaturas, helicóptero, taser, spray, escudo, cones, fura-pneu
+- [ ] MDT com ficha, foto, mandado, boletim, procurados e unidades; despacho com mapa; botão de pânico
+- [ ] Evidências: cápsula, sangue, digital, pólvora, câmera; perícia e inquérito
+- [ ] Radar fixo e de placas, blitz
+- [ ] Porte de arma e loja de armas legal
+- [ ] Presídio: celas, cantina, visita, fuga como evento; pena em dobro para quem desconecta algemado
+- [ ] CNH C, D, E, náutica e piloto; pontos, suspensão, reciclagem, vistoria, leilão do pátio
+- [ ] Julgamento com juiz, promotor e advogado; mandados
+- [ ] Prefeito, eleições e leis da cidade
+- [ ] Cão farejador e grupo tático
+
+### Etapa 12 — Hospital e bombeiros completos (PC)
+- [ ] Fratura por queda e batida; gesso, muleta, cadeira de rodas
+- [ ] Maca, ambulância, raio-X, cirurgia, internação, soro e sangue
+- [ ] Prontuário, receita, atestado, plano de saúde, dívida
+- [ ] IML, perícia, funerária e cemitério
+- [ ] Bombeiros: fogo que se espalha, desencarceramento, resgate em altura e na água, vistoria
+- [ ] Doença, frio e calor, sono, higiene: leves, com chave para desligar se irritar
+
+### Etapa 13 — Casas e empresas completas (PC)
+- [ ] Apartamento inicial, motel e hotel
+- [ ] Invasão de casa ligada ao roubo da etapa 14
+- [ ] Móveis onde quiser, garagem da casa, guarda-roupa, cofre, câmera, alarme
+- [ ] IPTU, despejo, venda entre jogadores, imobiliária, galpões
+- [ ] Empresas: cardápio e produção em bancada, delivery, NPC cliente, comissão, alvará, contratos
+- [ ] Tipos: restaurante, padaria, bar, boate com DJ, oficina, lava-rápido, roupas, barbearia, tatuagem, táxi, transportadora, segurança,
+      jornal, rádio, advocacia, clínica, farmácia, posto, usados
+- [ ] Outdoor com anúncio de empresa
+
+### Etapa 14 — Facções, armas e crimes (PC)
+- [ ] Facções: cargos, baú, cofre, uniforme, carros, painel, territórios, guerra com regras
+- [ ] Drogas: plantio, laboratório, embalagem, venda, dependência
+- [ ] Armas por peças, contrabando pelo porto e aeroporto, série raspada, acessórios, desgaste
+- [ ] Desmanche, peças roubadas, placa falsa, encomenda de carro
+- [ ] Lavagem por empresa de fachada e cassino; dinheiro marcado
+- [ ] Roubos, do menor ao maior: pessoa, residência, caixa eletrônico, carga, joalheria, agência, carro-forte, museu, contêiner,
+      navio, trem e avião
+- [ ] Banco Central comum: o assalto a dinheiro usa o mesmo prédio da etapa 15
+- [ ] Sequestro com regras, extorsão, agiotagem, jogo do bicho, mercado negro, racha com aposta
+- [ ] Mínimo de policiais, recarga, alerta e evidência em todo crime
+
+### Etapa 15 — Investigação da arma Xeno e cofre do Banco Central (PC)
+Depende das etapas 3, 11 e 14. Exports da NUVEM: `MarkSeized`, `MarkRecovered`, contador de armas.
+- [ ] Preso com a Xeno: perde a arma, governo investiga e pode torturar, vazamento para a imprensa, suspense
+- [ ] Arma de líder apreendida vai para o cofre de segurança máxima e fica até o wipe
+- [ ] Invasão: equipe, apuração antes do golpe, **mais de 10 hacks**, um no PC derrubando câmeras e sistemas, outros entrando sem ser vistos
+- [ ] Extremamente difícil, sem atalho, e testado com um grupo de verdade
+
+### Etapa 16 — Lazer e mundo vivo (PC)
+- [ ] Kart, autódromo, arrancada, campeonato
+- [ ] Sinuca, boliche, dardos, fliperama, cinema, cavalos no cassino, loteria
+- [ ] Mergulho com tesouro, barco, paraquedas, paintball, futebol, skate, camping, parque
+- [ ] Eventos com palco: show, Carnaval, festa junina, Natal, Réveillon, casamento
+- [ ] Jornal da Capital, rádio e TV da cidade
+- [ ] Trem, metrô e ônibus com NPC; **navio** no porto; animais; ambulantes; trânsito de pico; apagão; tempestade
+- [ ] Placas em português, lojas fictícias, igreja, escola e faculdade
+- [ ] Habilidades que sobem com o uso
+
+### Etapa 17 — Staff, painel web, Discord e site (PC)
+- [ ] Painel in-game: histórico do jogador, captura de tela, modo invisível, ver contas
+- [ ] /report no Discord; apelido muda ao escolher o personagem; atividade com jogadores e link conferida
+- [ ] Painel web: cidadão, empresa, facção, instituição e staff
+- [ ] Site: regras, Código Penal, guia do novato, mapa
+- [ ] Loja: login com Discord, compra pelo ID, entrega na hora, estorno e log. O dono pediu carro e dinheiro; **conferir antes
+      o que as regras atuais do FiveM e da Tebex permitem** e mostrar a ele
+
+### Etapa 18 — Chave do carro e chaveiro (PC)
+Pedido do dono: "mais pra frente la por ultimo".
+- [ ] Só tranca, destranca e liga quem tem a chave daquele carro
+- [ ] Chave principal, cópias para amigos, chaveiro, trocar a fechadura se perder
+
+### Etapa 19 — Backup de loot (PC) — o último sistema
+Pedido do dono: "BACKUP DE LOOT É A ULTIMA COISA A SER FEITA". Migração 0017.
+- [ ] Painel de loot no F5: lista de **todos** os jogadores da cidade (online e offline) e o inventário de cada um
+- [ ] Movimentações em frase simples ("Joãozinho deu 3 celulares para Gabriel"), com o estado de antes de cada uma
+- [ ] Quem morreu recupera todo o loot de uma vez
+- [ ] Registro de tudo que entra e sai da mochila, e fotos do inventário ao morrer, sair e a cada 30 minutos
+- [ ] Devolver pelo F5, com prévia, sem duplicar item, para quem está online ou offline
+- [ ] Permissão, auditoria e 30 dias de histórico
+
+### Etapa 20 — Preparar para abrir (PC + DONO)
+- [ ] **Conferência final:** passar o `CATALOGO-CIDADE-RP.md` e as §2–§16 linha por linha. O que não estiver pronto é feito ou
+      mostrado ao dono; nada é cortado em silêncio
+- [ ] **DONO:** hospedagem 24 h (§17)
+- [ ] txAdmin, reinício programado, backup testado (restaurar de verdade)
+- [ ] Anticheat com alertas; strict mode ligado; voz sem escuta indevida
+- [ ] Revisão de segurança e das permissões
+- [ ] Teste de carga e de peso no PC do jogador
+- [ ] Remover `spc_devcam` e `/pos`; trocar marcas reais por fictícias
+- [ ] **DONO:** trocar o token do bot, revogar a chave antiga do Gemini, deixar o repositório privado
+- [ ] Wipe de fim de season: a cidade inteira volta do zero, personagens inclusive; ficam whitelist e banimentos. Só o dono dispara, com backup antes (E2)
+- [ ] Equilibrar preços e ganhos com dados do beta
+- [ ] Beta fechado; consertar tudo o que aparecer
+
+### Etapa 21 — Lançamento
+- [ ] Abrir ao público, ligar a loja, primeiro evento
+- [ ] Rotina: corrigir, equilibrar a economia todo mês, eventos
+
+### Só o DONO pode fazer
+- [ ] Deixar o repositório do GitHub privado (hoje qualquer um lê os segredos do Zancudo e as respostas da CNH)
+- [ ] Revogar a chave antiga do Gemini
+- [ ] `/pos` na barreira e explicar a foto da passarela
+- [ ] OK para instalar o ox_doorlock (etapa 4)
+- [ ] Baixar os carros (etapa 8) e escolher a hospedagem (etapa 20)
+
+### Dúvidas abertas para o dono
+- Quanto tempo dura uma season (não trava nada; decidir até a etapa 20). Sugestão: 6 meses
+
+## 1. Etapas da v1 (histórico; a ordem que vale é a do §0)
 
 | # | Etapa | O que entra | Estado |
 |---|-------|-------------|--------|
