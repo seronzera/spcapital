@@ -66,3 +66,11 @@ Respostas do dono, com as palavras dele. Valem sobre a spec `fort-zancudo-projet
 
 **C7. Trocar o conteúdo do `main` pelo código da cidade?**
 > SIM PODE TIRAR COMPLETAMENTE E VAMOS FOCAR SO NA CIDADE.
+
+## D) Terceira rodada (2026-12-22)
+
+**D1. Agressor levado à delegacia sem policial jogador em serviço: o que acontece?**
+> SE NAO TIVER POLICIAL JOGADOR ENTAO VOCE VAI SER AUTOMATICAMENTE PRESO. E POR MAIS TEMPO. 15 MESES.
+
+**D2. Líder novo solta outra arma de líder?**
+> SO VAI TER 3 XENOS LIDERES E AS 3 NAO VAI TER NOVA. VAO SER ESSAS A SEASON TODA.
