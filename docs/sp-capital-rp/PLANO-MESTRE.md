@@ -71,6 +71,7 @@ servidor sem confiar em state bag, dinheiro vivo e estornos corretos no ledger. 
 - [ ] Entregar o preso a um policial jogador em serviço na delegacia, e avisar os policiais
 - [ ] Testes de integração de dinheiro: empresas, imóveis, crime, cassino
 - [ ] Tarefa mensal que cria as partições do ledger (**prazo: antes de 2027-03**)
+- [ ] CPF = ID da cidade em **todo lugar**: o F9 já mostra assim, mas o `spc_core` ainda gera outro CPF (conferir RG do inventário e MDT)
 - [ ] `spc_phone` parar de ler o canal da chamada do state bag
 - [ ] Atualizar `GUIA-COMPLETO.md` e as pendências velhas do `ESTADO-ATUAL.md`
 
@@ -118,7 +119,8 @@ delegacia e entrega do preso ao policial jogador (4) → `Down` (5 e 10) → `sp
 
 **Captura**
 - [ ] Interrogatório em cutscene, individual, por humano ou alienígena; o jogador fica calado
-- [ ] Tortura só com som e tela preta; 3 noites de 4 minutos; paga R$ 100.000 ou morre (não é morte permanente)
+- [ ] Saco na cabeça antes da sala; alienígena suga para a nave
+- [ ] Tortura só com som e tela preta (gota na testa, sala pequena sem dormir, ossos), só a legenda "(tortura)"; 3 noites de 4 minutos; paga R$ 100.000 ou morre (não é morte permanente)
 - [ ] Desconectar não escapa, e ninguém fica preso na tela preta
 
 **Armas**
@@ -276,6 +278,9 @@ Pedido do dono: "mais pra frente la por ultimo".
 
 ### Etapa 19 — Backup de loot (PC) — o último sistema
 Pedido do dono: "BACKUP DE LOOT É A ULTIMA COISA A SER FEITA". Migração 0017.
+- [ ] Painel de loot no F5: lista de **todos** os jogadores da cidade (online e offline) e o inventário de cada um
+- [ ] Movimentações em frase simples ("Joãozinho deu 3 celulares para Gabriel"), com o estado de antes de cada uma
+- [ ] Quem morreu recupera todo o loot de uma vez
 - [ ] Registro de tudo que entra e sai da mochila, e fotos do inventário ao morrer, sair e a cada 30 minutos
 - [ ] Devolver pelo F5, com prévia, sem duplicar item, para quem está online ou offline
 - [ ] Permissão, auditoria e 30 dias de histórico
