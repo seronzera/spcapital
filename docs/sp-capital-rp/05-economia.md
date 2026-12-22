@@ -105,5 +105,5 @@
 
 - **Revisão mensal** de economia com relatório (dados do ledger) publicado para a staff.
 - Mudanças de preço > 15% exigem RFC e aviso à comunidade com 7 dias de antecedência.
-- **Sem wipes** planejados. Em caso de exploit, reversão cirúrgica via ledger (por `tx_id`),
+- **Wipe só no fim de cada season** (decisão do dono, 2026-12-22): a cidade volta do zero. Em caso de exploit, reversão cirúrgica via ledger (por `tx_id`),
   nunca rollback do banco inteiro.

@@ -2,7 +2,7 @@
 
 Respostas do dono, com as palavras dele. Valem sobre a spec `fort-zancudo-projeto-et.md` onde houver diferença.
 
-**Onde duas respostas divergirem, vale a mais nova** (ordem: O → P → A/B → C → D).
+**Onde duas respostas divergirem, vale a mais nova** (ordem: O → P → A/B → C → D → E).
 
 ## O) Pedido original (chat da nuvem; trechos repassados pelo Claude da nuvem em 2026-12-22)
 
@@ -98,6 +98,26 @@ Respostas do dono, com as palavras dele. Valem sobre a spec `fort-zancudo-projet
 
 **D2. Líder novo solta outra arma de líder?**
 > SO VAI TER 3 XENOS LIDERES E AS 3 NAO VAI TER NOVA. VAO SER ESSAS A SEASON TODA.
+
+## E) Quarta rodada (2026-12-22)
+
+**E1. Se uma das 3 armas de líder sumir, o que acontece?**
+> a arma volta pro lider. porque a arma vai sumir e ela vai deixar de existir entao ela volta pro lider e se ela nao sumir. o carro ainda da pra alguem achar ou a arma ta caida em um lugar. entao ela vai pro cofre.
+
+Leitura: deixou de existir (apagada do jogo) → volta para um líder. Ainda existe, mas largada (caída, em carro perdido, com dono banido) →
+vai para o cofre do Banco Central, depois de um prazo para alguém achar. Continuam sendo sempre as mesmas 3 (D2).
+
+**E2. O que o wipe apaga?**
+> e o wipe é o fim de uma season. dai tudo volta do 0 a cidade faz basicamente um reset entao volta tudo.
+
+Leitura: a cidade inteira zera, inclusive personagens, e as 3 armas voltam para os líderes. Whitelist e banimentos não são da cidade e continuam.
+A duração da season ainda não foi definida.
+
+**E3. Os 15 meses sem policial jogador valem também para quem só invadiu a base?**
+> sim vale pros 2.
+
+**E4. Enviar plano e decisões para o `main`?**
+> pode mandar, nao precisa deixar privado antes
 
 ## L) Backup de loot (pedido original, chat da nuvem) — etapa 19, a última
 

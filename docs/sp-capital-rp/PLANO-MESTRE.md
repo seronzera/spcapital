@@ -101,7 +101,7 @@ delegacia e entrega do preso ao policial jogador (4) → `Down` (5 e 10) → `sp
 - [ ] Base viva: soldados treinando, marcha, estande, hangar, caças em treino
 - [ ] Funeral de soldado com salvas
 - [ ] Visita de R$ 1.000 por 1 hora; polícia, SAMU e bombeiro em serviço entram livres
-- [ ] Invasão sem visita: só soldados perseguem; capturado = 10 meses + R$ 10.000
+- [ ] Invasão sem visita: só soldados perseguem; capturado = 10 meses + R$ 10.000 (**15 meses** sem policial jogador, E3)
 - [ ] Sobrevoo: som, legenda "VOCE ESTA SOBREVOANDO UMA AREA RESTRITA. SAIA IMEDIATAMENTE.", depois caças e mísseis
 - [ ] Visitante que agride soldado: imobilizado, algemado, viatura ou helicóptero, delegacia, preso por desacato e agressão.
       Sem policial jogador: preso automaticamente por **15 meses** (D1)
@@ -126,6 +126,7 @@ delegacia e entrega do preso ao policial jogador (4) → `Down` (5 e 10) → `sp
 **Armas**
 - [ ] Xeno comum: joga longe, 5 tiros matam, no máximo **10 na cidade**, vem carregada, munição só do laboratório
 - [ ] Xeno do líder: 1 tiro mata na mão do jogador, 2,5 na do líder, munição infinita, só **3 na season toda, sem arma nova** (D2)
+- [ ] Arma de líder que deixou de existir volta para um líder; largada ou com dono banido vai para o cofre (E1)
 - [ ] Alienígena comum: 2 tiros na cabeça; líder: 5 tiros na cabeça
 - [ ] A arma cai no chão uma vez só, e o dono pode vender ou perder
 - [ ] Xeno do líder com modelo próprio; as duas em Gen9, com tamanho real, posição na mão e som
@@ -295,6 +296,7 @@ Pedido do dono: "BACKUP DE LOOT É A ULTIMA COISA A SER FEITA". Migração 0017.
 - [ ] Teste de carga e de peso no PC do jogador
 - [ ] Remover `spc_devcam` e `/pos`; trocar marcas reais por fictícias
 - [ ] **DONO:** trocar o token do bot, revogar a chave antiga do Gemini, deixar o repositório privado
+- [ ] Wipe de fim de season: a cidade inteira volta do zero, personagens inclusive; ficam whitelist e banimentos. Só o dono dispara, com backup antes (E2)
 - [ ] Equilibrar preços e ganhos com dados do beta
 - [ ] Beta fechado; consertar tudo o que aparecer
 
@@ -310,12 +312,7 @@ Pedido do dono: "BACKUP DE LOOT É A ULTIMA COISA A SER FEITA". Migração 0017.
 - [ ] Baixar os carros (etapa 8) e escolher a hospedagem (etapa 20)
 
 ### Dúvidas abertas para o dono
-- **E3 (da NUVEM).** Os 15 meses sem policial jogador valem também para quem só invadiu a superfície (normal: 10 meses + R$ 10.000)?
-  Sugestão: sim, vale para os dois
-- **E1.** Arma de líder que some (dono banido, desistiu, carro apagado): o que acontece? Sugestão: vai para o cofre do Banco Central,
-  assim as 3 sempre existem
-- **E2.** Quanto dura uma season, e o que o wipe apaga? O documento 05 dizia "sem wipes". Sugestão: 6 meses; apaga dinheiro, itens,
-  carros e casas; mantém whitelist, punições e personagem
+- Quanto tempo dura uma season (não trava nada; decidir até a etapa 20). Sugestão: 6 meses
 
 ## 1. Etapas da v1 (histórico; a ordem que vale é a do §0)
 
