@@ -6,6 +6,8 @@
 Esta pasta é a fonte única da verdade (*single source of truth*) do SP Capital RP, uma cidade
 GTA RP (FiveM) ambientada numa São Paulo fictícia, projetada para **500+ jogadores simultâneos**.
 
+> **Comece por:** [ESTADO-ATUAL.md](ESTADO-ATUAL.md) e [GUIA-COMPLETO.md](GUIA-COMPLETO.md) (cada arquivo, função, tabela e armadilha explicados).
+
 ## Índice
 
 | # | Documento | Conteúdo |
