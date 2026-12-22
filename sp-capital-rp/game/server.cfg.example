@@ -39,6 +39,7 @@ ensure spc_bridge
 ensure spc_logs
 ensure spc_core
 ensure ox_target
+ensure spc_xeno
 ensure ox_inventory
 ensure spc_admin
 ensure spc_needs

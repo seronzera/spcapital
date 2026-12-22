@@ -19,6 +19,7 @@ Monorepo da cidade (ADR-0009). Documentação, specs e decisões ficam em [`../d
 | `spc_needs` — fome, sede e estresse decididos no servidor; comida/bebida pelo `ox_inventory` | [necessidades](../docs/sp-capital-rp/specs/necessidades.md) | ✅ testado (integração) |
 | `spc_bank` — agências, caixas, saque, depósito, PIX com imposto, extrato | [banco](../docs/sp-capital-rp/specs/banco.md) | ✅ testado (integração) |
 | `spc_zancudo` — Fort Zancudo e Projeto ET: soldados treinando, caças, funeral, escotilha, subsolo com alienígenas, pistas, alarme e perseguição 5 estrelas, captura e interrogatório com resgate | [fort-zancudo-projeto-et](../docs/sp-capital-rp/specs/fort-zancudo-projeto-et.md) | ✅ servidor testado (integração); cliente depende do boot real |
+| `spc_xeno` — Pistola Xeno: modelo 3D gerado por código, raio azul que faz levitar | [fort-zancudo-projeto-et §4](../docs/sp-capital-rp/specs/fort-zancudo-projeto-et.md) | ✅ binários validados; ajuste fino no jogo |
 | Veículos, DETRAN, hospital, polícia/MDT, celular | specs da Fase 2 | 📝 especificado, a implementar |
 | Migrações 0001–0004 | [02-banco-de-dados](../docs/sp-capital-rp/02-banco-de-dados.md) | ✅ |
 
@@ -27,7 +28,7 @@ Monorepo da cidade (ADR-0009). Documentação, specs e decisões ficam em [`../d
 ```
 game/
   server.cfg.example
-  resources/[spc-core]/  spc_core · spc_logs · spc_bridge · spc_admin · spc_multichar · spc_hud · spc_needs · spc_bank · spc_zancudo
+  resources/[spc-core]/  spc_core · spc_logs · spc_bridge · spc_admin · spc_multichar · spc_hud · spc_needs · spc_bank · spc_zancudo · spc_xeno
   overlays/ox_inventory/ ponte "spc" + itens (instalados por infra/scripts/install-overlays.sh)
 services/api/            Fastify + TypeScript
 apps/discord-bot/        discord.js v14
@@ -35,6 +36,7 @@ packages/
   db/migrations/         SQL versionado · db/queries/ (reconciliação, mint/sink)
   shared/                penal-code.json e permissions.json (gerados — não editar à mão)
 infra/                   docker-compose.dev.yml · mariadb/spc.cnf · scripts/
+tools/                   xeno-pistol (modelo 3D por código) · cwconvert (XML ⇄ .ydr/.ytd via CodeWalker) · torture-audio (sons sintetizados)
 tests/
   lua/                   testes unitários (Lua 5.4)
   integration/           Lua real do servidor (wasmoon) + FiveM/oxmysql simulados + MariaDB real

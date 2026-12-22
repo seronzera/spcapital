@@ -77,7 +77,8 @@ end
 local function spawnUndergroundChase()
     local me = U.playerPos()
     for k = 1, 4 do
-        spawnChaser('s_m_m_movalien_01', { x = me.x + 10.0 * math.cos(k), y = me.y + 10.0 * math.sin(k), z = me.z, h = 0.0 }, 'WEAPON_STUNGUN')
+        local ped = spawnChaser('s_m_m_movalien_01', { x = me.x + 10.0 * math.cos(k), y = me.y + 10.0 * math.sin(k), z = me.z, h = 0.0 }, 'WEAPON_XENOPISTOL')
+        if ped and GetResourceState('spc_xeno') == 'started' then exports.spc_xeno:Track(ped) end
     end
 end
 

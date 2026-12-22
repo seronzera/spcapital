@@ -62,9 +62,9 @@ add(aliens, { model = ALIEN, coords = v(u.x + 22.5, u.y - 3.5, u.z, 180.0), role
 -- Fábrica de armas (3)
 for i = 0, 2 do add(aliens, { model = ALIEN, coords = v(u.x + 30.0 + i * 2.5, u.y + 10.0, u.z, 0.0), scenario = i == 1 and 'WORLD_HUMAN_HAMMERING' or 'WORLD_HUMAN_WELDING', role = 'crafting' }) end
 -- Vagando (4) e guardas armados (2)
-for i = 0, 3 do add(aliens, { model = ALIEN, coords = v(u.x + 15.0 + i * 3.0, u.y - 12.0, u.z, 0.0), role = 'wander', weapon = 'WEAPON_RAYCARBINE' }) end
-add(aliens, { model = ALIEN, coords = v(u.x + 4.0, u.y + 2.0, u.z, 90.0), scenario = 'WORLD_HUMAN_GUARD_STAND', role = 'guard', weapon = 'WEAPON_RAYCARBINE' })
-add(aliens, { model = ALIEN, coords = v(u.x + 4.0, u.y - 2.0, u.z, 90.0), scenario = 'WORLD_HUMAN_GUARD_STAND', role = 'guard', weapon = 'WEAPON_RAYCARBINE' })
+for i = 0, 3 do add(aliens, { model = ALIEN, coords = v(u.x + 15.0 + i * 3.0, u.y - 12.0, u.z, 0.0), role = 'wander', weapon = 'WEAPON_XENOPISTOL' }) end
+add(aliens, { model = ALIEN, coords = v(u.x + 4.0, u.y + 2.0, u.z, 90.0), scenario = 'WORLD_HUMAN_GUARD_STAND', role = 'guard', weapon = 'WEAPON_XENOPISTOL' })
+add(aliens, { model = ALIEN, coords = v(u.x + 4.0, u.y - 2.0, u.z, 90.0), scenario = 'WORLD_HUMAN_GUARD_STAND', role = 'guard', weapon = 'WEAPON_XENOPISTOL' })
 
 SPCZ.Aliens = aliens
 SPCZ.PoolTable = { model = 'prop_pooltable_02', coords = v(u.x + 21.2, u.y - 4.8, u.z) }

@@ -1,6 +1,6 @@
 # Spec: `spc_zancudo` — Fort Zancudo e o Projeto ET
 
-**Status:** APROVADO · **Versão:** 1.0 · **Dono:** Lead Dev + Diretoria (lore) · **Fase:** F2 (conteúdo especial) · **Prioridade:** P1
+**Status:** APROVADO · **Versão:** 1.1 · **Dono:** Lead Dev + Diretoria (lore) · **Fase:** F2 (conteúdo especial) · **Prioridade:** P1
 
 ## 1. Lore
 O Exército mantém em Fort Zancudo um programa secreto: **criar "super alienígenas" que sirvam aos humanos**.
@@ -42,12 +42,27 @@ consegue anunciar "o soldado #7 morreu" e cada cliente reproduz o mesmo efeito. 
   - **guardas** armados com o Desintegrador Xeno.
 - Os NPCs do subsolo só existem para quem está lá dentro.
 
-## 4. Arma alienígena — Desintegrador Xeno XR-9
-- Baseada no modelo de fuzil alienígena do jogo base (`WEAPON_RAYCARBINE`), com nome, descrição e munição próprios.
-- Item `WEAPON_RAYCARBINE` com o rótulo "Desintegrador Xeno XR-9" e munição `ammo-plasma` ("Célula de plasma").
-- **Arma de NPC**: usada pelos alienígenas e pela segurança da base. Não é vendida nem fabricável por jogadores.
-  Só entra na cidade por evento da staff, decisão registrada pela diretoria por causa do balanceamento.
-- Um modelo 3D exclusivo é trabalho de artista 3D (Fase 4, assets).
+## 4. Arma alienígena: Pistola Xeno (v1.1)
+![Pistola Xeno](../assets/pistola-xeno-34.png)
+
+- **Modelo 3D próprio, gerado por código** (`sp-capital-rp/tools/xeno-pistol/`). Formato de pistola com estética
+  alienígena: corpo orgânico segmentado de grafite azulado, crista dorsal, empunhadura com sulcos, **"olho" de energia azul**,
+  veias azuis brilhantes nas laterais, anel emissor e **coroa de 3 garras** na boca, com pontas que brilham.
+  - O gerador cria a malha e as texturas; o CodeWalker.Core (`tools/cwconvert`) produz os binários do GTA
+    `w_pi_xeno.ydr` e `w_pi_xeno.ytd`.
+  - Partes azuis usam o shader `emissivestrong` (brilham no escuro); o corpo usa `spec` (metal com reflexo).
+  - `build.sh` refaz tudo e é reprodutível (mesma saída byte a byte).
+- **Arma add-on** `WEAPON_XENOPISTOL` (recurso `spc_xeno`): `weapons.meta`, `weaponarchetypes.meta`, `weaponanimations.meta`
+  (animações de pistola em 3ª e 1ª pessoa). Nome exibido: "Pistola Xeno". Munição no inventário: `ammo-plasma`.
+- **Disparo:** em vez da bala comum, um **raio azul** (núcleo claro + brilho azul, efeitos alienígenas do jogo base
+  `scr_rcbarry1`: carga, impacto). Quem leva o tiro **levita** (sobe ~2,6 m, flutua envolto numa **aura azul**) por
+  2,5 s e **sofre dano**: 16 do tiro, mais 3 a cada 0,5 s flutuando e a queda. Acertos seguidos renovam a levitação.
+  - O raio é retransmitido pelo servidor (validado: origem perto do atirador, alcance de 80 m, até 3 disparos por segundo)
+    para quem estiver a até 200 m.
+- **Uso:** arma dos alienígenas (guardas, vagantes, perseguidores) e da bancada da fábrica. Não é vendida nem fabricável
+  por jogadores; só entra na cidade por evento da staff.
+- **Validar no staging:** orientação e posição na mão (o modelo usa +X para o cano e a origem na empunhadura), som
+  (`AUDIO_ITEM_STUNGUN`), força da levitação em ragdoll.
 
 ## 5. Pistas (caça aos jogadores)
 | Pista | Onde | Texto (resumo) |
@@ -86,12 +101,17 @@ consegue anunciar "o soldado #7 morreu" e cada cliente reproduz o mesmo efeito. 
 
 O destino é o mesmo: **sala de interrogatório**, numa instância (*routing bucket*) exclusiva.
 
-- **3 noites** de interrogatório. Cada noite dura `NightMinutes` (padrão 4 min reais), com o relógio do jogador
-  forçado para noite. A cada noite, uma "sessão":
-  - **gota na testa**: som de gota em intervalo, câmera fixa, tela pulsando;
-  - **sala apertada sem dormir**: luz piscando e ruído; o estresse sobe e fome e sede caem mais rápido;
-  - perguntas do interrogador em texto.
-  - Tudo é representado por efeitos, som e texto, sem conteúdo gráfico.
+- **3 noites** de interrogatório. Cada noite dura `NightMinutes` (padrão 4 min reais), com o relógio forçado para noite.
+- **Tela 100% preta o tempo todo. Só áudio.** A única legenda é **"(tortura)"**, durante os atos.
+  - **Transporte:** zumbido do raio da nave ou motor do caminhão, com a respiração abafada sob o saco.
+  - **Ambiente da noite:** "gota" (zumbido baixo, gotas caindo, coração) ou "sala" (zumbido alto, portas de metal batendo
+    e correntes, sem deixar dormir).
+  - **Atos a cada 35–55 s:** porta abrindo e correntes; **braço quebrando** (estalo + grito); **perna quebrando**
+    (dois estalos pesados + gritos); **socos** (baques + gemidos); depois respiração ofegante.
+  - Sons **sintetizados por código** (`tools/torture-audio`, sem gravações de terceiros). Os gritos são as vozes de dor do
+    próprio personagem (`PlayPain`).
+  - O aviso "[E] pagar R$ 100.000 para ser solto" aparece discreto por 10 s no início de cada noite. A tecla E funciona
+    a qualquer momento.
 - **Resgate:** a qualquer momento, o jogador pode **pagar R$ 100.000** (saldo bancário, via ledger:
   `SINK_FEE`, motivo `zancudo.ransom`) para ser liberado. É solto na estrada fora da base, sem lembrar do que viu
   (regra de esquecimento).
@@ -114,7 +134,7 @@ O destino é o mesmo: **sala de interrogatório**, numa instância (*routing buc
 ## 10. Pendências de validação no staging
 - Coordenadas da base, escotilha, pistas, sala de interrogatório e interior do bunker vêm de referências do mapa
   e **precisam ser conferidas no jogo** com `/coords`.
-- Nomes de animações (bilhar, continência), prop da nave e som da sirene: validar no FXServer.
+- Nomes de animações (bilhar, continência), prop da nave, som da sirene e IDs de grito (`PlayPain`): validar no FXServer.
 - Escolher o objeto visível da escotilha e dos panfletos (hoje só existe a área de interação do `ox_target`).
 
 ## 11. Critérios de aceite

@@ -25,8 +25,8 @@ local function spawnProps()
     local b = SPCZ.WeaponBench
     local bh = U.loadModel(b.model)
     if bh then props[#props + 1] = CreateObject(bh, b.coords.x, b.coords.y, b.coords.z - 1.0, false, false, false) end
-    -- Desintegrador Xeno sobre a bancada
-    local w = GetHashKey('WEAPON_RAYCARBINE')
+    -- Pistola Xeno sobre a bancada
+    local w = GetHashKey('WEAPON_XENOPISTOL')
     RequestWeaponAsset(w, 31, 0)
     local timeout = GetGameTimer() + 3000
     while not HasWeaponAssetLoaded(w) and GetGameTimer() < timeout do Wait(0) end
@@ -45,6 +45,7 @@ local function spawn()
             peds[i] = ped
             SetPedRelationshipGroupHash(ped, GetHashKey(a.model == 's_m_m_movalien_01' and 'SPCZ_ALIEN' or 'SPCZ_ARMY'))
             U.giveWeapon(ped, a.weapon)
+            if a.weapon == 'WEAPON_XENOPISTOL' and GetResourceState('spc_xeno') == 'started' then exports.spc_xeno:Track(ped) end
             if a.scenario then
                 TaskStartScenarioInPlace(ped, a.scenario, 0, true)
             elseif a.role == 'wander' then

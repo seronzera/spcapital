@@ -79,14 +79,15 @@ sp-capital-rp/
 | `spc_needs` — fome/sede/estresse no servidor (ciclo 60 s), comida/bebida pelo evento `ox_inventory:usedItem`, dano ao zerar, tremor por estresse | ✅ código + testes |
 | `spc_bank` — 8 agências, caixas (ox_target), saque/depósito via `CASH_VAULT` com desfazimento seguro, limites (caixa R$ 2.000/op e R$ 10.000/dia), PIX pelo telefone com 1% acima de R$ 50.000, extrato | ✅ código + testes |
 | `spc_zancudo` — **Fort Zancudo e Projeto ET**: soldados treinando (flexões, abdominais, corrida, marcha, tiro, hangar), 2 caças em treino, funeral com salvas quando um soldado morre; escotilha escondida → subsolo (interior do bunker) com alienígenas treinando com instrutor humano, jogando bilhar, fabricando armas e vagando; 10 pistas (panfletos na cidade, lousa "PLANEJAMENTO PROS ETs", página, rádio, pegadas) com dicas progressivas; alienígena avista → rádio → sirene nas 2 bases → perseguição 5 estrelas (soldados, caças, alienígenas, nave); captura não letal → saco na cabeça → interrogatório de 3 noites (efeitos, sem gráfico) com resgate de R$ 100.000 pelo ledger ou morte (não permanente) | ✅ servidor + testes; cliente escrito, **coordenadas e animações a validar no boot** |
-| Desintegrador Xeno XR-9 (arma alienígena, modelo do fuzil alienígena do jogo, munição `ammo-plasma`; só NPC) | ✅ sobreposição `data/weapons.lua` do ox_inventory |
+| **Pistola Xeno** (`spc_xeno`): modelo 3D próprio gerado por código (`tools/xeno-pistol` + `tools/cwconvert` com CodeWalker.Core), arma add-on `WEAPON_XENOPISTOL`, raio azul que faz o alvo levitar com aura azul e sofrer dano; usada pelos alienígenas | ✅ binários gerados e validados (recarregados pelo CodeWalker); **no jogo: validar posição na mão e efeitos** |
+| Interrogatório só com áudio (tela preta, legenda única "(tortura)"): braço/perna quebrando, socos, gota, porta, correntes; sons sintetizados (`tools/torture-audio`) | ✅ NUI testada em navegador |
 | Veículos, garagens, combustível, concessionária | ⏳ **próximo** (spec `specs/veiculos.md`) |
 | Hospital, polícia/MDT/prisão, DETRAN, celular | ⏳ especificado, a implementar |
 
 ### Testes (todos passando em 2026-12-22)
 | Suíte | Resultado | Comando (a partir de `sp-capital-rp/`) |
 |-------|-----------|----------------------------------------|
-| Unitários Lua | 70 | `lua5.4 tests/lua/run.lua` |
+| Unitários Lua | 74 | `lua5.4 tests/lua/run.lua` |
 | Integração (Lua real + MariaDB) | 69 | `cd tests/integration && npm ci && npm test` (precisa MariaDB; `DB_HOST/DB_USER/DB_PASSWORD` ou socket) |
 | API (MariaDB + Redis reais) | 16 | `cd services/api && npm ci && npm test` (`REDIS_URL`) |
 | Bot | 10 | `cd apps/discord-bot && npm ci && npm test` |
@@ -103,8 +104,10 @@ sp-capital-rp/
 6. Caixas eletrônicos: servidor confia na posição do caixa informada pelo cliente (limitação documentada em `specs/banco.md`).
 7. Partições do ledger criadas até 2027-03; worker que cria partições mensais ainda não existe.
 8. Comida/bebida e a arma alienígena só existem com a sobreposição do `ox_inventory` instalada (`install-overlays.sh`).
-9. `spc_zancudo`: coordenadas (base, escotilha, pistas, sala), animação do bilhar/continência, prop da nave e som da
-   sirene são aproximações — validar no primeiro boot com `/coords`. A escotilha ainda não tem objeto visível (escolher prop).
+9. `spc_zancudo`: coordenadas (base, escotilha, pistas, sala), animação do bilhar/continência, prop da nave, som da
+   sirene e IDs de grito são aproximações — validar no primeiro boot com `/coords`. A escotilha ainda não tem objeto visível.
+10. `spc_xeno`: posição da pistola na mão, som e força da levitação precisam de ajuste fino no jogo; para regerar o modelo:
+   `sp-capital-rp/tools/xeno-pistol/build.sh` (precisa de .NET 8 e de um clone do CodeWalker).
 
 ## 6. Como montar um servidor de teste local (Windows)
 

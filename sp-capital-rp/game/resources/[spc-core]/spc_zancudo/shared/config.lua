@@ -60,10 +60,6 @@ SPCZ.Config = {
     },
 
     Texts = {
-        Interrogator = {
-            'Quem te mandou aqui?', 'O que você viu lá embaixo?', 'Pra quem você contou?',
-            'Você sabe o que é a unidade X?', 'Quanto vale o seu silêncio?',
-        },
         Sessions = { 'drip', 'room' }, -- gota na testa · sala apertada sem dormir
     },
 }
