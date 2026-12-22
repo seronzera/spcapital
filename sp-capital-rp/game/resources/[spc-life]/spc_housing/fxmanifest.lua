@@ -6,5 +6,5 @@ name 'spc_housing'
 version '1.0.0'
 dependencies { 'spc_core', 'ox_lib', 'ox_target', 'ox_inventory', 'oxmysql' }
 shared_scripts { '@ox_lib/init.lua', 'shared/housing_core.lua' }
-server_scripts { '@oxmysql/lib/MySQL.lua', 'server/main.lua' }
+server_scripts { '@oxmysql/lib/MySQL.lua', '@spc_core/shared/util.lua', 'server/main.lua' }
 client_scripts { 'client/main.lua' }

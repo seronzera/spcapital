@@ -9,6 +9,10 @@ P.CUFF_DIST, P.JAIL_DIST, P.VEHICLE_DIST = 2.0, 3.0, 5.0
 P.FINE_MIN, P.FINE_MAX = 10000, 5000000
 P.MAX_MONTHS = 120
 P.STEP_PCT, P.MAX_STEP_PCT = 25, 50
+-- preso entregue por militares (decisões D1/E3 do dono): sem policial jogador, prisão automática
+P.AUTO_MONTHS = 15
+P.SYSTEM_OFFICER = 'SISTEMA'   -- officer_cid de prisões sem policial jogador
+P.CUSTODY_WAIT_S = 600
 
 -- modificadores que o policial marca (os automáticos são primário e reincidência)
 P.ATTENUANTS = { confession = 'Confissão', collaboration = 'Colaboração com a investigação', lawyer = 'Advogado com acordo homologado' }
@@ -27,14 +31,14 @@ end
 --- Retorna { months, fine, charges = {artigos válidos}, attPct, aggPct } ou nil, erro
 function P.sentence(idx, arts, mods, maxMonths)
     mods = mods or {}
-    local seen, charges, months, fine = {}, {}, 0, 0
+    local seen, charges, months, fixed, fine = {}, {}, 0, 0, 0
     for _, n in ipairs(arts or {}) do
         n = math.tointeger(tonumber(n))
         local a = n and idx[n]
         if a and not seen[n] then
             seen[n] = true
             charges[#charges + 1] = n
-            months = months + (a.months or 0)
+            if a.fixed then fixed = fixed + (a.months or 0) else months = months + (a.months or 0) end
             fine = fine + (a.fineCents or 0)
         end
     end
@@ -47,9 +51,17 @@ function P.sentence(idx, arts, mods, maxMonths)
     att, agg = math.min(att, P.MAX_STEP_PCT), math.min(agg, P.MAX_STEP_PCT)
     local adj = months * (100 - att + agg) // 100
     if months > 0 and adj < 1 then adj = 1 end
-    adj = math.min(adj, maxMonths or P.MAX_MONTHS)
+    adj = math.min(adj + fixed, maxMonths or P.MAX_MONTHS)
     table.sort(charges)
-    return { months = adj, fine = fine, charges = charges, attPct = att, aggPct = agg, rawMonths = months }
+    return { months = adj, fine = fine, charges = charges, attPct = att, aggPct = agg, rawMonths = months + fixed }
+end
+
+--- o que fazer com um preso sob custódia: 'done' (já preso ou solto pela polícia) | 'auto' (15 meses) | 'wait'
+function P.custodyStep(c, now, cops, st)
+    if st.jailed then return 'done' end
+    if not st.handcuffed then return 'done' end
+    if cops == 0 or now >= c.deadline then return 'auto' end
+    return 'wait'
 end
 
 --- multa avulsa: reais inteiros → centavos dentro do limite

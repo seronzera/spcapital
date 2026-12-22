@@ -107,8 +107,8 @@ lib.callback.register('spc_housing:buy', function(src, id, mode)
     local cost = mode == 'owned' and t.price or t.rent
     local untilTs = mode == 'rented' and H.renew(os.time(), nil) or nil
     -- reserva antes de cobrar (dois compradores ao mesmo tempo)
-    local changed = MySQL.update.await('UPDATE properties SET owner_citizenid = ?, mode = ?, rented_until = ? WHERE id = ? AND owner_citizenid IS NULL',
-        { c.citizenid, mode, untilTs and os.date('%Y-%m-%d %H:%M:%S', untilTs) or nil, p.id })
+    local changed = MySQL.update.await(SPC.Util.bindNulls('UPDATE properties SET owner_citizenid = ?, mode = ?, rented_until = ? WHERE id = ? AND owner_citizenid IS NULL',
+        { c.citizenid, mode, untilTs and os.date('%Y-%m-%d %H:%M:%S', untilTs) or nil, p.id }))   -- compra não tem vencimento (nil)
     if changed ~= 1 then return { ok = false, error = 'Esse imóvel não está livre.' } end
     local ok, err = core:Charge(src, cost, mode == 'owned' and 'SINK_SHOP' or 'SINK_RENT', mode == 'owned' and 'housing.buy' or 'housing.rent',
         { type = 'property', id = tostring(p.id) })
@@ -151,7 +151,13 @@ lib.callback.register('spc_housing:sell', function(src, id)
     MySQL.update.await('DELETE FROM property_keys WHERE property_id = ?', { p.id })
     p.owner, p.mode, p.rentedUntil, p.keys = nil, nil, nil, {}
     local value = H.sellBack(p.tier)
-    core:Pay(src, value, 'MINT_NPC_SALE', 'housing.sell', { type = 'property', id = tostring(p.id) })
+    if not core:Pay(src, value, 'MINT_NPC_SALE', 'housing.sell', { type = 'property', id = tostring(p.id) }) then
+        -- sem pagamento não há venda: o imóvel volta para o dono (as chaves precisam ser dadas de novo)
+        MySQL.update.await("UPDATE properties SET owner_citizenid = ?, mode = 'owned' WHERE id = ? AND owner_citizenid IS NULL", { c.citizenid, p.id })
+        p.owner, p.mode = c.citizenid, 'owned'
+        log('sell_failed', { src = src, citizenid = c.citizenid, id = p.id }, 'error')
+        return { ok = false, error = 'Pagamento não concluído. O imóvel continua seu.' }
+    end
     log('sell', { src = src, citizenid = c.citizenid, id = p.id, amount = value })
     return { ok = true, value = value }
 end)

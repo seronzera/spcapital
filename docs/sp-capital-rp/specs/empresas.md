@@ -7,6 +7,7 @@ irregularidade/fechamento automático, lavagem pela fachada, venda de CNPJ, pain
 ## 1. Abertura
 - A proposta continua por ticket no Discord. Aprovada, a **staff** (`orgs.manage`) vai até o local e usa
   `/empresa criar <tipo> <id do dono> <nome>` → a empresa nasce **pendente** com o **ponto da empresa** ali.
+- A conta da empresa é aberta **antes** de cobrar a licença; se o pagamento falhar, ela fica vazia e é reaproveitada.
 - O dono vai ao ponto e paga a **licença** (`SINK_FEE`, `business.license`) → a empresa fica **ativa** e ganha uma
   **conta bancária própria** (`owner_type = business`, número `0003-xxxxxxx`).
 - Limites: no máximo **2 empresas** por pessoa e **1 por tipo**.

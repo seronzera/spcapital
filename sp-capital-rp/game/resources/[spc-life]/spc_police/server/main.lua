@@ -64,8 +64,9 @@ end)
 local function issueFine(target, amount, reason, issuerCid, plate)
     local c = char(target)
     local ok = core:Charge(target, amount, 'SINK_FINE', 'fine.pay', { type = 'fine', id = issuerCid or 'system' })
-    MySQL.insert.await('INSERT INTO fines (citizenid, plate, reason, amount, issuer_cid, paid_at) VALUES (?, ?, ?, ?, ?, IF(?, NOW(), NULL))',
-        { c.citizenid, plate, reason, amount, issuerCid, ok and 1 or 0 })
+    -- placa e autor podem ser nil: sem o bindNulls os valores seguintes trocam de coluna
+    MySQL.insert.await(SPC.Util.bindNulls('INSERT INTO fines (citizenid, plate, reason, amount, issuer_cid, paid_at) VALUES (?, ?, ?, ?, ?, IF(?, NOW(), NULL))',
+        { c.citizenid, plate, reason, amount, issuerCid, ok and 1 or 0 }))
     return ok
 end
 exports('IssueFine', issueFine)
@@ -119,6 +120,43 @@ exports('Release', function(src, msg)
     return true
 end)
 
+--- Condena: calcula a pena, cobra (ou deixa em aberto) a multa, grava a ficha e manda ao presídio.
+--- o = { officerCid, months? (pena exata), reason? }. Devolve a sentença ou nil, erro.
+local function convict(target, arts, mods, o)
+    local c = char(target)
+    -- automáticos: réu primário (sem condenação em 30 dias) e reincidência (mesmo artigo em 7 dias)
+    local clean = {}
+    for k in pairs(P.ATTENUANTS) do clean[k] = type(mods) == 'table' and mods[k] == true or nil end
+    for k in pairs(P.AGGRAVANTS) do clean[k] = type(mods) == 'table' and mods[k] == true or nil end
+    local recent = MySQL.query.await([[SELECT charges, created_at > NOW() - INTERVAL 7 DAY AS week FROM criminal_records
+        WHERE citizenid = ? AND created_at > NOW() - INTERVAL 30 DAY]], { c.citizenid }) or {}
+    clean.primary = #recent == 0
+    local wanted = {}
+    for _, n in ipairs(arts) do wanted[tonumber(n) or -1] = true end
+    for _, r in ipairs(recent) do
+        if tonumber(r.week) == 1 then
+            for _, n in ipairs(json.decode(r.charges) or {}) do if wanted[n] then clean.recidivism = true end end
+        end
+    end
+    local s, err = P.sentence(IDX, arts, clean, CODE.maxMonths)
+    if not s then return nil, err end
+    if o.months then s.months = o.months; clean.exact = true end
+    if o.reason and #o.reason > 0 then clean.reason = o.reason end
+    local paid = s.fine == 0 or core:Charge(target, s.fine, 'SINK_FINE', 'fine.pay', { type = 'sentence', id = c.citizenid })
+    MySQL.insert.await([[INSERT INTO criminal_records (citizenid, charges, modifiers, sentence_months, fine, fine_paid, officer_cid)
+        VALUES (?, ?, ?, ?, ?, ?, ?)]], { c.citizenid, json.encode(s.charges), json.encode(clean), s.months, s.fine, paid and 1 or 0, o.officerCid })
+    local minutes = s.months * (CODE.monthToMinutes or 1)
+    MySQL.update.await('UPDATE characters SET jail_minutes = ? WHERE citizenid = ?', { minutes, c.citizenid })
+    core:SetState(target, 'handcuffed', false)
+    core:SetState(target, 'escortedBy', nil)
+    TriggerClientEvent('spc_police:cuffed', target, false, 0)
+    SetPlayerRoutingBucket(target, 0)
+    sendToJail(target, minutes)
+    notify(target, ('Você foi condenado a %d meses (%d min) e multa de R$ %d%s.'):format(s.months, minutes, s.fine // 100,
+        paid and '' or ' (em aberto)'), 'error')
+    return s
+end
+
 lib.callback.register('spc_police:breath', function(src, target)
     target = tonumber(target)
     if not onDuty(src) or not target or GetPlayerPed(target) == 0 then return nil end
@@ -144,37 +182,105 @@ lib.callback.register('spc_police:jail', function(src, target, arts, mods)
     end
     if not core:GetState(target, 'handcuffed') then return { ok = false, error = 'O preso precisa estar algemado.' } end
     if type(arts) ~= 'table' then return { ok = false } end
-    local c = char(target)
-    -- automáticos: réu primário (sem condenação em 30 dias) e reincidência (mesmo artigo em 7 dias)
-    local clean = {}
-    for k in pairs(P.ATTENUANTS) do clean[k] = type(mods) == 'table' and mods[k] == true or nil end
-    for k in pairs(P.AGGRAVANTS) do clean[k] = type(mods) == 'table' and mods[k] == true or nil end
-    local recent = MySQL.query.await([[SELECT charges, created_at > NOW() - INTERVAL 7 DAY AS week FROM criminal_records
-        WHERE citizenid = ? AND created_at > NOW() - INTERVAL 30 DAY]], { c.citizenid }) or {}
-    clean.primary = #recent == 0
-    local wanted = {}
-    for _, n in ipairs(arts) do wanted[tonumber(n) or -1] = true end
-    for _, r in ipairs(recent) do
-        if tonumber(r.week) == 1 then
-            for _, n in ipairs(json.decode(r.charges) or {}) do if wanted[n] then clean.recidivism = true end end
-        end
-    end
-    local s, err = P.sentence(IDX, arts, clean, CODE.maxMonths)
+    local s, err = convict(target, arts, mods, { officerCid = char(src).citizenid })
     if not s then return { ok = false, error = err == 'no_charges' and 'Escolha ao menos um artigo.' or err } end
-    local paid = s.fine == 0 or core:Charge(target, s.fine, 'SINK_FINE', 'fine.pay', { type = 'sentence', id = c.citizenid })
-    MySQL.insert.await([[INSERT INTO criminal_records (citizenid, charges, modifiers, sentence_months, fine, fine_paid, officer_cid)
-        VALUES (?, ?, ?, ?, ?, ?, ?)]], { c.citizenid, json.encode(s.charges), json.encode(clean), s.months, s.fine, paid and 1 or 0, char(src).citizenid })
-    local minutes = s.months * (CODE.monthToMinutes or 1)
-    MySQL.update.await('UPDATE characters SET jail_minutes = ? WHERE citizenid = ?', { minutes, c.citizenid })
-    core:SetState(target, 'handcuffed', false)
-    core:SetState(target, 'escortedBy', nil)
-    TriggerClientEvent('spc_police:cuffed', target, false, src)
-    sendToJail(target, minutes)
-    notify(target, ('Você foi condenado a %d meses (%d min) e multa de R$ %d%s.'):format(s.months, minutes, s.fine // 100,
-        paid and '' or ' (em aberto)'), 'error')
     log('jail', { src = target, actor = src, charges = s.charges, months = s.months, fine = s.fine, att = s.attPct, agg = s.aggPct })
     return { ok = true, months = s.months, fine = s.fine, att = s.attPct, agg = s.aggPct }
 end)
+
+-- ===== prisão pedida por outro recurso (ex.: spc_zancudo). Spec: specs/policia-mdt.md §6.1 =====
+local custody = {}           -- src → { cid, articles, reason, deadline }
+local function countCops()
+    local n = 0
+    for _, id in ipairs(GetPlayers()) do if onDuty(tonumber(id)) then n = n + 1 end end
+    return n
+end
+
+local function cleanCharges(opts)
+    if type(opts) ~= 'table' or type(opts.articles) ~= 'table' then return nil end
+    local out = {}
+    for _, n in ipairs(opts.articles) do
+        n = math.tointeger(tonumber(n))
+        if n and IDX[n] then out[#out + 1] = n end
+    end
+    return #out > 0 and out or nil
+end
+
+local function clearCustody(src)
+    local c = custody[src]
+    custody[src] = nil
+    if c then DeleteResourceKvp('custody:' .. c.cid) end
+end
+
+--- opts = { articles = {606}, reason = 'texto', months = n? (pena exata, no lugar da soma) }
+local function arrest(src, opts)
+    src = tonumber(src)
+    local c, arts = src and char(src), cleanCharges(opts)
+    if not c or not arts or jailed[src] or core:GetState(src, 'downed') then return false end
+    local months
+    if opts.months ~= nil then
+        months = math.tointeger(tonumber(opts.months))
+        if not months or months < 1 or months > P.MAX_MONTHS then return false end
+    end
+    local reason = tostring(opts.reason or ''):sub(1, 120)
+    local s = convict(src, arts, {}, { officerCid = P.SYSTEM_OFFICER, months = months, reason = reason })
+    if not s then return false end
+    clearCustody(src)
+    log('arrest_external', { src = src, citizenid = c.citizenid, charges = s.charges, months = s.months, fine = s.fine, reason = reason,
+        resource = GetInvokingResource() })
+    return true
+end
+exports('Arrest', arrest)
+exports('CountOnDuty', countCops)
+exports('GetStation', function() return { x = P.STATION.x, y = P.STATION.y, z = P.STATION.z } end)
+
+--- Entrega o preso algemado na delegacia. Com policial jogador em serviço: avisa e espera; sem nenhum (ou se ninguém
+--- atender no prazo): 15 meses na hora. Devolve 'custody', 'jailed' ou false. Nunca deixa o jogador no limbo.
+exports('Deliver', function(src, opts)
+    src = tonumber(src)
+    local c, arts = src and char(src), cleanCharges(opts)
+    if not c or not arts or jailed[src] or custody[src] or core:GetState(src, 'downed') then return false end
+    local reason = tostring(opts.reason or ''):sub(1, 120)
+    if countCops() == 0 then
+        return arrest(src, { articles = arts, reason = reason, months = P.AUTO_MONTHS }) and 'jailed' or false
+    end
+    custody[src] = { cid = c.citizenid, articles = arts, reason = reason, deadline = os.time() + P.CUSTODY_WAIT_S }
+    SetResourceKvp('custody:' .. c.citizenid, json.encode({ articles = arts, reason = reason }))
+    SetPlayerRoutingBucket(src, 0)
+    local st = P.STATION
+    SetEntityCoords(GetPlayerPed(src), st.x, st.y, st.z, false, false, false, false)
+    core:SetState(src, 'escortedBy', nil)
+    core:SetState(src, 'handcuffed', true)
+    TriggerClientEvent('spc_police:cuffed', src, true, 0)
+    notify(src, 'Você foi entregue na delegacia. Aguarde a polícia.', 'warning')
+    for _, id in ipairs(GetPlayers()) do
+        id = tonumber(id)
+        if onDuty(id) then
+            notify(id, ('Preso entregue no Batalhão: %s. Artigos %s. %s'):format(nameOf(c), table.concat(arts, ', '), reason), 'warning')
+        end
+    end
+    log('custody', { src = src, citizenid = c.citizenid, charges = arts, reason = reason })
+    return 'custody'
+end)
+
+function SPCPoliceCustodyTick(now)
+    for src, cu in pairs(custody) do
+        if not char(src) then custody[src] = nil else
+            local step = P.custodyStep(cu, now, countCops(), { jailed = jailed[src] ~= nil, handcuffed = core:GetState(src, 'handcuffed') })
+            if step == 'done' then clearCustody(src)
+            elseif step == 'auto' and not core:GetState(src, 'downed') then
+                if not arrest(src, { articles = cu.articles, reason = cu.reason, months = P.AUTO_MONTHS }) then
+                    -- não pode ficar algemado para sempre: solta e deixa o erro no log
+                    clearCustody(src)
+                    core:SetState(src, 'handcuffed', false)
+                    TriggerClientEvent('spc_police:cuffed', src, false, 0)
+                    log('custody_failed', { src = src, citizenid = cu.cid }, 'error')
+                end
+            end
+        end
+    end
+end
+CreateThread(function() while true do Wait(5000) SPCPoliceCustodyTick(os.time()) end end)
 
 -- trabalho no presídio (reduz a pena)
 lib.callback.register('spc_police:jailWorkStart', function(src)
@@ -246,6 +352,12 @@ AddEventHandler('spc_core:server:characterLoaded', function(src, citizenid)
         Wait(4000)
         local m = tonumber(MySQL.scalar.await('SELECT jail_minutes FROM characters WHERE citizenid = ?', { citizenid })) or 0
         if m > 0 then sendToJail(src, m); notify(src, ('Você ainda tem %d min de pena.'):format(m), 'warning') end
+        -- saiu do jogo esperando a polícia na delegacia: a prisão automática vale ao voltar
+        local cu = json.decode(GetResourceKvpString('custody:' .. citizenid) or 'null')
+        if type(cu) == 'table' and cu.articles then
+            DeleteResourceKvp('custody:' .. citizenid)
+            if m <= 0 then arrest(src, { articles = cu.articles, reason = cu.reason, months = P.AUTO_MONTHS }) end
+        end
         if cuffedLeft[citizenid] then
             cuffedLeft[citizenid] = nil
             log('cuffed_disconnect', { src = src, citizenid = citizenid }, 'warn')
@@ -259,6 +371,7 @@ AddEventHandler('playerDropped', function()
     if c and core:GetState(src, 'handcuffed') then cuffedLeft[c.citizenid] = true; log('cuffed_drop', { src = src, citizenid = c.citizenid }, 'warn') end
     jailed[src] = nil
     jailWork[src] = nil
+    custody[src] = nil   -- o KVP fica: a prisão automática espera a volta
 end)
 
 -- ===== MDT =====

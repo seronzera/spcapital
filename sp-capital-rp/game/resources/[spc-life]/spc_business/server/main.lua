@@ -108,15 +108,21 @@ lib.callback.register('spc_business:activate', function(src, id)
     if b.activating then return { ok = false } end
     b.activating = true
     local fee = B.TYPES[b.type].license
-    local ok, err = core:Charge(src, fee, 'SINK_FEE', 'business.license', ref(b))
-    if not ok then b.activating = nil return { ok = false, error = moneyErr(err) } end
-    local acc = core:CreateAccount('business', b.id, 'business')
-    b.activating = nil
+    -- a conta abre ANTES de cobrar: ninguém paga e fica sem empresa. Se o pagamento falhar, a conta vazia é reaproveitada
+    local acc = b.account or core:CreateAccount('business', b.id, 'business')
     if not acc then
-        log('account_failed', { id = b.id, fee = fee }, 'error')
-        return { ok = false, error = 'Licença paga, mas a conta não abriu. Chame a staff (fica no log).' }
+        b.activating = nil
+        log('account_failed', { id = b.id }, 'error')
+        return { ok = false, error = 'O banco não abriu a conta da empresa. Nada foi cobrado; tente de novo.' }
     end
-    MySQL.update.await("UPDATE businesses SET status = 'active', account_id = ? WHERE id = ?", { acc, b.id })
+    if not b.account then
+        b.account = acc
+        MySQL.update.await('UPDATE businesses SET account_id = ? WHERE id = ?', { acc, b.id })
+    end
+    local ok, err = core:Charge(src, fee, 'SINK_FEE', 'business.license', ref(b))
+    b.activating = nil
+    if not ok then return { ok = false, error = moneyErr(err) } end
+    MySQL.update.await("UPDATE businesses SET status = 'active' WHERE id = ?", { b.id })
     b.status, b.account = 'active', acc
     log('activated', { src = src, id = b.id, fee = fee, account = acc })
     return { ok = true }

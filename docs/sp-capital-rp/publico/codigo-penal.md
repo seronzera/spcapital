@@ -6,6 +6,7 @@
 > Pena máxima aplicada pelo MDT por condenação: **120 meses**. Somas acima disso ou crimes marcados com ⚖️
 > vão a julgamento quando houver juiz em serviço; sem juiz, aplica-se a pena-teto de 120 meses.
 > Multas são pagas ao Governo. "F" = admite fiança (valor da fiança = 2× a multa).
+> 🔒 = pena fixa: não recebe atenuante nem agravante.
 
 ## Regras de aplicação
 
@@ -15,7 +16,9 @@
 3. **Agravantes** (+25% cada, máx. +50%): reincidência (mesmo artigo em 7 dias), crime contra servidor em
    serviço, uso de máscara para esconder identidade durante o crime, crime em zona segura.
 4. A pena só pode ser aplicada com o personagem **presente e algemado** na delegacia.
-5. Desconectar durante abordagem, prisão ou pena: **pena em dobro** aplicada automaticamente no próximo login.
+5. **Entrega por militares:** preso entregue na delegacia sem policial jogador em serviço (ou que ninguém atende em 10 min)
+   é preso automaticamente por **15 meses**, com a multa dos artigos.
+6. Desconectar durante abordagem, prisão ou pena: **pena em dobro** aplicada automaticamente no próximo login.
 
 ## Título I — Crimes contra a pessoa
 
@@ -97,6 +100,7 @@
 | 603 | Invasão de propriedade | 8 | R$ 5.000 | F |
 | 604 | Formação de tumulto | 8 | R$ 5.000 | F |
 | 605 | Invasão de sistema informático (hacking) | 25 | R$ 25.000 | |
+| 606 | Invasão de área militar | 10 | R$ 10.000 | 🔒 |
 
 ## Dados para o sistema
 

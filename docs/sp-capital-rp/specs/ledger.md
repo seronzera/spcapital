@@ -98,7 +98,7 @@ apenas o ledger.
 
 - `ledger_tx (tx_id PK, actor, resource, created_at)` — idempotência, não particionada.
 - `ledger_entries` particionada por mês (`RANGE COLUMNS(created_at)`), PK `(id, created_at)`.
-  Um worker cria a partição do mês seguinte no dia 20 de cada mês.
+  O `spc_core` confere ao ligar e uma vez por dia e cria as que faltarem até 3 meses à frente (`server/partitions.lua`).
 - Consulta de reconciliação: `sp-capital-rp/packages/db/queries/reconcile.sql`.
 
 ## 8. Segurança

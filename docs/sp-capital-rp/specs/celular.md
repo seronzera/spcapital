@@ -30,7 +30,7 @@ Celular próprio, `spc_phone` (ADR-0011). Abre com **K** (ou F1 → Celular), s�
 - O servidor cria a chamada com um canal aleatório entre 100.000 e 2.000.000.000 e só coloca os dois jogadores
   nele (`exports['pma-voice']:setPlayerCall`) quando o destino atende. Toque por até 30 s, depois "não atendeu".
 - Ocupado se o destino já está em chamada. Desliga sozinha se um dos dois sai do jogo, cai ou perde o celular.
-- Anti-escuta: a cada 5 s o servidor confere o `callChannel` de cada jogador; quem estiver num canal que não é o da
+- Anti-escuta: o servidor escuta o pedido de canal (`pma-voice:setPlayerCall`), sem ler state bag; quem pedir um canal que não é o da
   sua chamada volta para 0 e o caso vai para o log (`phone.call_channel_mismatch`, nível `warn`).
 - Grava em `phone_calls`: quem ligou, para quem, se atendeu, duração.
 

@@ -33,15 +33,16 @@ local function setDead(citizenid, dead)
     MySQL.update('UPDATE characters SET is_dead = ? WHERE citizenid = ?', { dead and 1 or 0, citizenid })
 end
 
-local function putDown(src)
+local function putDown(src, reason)
     local p = loaded(src)
-    if not p or downed[src] then return end
+    if not p or downed[src] then return false end
     local now = os.time()
     downed[src] = { at = now, respawnAt = E.respawnAt(now, medicsOnline()) }
     core:SetState(src, 'downed', true)
     core:SetState(src, 'emsRespawnAt', downed[src].respawnAt)
     setDead(p.character.citizenid, true)
-    log('downed', { src = src, citizenid = p.character.citizenid })
+    log('downed', { src = src, citizenid = p.character.citizenid, reason = reason })
+    return true
 end
 
 local function standUp(src, how, spawn)
@@ -55,6 +56,15 @@ local function standUp(src, how, spawn)
 end
 
 RegisterNetEvent('spc_ems:down', function() putDown(source) end)
+
+--- Outro recurso derruba o jogador pelo caminho normal de "caído" (SAMU, espera e hospital valem igual).
+--- Devolve false se não há personagem ou se já estava caído. Spec: specs/hospital-sistema.md §6
+exports('Down', function(src, reason)
+    src = tonumber(src)
+    if not src or not putDown(src, tostring(reason or 'external')) then return false end
+    TriggerClientEvent('spc_ems:forceDown', src)
+    return true
+end)
 
 lib.callback.register('spc_ems:now', function() return os.time() end)
 

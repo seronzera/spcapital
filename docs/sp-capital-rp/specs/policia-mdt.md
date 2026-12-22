@@ -50,6 +50,17 @@ Recurso `spc_police`. Polícia = grupo `pmc`/`pciv`/`prc` **em serviço** (`spc_
   veículo por placa (modelo, dono, situação).
 - Fica para depois: armário/equipamentos com série, mandados, boletins, fiança, despacho de crimes (o alerta COPOM veio com o `spc_crime`).
 
+### 6.1 Prisão pedida por outro recurso (ex.: `spc_zancudo`)
+- `exports.spc_police:Arrest(src, { articles, reason, months? })` → `true/false`. Prende na hora, de qualquer lugar: calcula a pena,
+  cobra a multa (ou deixa em aberto), grava a ficha com `officer_cid = 'SISTEMA'` e leva ao presídio. `months` troca a soma pela pena
+  exata. Recusa (`false`) artigo inexistente, quem já está preso ou caído. Não chamar `IssueFine` junto.
+- `exports.spc_police:Deliver(src, { articles, reason })` → `'custody' | 'jailed' | false`. Entrega o preso algemado no Batalhão:
+  - com policial jogador em serviço: avisa todos e espera; o policial prende pelo menu normal ou solta;
+  - sem nenhum, ou se ninguém atender em 10 min: **15 meses** automáticos (decisões D1 e E3 do dono);
+  - sair do jogo não escapa: os 15 meses valem ao voltar. Se a prisão falhar, o jogador é solto; nunca fica no limbo.
+- `CountOnDuty()` e `GetStation()` (posição do Batalhão).
+- Artigo **606** tem pena fixa (`fixed` no `penal-code.json`): não recebe atenuante nem agravante.
+
 ## 7. Critérios de aceite
 1. Cálculo de pena idêntico ao documento público (testes unitários com o `penal-code.json`).
 2. Cliente não consegue prender/multar sem estar em serviço e próximo do alvo.

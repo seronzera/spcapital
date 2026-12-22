@@ -12,7 +12,8 @@
       "fineCents": 5000000,
       "fineText": "R$ 50.000",
       "bail": false,
-      "trial": true
+      "trial": true,
+      "fixed": false
     },
     {
       "article": 102,
@@ -23,7 +24,8 @@
       "fineCents": 1500000,
       "fineText": "R$ 15.000",
       "bail": true,
-      "trial": false
+      "trial": false,
+      "fixed": false
     },
     {
       "article": 103,
@@ -34,7 +36,8 @@
       "fineCents": 3000000,
       "fineText": "R$ 30.000",
       "bail": false,
-      "trial": false
+      "trial": false,
+      "fixed": false
     },
     {
       "article": 104,
@@ -45,7 +48,8 @@
       "fineCents": 500000,
       "fineText": "R$ 5.000",
       "bail": true,
-      "trial": false
+      "trial": false,
+      "fixed": false
     },
     {
       "article": 105,
@@ -56,7 +60,8 @@
       "fineCents": 4000000,
       "fineText": "R$ 40.000",
       "bail": false,
-      "trial": true
+      "trial": true,
+      "fixed": false
     },
     {
       "article": 106,
@@ -67,7 +72,8 @@
       "fineCents": 200000,
       "fineText": "R$ 2.000",
       "bail": true,
-      "trial": false
+      "trial": false,
+      "fixed": false
     },
     {
       "article": 107,
@@ -78,7 +84,8 @@
       "fineCents": 10000000,
       "fineText": "R$ 100.000",
       "bail": false,
-      "trial": true
+      "trial": true,
+      "fixed": false
     },
     {
       "article": 201,
@@ -89,7 +96,8 @@
       "fineCents": 300000,
       "fineText": "R$ 3.000",
       "bail": true,
-      "trial": false
+      "trial": false,
+      "fixed": false
     },
     {
       "article": 202,
@@ -100,7 +108,8 @@
       "fineCents": 800000,
       "fineText": "R$ 8.000",
       "bail": false,
-      "trial": false
+      "trial": false,
+      "fixed": false
     },
     {
       "article": 203,
@@ -111,7 +120,8 @@
       "fineCents": 2000000,
       "fineText": "R$ 20.000",
       "bail": false,
-      "trial": false
+      "trial": false,
+      "fixed": false
     },
     {
       "article": 204,
@@ -122,7 +132,8 @@
       "fineCents": 1500000,
       "fineText": "R$ 15.000",
       "bail": false,
-      "trial": false
+      "trial": false,
+      "fixed": false
     },
     {
       "article": 205,
@@ -133,7 +144,8 @@
       "fineCents": 4000000,
       "fineText": "R$ 40.000",
       "bail": false,
-      "trial": false
+      "trial": false,
+      "fixed": false
     },
     {
       "article": 206,
@@ -144,7 +156,8 @@
       "fineCents": 8000000,
       "fineText": "R$ 80.000",
       "bail": false,
-      "trial": true
+      "trial": true,
+      "fixed": false
     },
     {
       "article": 207,
@@ -155,7 +168,8 @@
       "fineCents": 1000000,
       "fineText": "R$ 10.000",
       "bail": false,
-      "trial": false
+      "trial": false,
+      "fixed": false
     },
     {
       "article": 208,
@@ -166,7 +180,8 @@
       "fineCents": 800000,
       "fineText": "R$ 8.000",
       "bail": true,
-      "trial": false
+      "trial": false,
+      "fixed": false
     },
     {
       "article": 209,
@@ -177,7 +192,8 @@
       "fineCents": 300000,
       "fineText": "R$ 3.000",
       "bail": true,
-      "trial": false
+      "trial": false,
+      "fixed": false
     },
     {
       "article": 210,
@@ -188,7 +204,8 @@
       "fineCents": 1500000,
       "fineText": "R$ 15.000",
       "bail": true,
-      "trial": false
+      "trial": false,
+      "fixed": false
     },
     {
       "article": 211,
@@ -199,7 +216,8 @@
       "fineCents": 2500000,
       "fineText": "R$ 25.000",
       "bail": false,
-      "trial": false
+      "trial": false,
+      "fixed": false
     },
     {
       "article": 301,
@@ -210,7 +228,8 @@
       "fineCents": 200000,
       "fineText": "R$ 2.000",
       "bail": false,
-      "trial": false
+      "trial": false,
+      "fixed": false
     },
     {
       "article": 302,
@@ -221,7 +240,8 @@
       "fineCents": 3000000,
       "fineText": "R$ 30.000",
       "bail": false,
-      "trial": false
+      "trial": false,
+      "fixed": false
     },
     {
       "article": 303,
@@ -232,7 +252,8 @@
       "fineCents": 5000000,
       "fineText": "R$ 50.000",
       "bail": false,
-      "trial": true
+      "trial": true,
+      "fixed": false
     },
     {
       "article": 304,
@@ -243,7 +264,8 @@
       "fineCents": 300000,
       "fineText": "R$ 3.000",
       "bail": true,
-      "trial": false
+      "trial": false,
+      "fixed": false
     },
     {
       "article": 305,
@@ -254,7 +276,8 @@
       "fineCents": 2000000,
       "fineText": "R$ 20.000",
       "bail": false,
-      "trial": false
+      "trial": false,
+      "fixed": false
     },
     {
       "article": 306,
@@ -265,7 +288,8 @@
       "fineCents": 5000000,
       "fineText": "R$ 50.000",
       "bail": false,
-      "trial": false
+      "trial": false,
+      "fixed": false
     },
     {
       "article": 307,
@@ -276,7 +300,8 @@
       "fineCents": 1000000,
       "fineText": "R$ 10.000",
       "bail": false,
-      "trial": false
+      "trial": false,
+      "fixed": false
     },
     {
       "article": 308,
@@ -287,7 +312,8 @@
       "fineCents": 8000000,
       "fineText": "R$ 80.000",
       "bail": false,
-      "trial": true
+      "trial": true,
+      "fixed": false
     },
     {
       "article": 309,
@@ -298,7 +324,8 @@
       "fineCents": 500000,
       "fineText": "R$ 5.000",
       "bail": true,
-      "trial": false
+      "trial": false,
+      "fixed": false
     },
     {
       "article": 401,
@@ -309,7 +336,8 @@
       "fineCents": 300000,
       "fineText": "R$ 3.000",
       "bail": true,
-      "trial": false
+      "trial": false,
+      "fixed": false
     },
     {
       "article": 402,
@@ -320,7 +348,8 @@
       "fineCents": 500000,
       "fineText": "R$ 5.000",
       "bail": false,
-      "trial": false
+      "trial": false,
+      "fixed": false
     },
     {
       "article": 403,
@@ -331,7 +360,8 @@
       "fineCents": 500000,
       "fineText": "R$ 5.000",
       "bail": false,
-      "trial": false
+      "trial": false,
+      "fixed": false
     },
     {
       "article": 404,
@@ -342,7 +372,8 @@
       "fineCents": 1000000,
       "fineText": "R$ 10.000",
       "bail": false,
-      "trial": false
+      "trial": false,
+      "fixed": false
     },
     {
       "article": 405,
@@ -353,7 +384,8 @@
       "fineCents": 3000000,
       "fineText": "R$ 30.000",
       "bail": false,
-      "trial": false
+      "trial": false,
+      "fixed": false
     },
     {
       "article": 406,
@@ -364,7 +396,8 @@
       "fineCents": 6000000,
       "fineText": "R$ 60.000",
       "bail": false,
-      "trial": true
+      "trial": true,
+      "fixed": false
     },
     {
       "article": 407,
@@ -375,7 +408,8 @@
       "fineCents": 1500000,
       "fineText": "R$ 15.000",
       "bail": true,
-      "trial": false
+      "trial": false,
+      "fixed": false
     },
     {
       "article": 408,
@@ -386,7 +420,8 @@
       "fineCents": 500000,
       "fineText": "R$ 5.000",
       "bail": true,
-      "trial": false
+      "trial": false,
+      "fixed": false
     },
     {
       "article": 409,
@@ -397,7 +432,8 @@
       "fineCents": 3000000,
       "fineText": "50% do valor lavado (mín. R$ 30.000)",
       "bail": false,
-      "trial": true
+      "trial": true,
+      "fixed": false
     },
     {
       "article": 410,
@@ -408,7 +444,8 @@
       "fineCents": 2000000,
       "fineText": "R$ 20.000",
       "bail": false,
-      "trial": false
+      "trial": false,
+      "fixed": false
     },
     {
       "article": 411,
@@ -419,7 +456,8 @@
       "fineCents": 1500000,
       "fineText": "R$ 15.000",
       "bail": false,
-      "trial": false
+      "trial": false,
+      "fixed": false
     },
     {
       "article": 412,
@@ -430,7 +468,8 @@
       "fineCents": 2000000,
       "fineText": "R$ 20.000",
       "bail": false,
-      "trial": false
+      "trial": false,
+      "fixed": false
     },
     {
       "article": 413,
@@ -441,7 +480,8 @@
       "fineCents": 1500000,
       "fineText": "R$ 15.000",
       "bail": false,
-      "trial": false
+      "trial": false,
+      "fixed": false
     },
     {
       "article": 501,
@@ -452,7 +492,8 @@
       "fineCents": 1000000,
       "fineText": "R$ 10.000 + apreensão",
       "bail": true,
-      "trial": false
+      "trial": false,
+      "fixed": false
     },
     {
       "article": 502,
@@ -463,7 +504,8 @@
       "fineCents": 800000,
       "fineText": "R$ 8.000 + suspensão da CNH",
       "bail": true,
-      "trial": false
+      "trial": false,
+      "fixed": false
     },
     {
       "article": 503,
@@ -474,7 +516,8 @@
       "fineCents": 1500000,
       "fineText": "R$ 15.000",
       "bail": false,
-      "trial": false
+      "trial": false,
+      "fixed": false
     },
     {
       "article": 504,
@@ -485,7 +528,8 @@
       "fineCents": 800000,
       "fineText": "R$ 8.000 + apreensão",
       "bail": true,
-      "trial": false
+      "trial": false,
+      "fixed": false
     },
     {
       "article": 601,
@@ -496,7 +540,8 @@
       "fineCents": 150000,
       "fineText": "R$ 1.500",
       "bail": false,
-      "trial": false
+      "trial": false,
+      "fixed": false
     },
     {
       "article": 602,
@@ -507,7 +552,8 @@
       "fineCents": 200000,
       "fineText": "R$ 2.000",
       "bail": true,
-      "trial": false
+      "trial": false,
+      "fixed": false
     },
     {
       "article": 603,
@@ -518,7 +564,8 @@
       "fineCents": 500000,
       "fineText": "R$ 5.000",
       "bail": true,
-      "trial": false
+      "trial": false,
+      "fixed": false
     },
     {
       "article": 604,
@@ -529,7 +576,8 @@
       "fineCents": 500000,
       "fineText": "R$ 5.000",
       "bail": true,
-      "trial": false
+      "trial": false,
+      "fixed": false
     },
     {
       "article": 605,
@@ -540,7 +588,20 @@
       "fineCents": 2500000,
       "fineText": "R$ 25.000",
       "bail": false,
-      "trial": false
+      "trial": false,
+      "fixed": false
+    },
+    {
+      "article": 606,
+      "title": "Título VI — Ordem pública",
+      "crime": "Invasão de área militar",
+      "months": 10,
+      "additive": false,
+      "fineCents": 1000000,
+      "fineText": "R$ 10.000",
+      "bail": false,
+      "trial": false,
+      "fixed": true
     }
   ]
 }

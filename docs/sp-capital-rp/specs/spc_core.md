@@ -72,7 +72,9 @@ sequenceDiagram
 
 Gerados pelo servidor (com até 5 tentativas em caso de colisão de chave única):
 - `citizenid`: `SPC` + 5 caracteres base36 maiúsculos.
-- `cpf`: formato `000.000.000-00` com **dígitos verificadores propositalmente inválidos pela regra real**
+- **CPF mostrado ao jogador = ID da cidade** (`accountId`, decisão do dono): é o que `GetPlayer` devolve e o que sai no RG.
+  A coluna `characters.cpf` abaixo é só um número interno único.
+- `cpf` (coluna): formato `000.000.000-00` com **dígitos verificadores propositalmente inválidos pela regra real**
   (o primeiro DV é deslocado em +1 mod 10). Isso garante que nenhum CPF do jogo coincida com um CPF real
   válido. O jogo valida com a sua própria regra (`Identity.isGameCpf`).
 - `rg`: `00.000.000-0`.

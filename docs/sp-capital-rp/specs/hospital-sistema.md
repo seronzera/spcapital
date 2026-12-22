@@ -55,3 +55,7 @@ se **não houver médico online** (regra de neutralidade: com médico, quem aten
 
 **Critérios de aceite extra:** 3. Respawn cobra uma vez só, mesmo apertando E várias vezes. 4. Reanimação exige
 grupo `ems` em serviço, distância e paciente caído (tudo no servidor).
+
+### Export para outros recursos
+- `exports.spc_ems:Down(src, motivo)` → `true/false`: derruba o jogador pelo caminho normal de caído (SAMU, espera, hospital).
+  `false` se não há personagem carregado ou se já estava caído.

@@ -46,7 +46,8 @@ function Players.snapshot(src)
         staffRole = s.staffRole,
         character = c and {
             id = c.id, citizenid = c.citizenid, firstName = c.firstName, lastName = c.lastName,
-            birthdate = c.birthdate, gender = c.gender, cpf = c.cpf, rg = c.rg, phone = c.phone,
+            birthdate = c.birthdate, gender = c.gender, -- decisão do dono: o CPF mostrado é o ID da cidade (o da whitelist); c.cpf é só um número interno único
+            cpf = tostring(s.accountId), rg = c.rg, phone = c.phone,
             bankAccountId = c.bankAccountId,
         } or nil,
     }

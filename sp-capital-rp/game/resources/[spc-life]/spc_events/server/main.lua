@@ -16,6 +16,9 @@ local function public() return event and { id = event.id, name = event.name, x =
 local function count(t) local n = 0 for _ in pairs(t) do n = n + 1 end return n end
 local function staff(src) return core:HasPermission(src, 'server.announce') end
 
+-- para outros sistemas (ex.: spc_zancudo não captura quem está num evento)
+exports('IsJoined', function(src) return event ~= nil and event.joined[tonumber(src)] ~= nil end)
+
 lib.callback.register('spc_events:current', function() return public() end)
 
 lib.addCommand('participar', { help = 'Entra na lista do evento aberto' }, function(src)
