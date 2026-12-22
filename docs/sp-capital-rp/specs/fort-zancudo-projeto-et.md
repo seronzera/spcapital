@@ -1,6 +1,49 @@
 # Spec: `spc_zancudo` — Fort Zancudo e o Projeto ET
 
-**Status:** APROVADO · **Versão:** 1.1 · **Dono:** Lead Dev + Diretoria (lore) · **Fase:** F2 (conteúdo especial) · **Prioridade:** P1
+**Status:** EM REVISÃO · **Versão:** 2.0 (decisões do dono de 2026-12-22) · **Dono:** Lead Dev + Diretoria (lore) · **Fase:** F2 (conteúdo especial) · **Prioridade:** P1
+
+
+## 0. Decisões do dono (v2.0) — prevalecem sobre o resto deste documento
+
+### 0.1 Entrada na base (superfície)
+- **Visita paga:** NPC no portão principal cobra **R$ 1.000** (ledger) e libera circular pela base por **1 hora** ou até
+  sair da área da base (o que vier primeiro). Depois, precisa pagar de novo.
+- **Invasão sem visita:** soldados da superfície que avistarem o invasor (dentro da área restrita) o **perseguem**
+  (só exército, **sem alienígenas**). Capturado nessa perseguição → **cadeia de 10 meses (10 min) + multa de R$ 10.000**
+  por invasão (sistema de polícia/justiça). **Não há tortura** nesse caso.
+- **Tortura/interrogatório (§7)** só para quem invadiu o **subsolo** (descobriu o segredo dos alienígenas).
+
+### 0.2 Sala do trono (subsolo)
+- Sala com **3 alienígenas LÍDERES** em tronos (coroa e roupa de rei) e vários alienígenas em **reverência**.
+- Se o jogador **sacar uma arma** na sala: **todos os alienígenas** partem para cima dele (e o alarme dispara).
+  Os 3 líderes **ficam sentados no trono** e atacam de lá com a arma dos líderes.
+- Estratégia esperada: atrair os alienígenas para fora e voltar para enfrentar os líderes.
+
+### 0.3 Armas alienígenas
+| Arma | Na mão do alienígena | Na mão do jogador |
+|------|----------------------|-------------------|
+| **Pistola Xeno** (alienígenas comuns) | Joga o alvo longe e tira ~1/5 da vida (5 tiros matam) | Igual (5 tiros matam) |
+| **Pistola Xeno do Líder** (só os 3 líderes) | Mata em 2,5 tiros | **Mata com 1 tiro** (a arma mais forte da cidade) |
+- O jogador **pode pegar as duas** ao matar o dono: a arma cai no chão.
+- **Sem limite de uso.** Usar para matar sem motivo de RP é anti-RP → ban (regulamento). Para reparar abusos, existe o
+  sistema de recuperação de loot no painel de admin (spec própria, em debate entre as sessões).
+
+### 0.4 Resistência dos alienígenas
+| Alvo | Na cabeça | No corpo |
+|------|-----------|----------|
+| Alienígena comum | 2 tiros | ~8 tiros |
+| Líder | 5 tiros | ~20 tiros |
+
+### 0.5 Mantido
+- Aviso discreto do resgate por 10 s a cada noite (desenhado com natives, segurar E por 2 s para confirmar).
+- 3 noites de 4 minutos reais. Resgate R$ 100.000.
+
+### 0.6 Fim das simplificações (compromisso v2)
+Escotilha e panfletos com objeto visível; bilhar com taco e bolas que se movem; várias naves com alienígenas;
+caças com ataques de rasante não letais; soldados com fuzis (captura por vida baixa continua sem matar);
+interrogatório sem NUI no essencial (natives) e áudio com plano B; Pistola Xeno com esqueleto, tamanho real e Gen9;
+os 7 pontos de robustez combinados com o Claude do PC (bucket 40000, morte via `spc_ems:Down`, bloqueios por
+`spc_core:GetState`, anti-abuso, limpeza da perseguição, natives, Gen9).
 
 ## 1. Lore
 O Exército mantém em Fort Zancudo um programa secreto: **criar "super alienígenas" que sirvam aos humanos**.
