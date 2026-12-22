@@ -8,7 +8,7 @@ local room = nil          -- payload da noite atual (nil = fora da sala)
 local phase = nil         -- 'scene' | 'torture'
 local interrogator = nil
 local actRunning = false
-local nuiOk = nil         -- nil = ainda não sei; true/false depois do ping
+local nuiOk = nil         -- nil = página ainda não avisou; true = pronta; false = plano B
 local noticeUntil = 0
 local feedback, feedbackUntil = nil, 0
 
@@ -21,11 +21,12 @@ local function setHud(v) if GetResourceState('spc_hud') == 'started' then export
 ---------------------------------------------------------------------------
 -- Áudio: NUI ou plano B
 ---------------------------------------------------------------------------
-RegisterNUICallback('pong', function(_, cb) nuiOk = true; cb('ok') end)
+-- A página avisa 'ready' (insistindo até responder). Antes disso, nada é enviado à NUI; se ela não ficar
+-- pronta em 20 s desde o início do recurso, o áudio vai pelo plano B (sons nativos).
+RegisterNUICallback('ready', function(_, cb) nuiOk = true; cb(true) end)
+local startedAt = GetGameTimer()
 local function checkNui()
-    if nuiOk ~= nil then return end
-    SendNUIMessage({ t = 'ping' })
-    SetTimeout(3000, function() if nuiOk == nil then nuiOk = false end end)
+    if nuiOk == nil and GetGameTimer() - startedAt > 20000 then nuiOk = false end
 end
 local NATIVE = { -- plano B: sons do próprio jogo (aproximação)
     door = { 'Bed', 'WastedSounds' }, chain = { 'TIMER_STOP', 'HUD_MINI_GAME_SOUNDSET' },
@@ -33,16 +34,17 @@ local NATIVE = { -- plano B: sons do próprio jogo (aproximação)
     punch = { 'Hit_1', 'LONG_PLAYER_SWITCH_SOUNDS' }, heart = { 'TextHit', 'WastedSounds' }, drip = { 'TIMER_STOP', 'HUD_MINI_GAME_SOUNDSET' },
 }
 local function play(s, v, r)
-    if nuiOk == false then
+    checkNui()
+    if nuiOk ~= true then
         local n = NATIVE[s]
         if n then PlaySoundFrontend(-1, n[1], n[2], true) end
     else
         SendNUIMessage({ t = 'play', s = s, v = v or 1.0, r = r or 1.0 })
     end
 end
-local function loop(s, v) if nuiOk ~= false then SendNUIMessage({ t = 'loop', s = s, v = v }) end end
-local function stop(s) SendNUIMessage({ t = 'stop', s = s }) end
-local function stopAll() SendNUIMessage({ t = 'stopAll' }) end
+local function loop(s, v) if nuiOk == true then SendNUIMessage({ t = 'loop', s = s, v = v }) end end
+local function stop(s) if nuiOk == true then SendNUIMessage({ t = 'stop', s = s }) end end
+local function stopAll() if nuiOk == true then SendNUIMessage({ t = 'stopAll' }) end end
 
 local function wait(sec)
     local t = GetGameTimer() + math.floor(sec * 1000)

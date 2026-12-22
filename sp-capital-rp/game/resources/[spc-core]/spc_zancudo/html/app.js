@@ -30,8 +30,6 @@ function stopAll() { Object.keys(loops).forEach(stop); }
 let feedbackTimer;
 window.addEventListener('message', ({ data: m }) => {
   switch (m?.t) {
-    case 'ping': // o cliente confere se a NUI toca áudio; sem resposta, usa o plano B (sons nativos)
-      return fetch(`https://${GetParentResourceName()}/pong`, { method: 'POST', body: '{}' }).catch(() => {});
     case 'play': return play(m.s, m.v, m.r);
     case 'loop': return loop(m.s, m.v);
     case 'stop': return stop(m.s);
@@ -48,3 +46,10 @@ window.addEventListener('message', ({ data: m }) => {
       return;
   }
 });
+
+// Mensagens do Lua enviadas antes de a página carregar se perdem: avisamos "pronta" até o cliente responder.
+(function ready() {
+  fetch(`https://${GetParentResourceName()}/ready`, { method: 'POST', body: '{}' })
+    .then((r) => r.json()).then((ok) => { if (!ok) setTimeout(ready, 1000); })
+    .catch(() => setTimeout(ready, 1000));
+})();

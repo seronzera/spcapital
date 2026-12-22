@@ -4,7 +4,7 @@
 local U, Cfg = SPCZC.U, SPCZ.Config
 local KIND_MODELS = {
     flyer = { 'spc_z_flyer', 'prop_cs_documents_01' },
-    lousa = { 'spc_z_chalkboard', 'prop_cs_whiteboard_01' },
+    lousa = { 'spc_z_chalkboard' },
     pagina = { 'spc_z_page', 'prop_cs_documents_01' },
     radio = { 'prop_radio_01', 'prop_boombox_01' },
     pegadas = { 'spc_z_footprints' },

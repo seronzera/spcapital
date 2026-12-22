@@ -120,7 +120,7 @@ Convenções:
 | T6.1 | Ir até cada pista | Olhar o ponto | Objeto visível (panfleto, lousa, página, rádio, pegadas) e a escotilha no chão; tudo some a mais de 120 m |
 | T7.1 | Descer (R7.1) | Andar pelo subsolo | Alienígenas treinando, fábrica, laboratório com bancadas; minimapa só com pontos dos NPCs do subsolo (líder em dourado) |
 | T7.2 | Mesa de bilhar | Esperar 30 s | Bolas na mesa; a cada 8 s, a tacada move a branca e as outras; quando acaba, a mesa é arrumada de novo |
-| T7.3 | Sala do trono | Olhar | 3 tronos com os líderes sentados, de coroa e capa (só depois do gerador de modelos); 8 alienígenas ajoelhados |
+| T7.3 | Sala do trono | Olhar | 3 tronos `spc_z_throne` (metal escuro, veios verdes que brilham) com os líderes sentados, de coroa `spc_z_crown` e capa `spc_z_cape`; 8 alienígenas ajoelhados; não dá para atravessar o trono (colisão) |
 | T7.4 | Sacar arma na sala (R7.4) | Câmera | Todos atacam; os líderes atiram sem sair do trono |
 | T7.5 | Fugir do subsolo para a superfície em perseguição | Olhar para o céu | 3 naves com 2 alienígenas visíveis em cada uma; luz verde do raio quando a nave fica em cima; 2 caças em rasante sem atirar |
 | T9.1 | Funeral (R9.2) | Ficar na sala do trono | Caixão em frente ao trono do líder morto, luz roxa, legenda "Funeral do líder"; depois luz dourada e legenda da nomeação |
@@ -129,3 +129,9 @@ Convenções:
 | T10.3 | Na sala | Segurar E por 2 s | Barra de progresso azul "Pagando R$ 100.000..."; sem saldo: "Saldo insuficiente" em vermelho |
 | T10.4 | Morte (R10.5) | Câmera | Tela volta, controles livres, sem som preso; aparece a tela de caído do spc_ems |
 | T10.5 | Plano B de áudio | Desligar a NUI (ex.: `nui_devtools` com erro) | Sons nativos do jogo no lugar dos sons sintetizados |
+| T6.2 | Ir até a lousa e o panfleto do centro | Foto de perto (1 m) | Texto legível: "PLANEJAMENTO PROS ETs" com os 5 itens e o desenho de giz; panfleto "ALIENÍGENAS NO FORT ZANCUDO"; nada espelhado nem de cabeça para baixo |
+| T6.3 | Pegadas perto da escotilha | Foto de cima | Trilha de 10 pegadas de 3 dedos indo até a escotilha (se apontar para o lado errado, me diga o heading) |
+| T10.6 | Entrar logo depois de iniciar o recurso | Ser capturado nos primeiros segundos | O áudio da NUI só começa depois de a página avisar "pronta"; antes disso, sons nativos |
+
+Objetos próprios: `tools/zancudo-props/build.sh` gera os 7 modelos Gen9 (ydr 159, ytd 5) + `spc_zancudo_props.ytyp`
+(arquétipos; `DLC_ITYP_REQUEST` no manifesto). A geração é reproduzível (md5 igual em duas execuções). Trono e lousa têm colisão (caixas).

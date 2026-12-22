@@ -9,6 +9,8 @@ shared_scripts { '@ox_lib/init.lua', 'shared/config.lua', 'shared/npcs.lua', 'sh
 server_scripts { '@oxmysql/lib/MySQL.lua', '@spc_core/shared/util.lua', 'shared/zancudo_core.lua', 'server/main.lua', 'server/npcs.lua',
     'server/leaders.lua', 'server/interrogation.lua', 'server/surface.lua', 'server/underground.lua', 'server/loops.lua' }
 ui_page 'html/index.html'
+-- Objetos próprios (tools/zancudo-props): trono, coroa, capa, panfleto, página, lousa e pegadas
+data_file 'DLC_ITYP_REQUEST' 'stream/spc_zancudo_props.ytyp'
 files { 'html/index.html', 'html/app.js', 'html/sounds/*.ogg' }
 client_scripts { 'shared/zancudo_core.lua', 'client/util.lua', 'client/netnpcs.lua', 'client/ambient.lua', 'client/surface.lua',
     'client/underground.lua', 'client/clues.lua', 'client/chase.lua', 'client/interrogation.lua' }

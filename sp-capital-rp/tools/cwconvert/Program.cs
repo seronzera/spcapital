@@ -2,12 +2,14 @@
 // Uso:
 //   ydr  <entrada.ydr.xml> <pasta_dds> <saida.ydr>
 //   ytd  <entrada.ytd.xml> <pasta_dds> <saida.ytd>
-//   info <arquivo.ydr|arquivo.ytd>        (recarrega o binário e mostra o conteúdo)
+//   ytyp <entrada.ytyp.xml> <saida.ytyp>  (arquétipos dos objetos; igual em Gen8 e Gen9)
+//   info <arquivo.ydr|arquivo.ytd|arquivo.ytyp>   (recarrega o binário e mostra o conteúdo)
 // Opção --gen9 (em qualquer posição): grava/lê no formato Enhanced (Gen9: ydr versão 159, ytd versão 5).
 //   Sem ela, o formato é o Legacy (Gen8: ydr 165, ytd 13). O CodeWalker converte os shaders e texturas (EnsureGen9).
 using System;
 using System.IO;
 using System.Linq;
+using System.Xml;
 using CodeWalker.GameFiles;
 
 static class Program
@@ -33,6 +35,15 @@ static class Program
                     File.WriteAllBytes(args[3], ytd.Save());
                     Console.WriteLine($"ytd gravado: {args[3]} ({new FileInfo(args[3]).Length} bytes)");
                     return Info(args[3]);
+                }
+                case "ytyp":
+                {
+                    var doc = new XmlDocument();
+                    doc.LoadXml(File.ReadAllText(args[1]));
+                    var bytes = XmlMeta.GetData(doc, MetaFormat.RSC, "");
+                    File.WriteAllBytes(args[2], bytes);
+                    Console.WriteLine($"ytyp gravado: {args[2]} ({bytes.Length} bytes)");
+                    return Info(args[2]);
                 }
                 case "info":
                     return Info(args[1]);
@@ -69,6 +80,13 @@ static class Program
             Console.WriteLine($"OK ydr: modelos={models.Length} geometrias={geoms} vertices={verts} triangulos={tris}");
             foreach (var s in shaders) Console.WriteLine($"   shader {s.Name} ({s.FileName}) parametros={s.ParametersList?.Count}");
             Console.WriteLine($"   bbox {d.BoundingBoxMin} .. {d.BoundingBoxMax}  raio={d.BoundingSphereRadius}");
+            if (d.Bound is BoundComposite bc)
+            {
+                var kids = bc.Children?.data_items ?? Array.Empty<Bounds>();
+                Console.WriteLine($"   colisao: composta com {kids.Length} parte(s), caixa {bc.BoxMin} .. {bc.BoxMax}");
+                foreach (var k in kids) Console.WriteLine($"   colisao parte {k?.Type} {k?.BoxMin} .. {k?.BoxMax}");
+            }
+            else Console.WriteLine($"   colisao: {(d.Bound == null ? "nenhuma" : d.Bound.Type.ToString())}");
             var bones = d.Skeleton?.Bones?.Items ?? Array.Empty<Bone>();
             Console.WriteLine($"   esqueleto: {bones.Length} ossos");
             foreach (var b in bones) Console.WriteLine($"   osso {b.Index} {b.Name} tag={b.Tag} pai={b.ParentIndex} pos={b.Translation}");
@@ -83,6 +101,16 @@ static class Program
             Console.WriteLine($"OK ytd: texturas={texs.Length}");
             foreach (var t in texs) Console.WriteLine($"   {t.Name} {t.Width}x{t.Height} {t.Format} mips={t.Levels}");
             if (texs.Length == 0) throw new Exception("ytd vazio");
+            return 0;
+        }
+        if (path.EndsWith(".ytyp", StringComparison.OrdinalIgnoreCase))
+        {
+            var ytyp = new YtypFile();
+            ytyp.Load(data);
+            var archs = ytyp.AllArchetypes ?? Array.Empty<Archetype>();
+            Console.WriteLine($"OK ytyp: arquetipos={archs.Length}");
+            foreach (var a in archs) Console.WriteLine($"   {a.Name} lod={a.LodDist} bb={a.BBMin}..{a.BBMax} ytd={a.TextureDict}");
+            if (archs.Length == 0) throw new Exception("ytyp vazio");
             return 0;
         }
         throw new Exception("extensão não suportada");
