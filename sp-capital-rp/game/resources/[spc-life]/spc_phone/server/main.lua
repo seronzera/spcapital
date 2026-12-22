@@ -27,7 +27,7 @@ local function hasPhone(src) return (inv:GetItemCount(src, 'phone') or 0) > 0 en
 local function canUse(src)
     local me = bySrc[src]
     if not me or not hasPhone(src) then return nil end
-    local st = Player(src).state
+    local st = core:GetStates(src)
     if st.downed or st.handcuffed then return nil end
     return me
 end
@@ -40,7 +40,7 @@ local function limited(src, key, seconds)
 end
 local function reachable(number)
     local s = byNumber[number]
-    if s and hasPhone(s) and not Player(s).state.downed then return s end
+    if s and hasPhone(s) and not core:GetState(s, 'downed') then return s end
 end
 
 -- ===== abrir / contatos =====
@@ -194,7 +194,7 @@ CreateThread(function()
                 pcall(function() exports['pma-voice']:setPlayerCall(s, 0) end)
                 log('call_channel_mismatch', { src = s, channel = ch }, 'warn')
             end
-            if c and (not hasPhone(s) or Player(s).state.downed) then endCall(id, 'A ligação caiu.') end
+            if c and (not hasPhone(s) or core:GetState(s, 'downed')) then endCall(id, 'A ligação caiu.') end
         end
     end
 end)
@@ -210,7 +210,7 @@ lib.callback.register('spc_phone:emergency', function(src, code, text)
     local n = 0
     for _, sid in ipairs(GetPlayers()) do
         local s = tonumber(sid)
-        local d = Player(s).state.duty        -- só quem está em serviço (spc_groups)
+        local d = core:GetState(s, 'duty')        -- só quem está em serviço (spc_groups)
         if d and e.groups[d] then
             n = n + 1
             TriggerClientEvent('spc_phone:dispatch', s, { label = e.label, text = text, number = me.number, pos = pos })

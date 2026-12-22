@@ -96,12 +96,25 @@ transfere o **dinheiro inicial** (R$ 5.000) de `MINT_STARTER` com motivo `starte
 | Dado | Quando |
 |------|--------|
 | Posição (lida no servidor com OneSync, nunca enviada pelo cliente) | A cada 5 min (lote) e no `playerDropped` |
-| Status (fome, sede, stress) | A cada 5 min, lido do *state bag* `status` que só o servidor escreve |
+| Status (fome, sede, stress) | A cada 5 min, lido do estado confiável em memória (§4.6), nunca do *state bag* |
 | Tempo de jogo | No `playerDropped` (`accounts.playtime_minutes`) |
 | Dinheiro / itens | Imediato, pelos respectivos sistemas |
 
 O salvamento em lote é **escalonado**: os jogadores são divididos em lotes de 25 com 1 s entre lotes, para
 não concentrar 500 queries num único tick.
+
+### 4.6 Estado confiável (`server/trusted.lua`)
+
+Um cliente adulterado consegue escrever no próprio *state bag* (e no de entidades que controla). O modo estrito do FiveM
+não pode ser ligado porque o `pma-voice` escreve *state bags* no cliente. Por isso:
+
+- **A verdade fica na memória do `spc_core`;** o *state bag* é só cópia para os clientes lerem (HUD, animações, menus).
+- Recurso do servidor **nunca** decide lendo `Player(src).state` / `Entity(e).state`: usa os exports
+  `GetState(src, chave)`, `GetStates(src)`, `SetState(src, chave, valor, replicado?)`,
+  `GetEntityState(entidade, chave)`, `SetEntityState(entidade, chave, valor)`.
+- Chaves de jogador: `duty`, `handcuffed`, `escortedBy`, `jailed`, `downed`, `emsRespawnAt`, `status`, `drunk`, `staffMode`,
+  `jailMinutes`, `carrying`, `carriedBy`, `inTrunk`. De veículo: `keys`, `fuel`, `spc_vid`.
+- Limpeza: jogador 10 s após sair (outros recursos ainda consultam no `playerDropped`); entidade em `entityRemoved`.
 
 ## 5. Permissões
 

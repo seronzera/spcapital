@@ -83,9 +83,9 @@ local function spawnOwned(row, spot, cid)
     SetVehicleColours(veh, tonumber(mods.color1) or 0, tonumber(mods.color2) or 0)
     SetVehicleDoorsLocked(veh, 1)
     local st = Entity(veh).state
-    st:set('keys', { [cid] = true }, true)
-    st:set('fuel', (tonumber(row.fuel) or 100) + 0.0, true)
-    st:set('spc_vid', tonumber(row.id), true)
+    core:SetEntityState(veh, 'keys', { [cid] = true })
+    core:SetEntityState(veh, 'fuel', (tonumber(row.fuel) or 100) + 0.0)
+    core:SetEntityState(veh, 'spc_vid', tonumber(row.id))
     st:set('spc_dmg', { engine = tonumber(row.engine) or 1000, body = tonumber(row.body) or 1000 }, true)
     spawned[tonumber(row.id)] = veh
     return veh
@@ -136,10 +136,9 @@ lib.callback.register('spc_vehicles:impoundTake', function(src, vehId)
 end)
 
 local function saveAndDelete(veh, newState, garage)
-    local st = Entity(veh).state
-    local id = st.spc_vid
+    local id = core:GetEntityState(veh, 'spc_vid')
     if not id then return false end
-    local fuel = math.floor(tonumber(st.fuel) or 100)
+    local fuel = math.floor(tonumber(core:GetEntityState(veh, 'fuel')) or 100)
     local engine = math.max(0, math.floor(GetVehicleEngineHealth(veh)))
     local body = math.max(0, math.floor(GetVehicleBodyHealth(veh)))
     MySQL.update.await('UPDATE vehicles SET state = ?, garage = COALESCE(?, garage), fuel = ?, engine = ?, body = ? WHERE id = ?',
@@ -155,9 +154,9 @@ lib.callback.register('spc_vehicles:store', function(src, netId, garageId)
     if not near(src, g.point, 25.0) then return { ok = false, error = 'Chegue mais perto da garagem.' } end
     local veh = NetworkGetEntityFromNetworkId(tonumber(netId) or 0)
     if veh == 0 or not DoesEntityExist(veh) then return { ok = false, error = 'Veículo não encontrado.' } end
-    local st = Entity(veh).state
-    if not st.spc_vid then return { ok = false, error = 'Esse veículo não é de jogador (não dá para guardar).' } end
-    local owner = MySQL.scalar.await("SELECT owner_id FROM vehicles WHERE id = ? AND owner_type = 'character'", { st.spc_vid })
+    local vid = core:GetEntityState(veh, 'spc_vid')
+    if not vid then return { ok = false, error = 'Esse veículo não é de jogador (não dá para guardar).' } end
+    local owner = MySQL.scalar.await("SELECT owner_id FROM vehicles WHERE id = ? AND owner_type = 'character'", { vid })
     if tonumber(owner) ~= tonumber(p.character.id) then return { ok = false, error = 'Esse veículo não é seu.' } end
     if #(GetEntityCoords(veh) - vector3(g.point.x, g.point.y, g.point.z)) > 30.0 then return { ok = false, error = 'Traga o veículo para perto da garagem.' } end
     for seat = -1, 6 do
@@ -165,7 +164,7 @@ lib.callback.register('spc_vehicles:store', function(src, netId, garageId)
         if ped ~= 0 and ped ~= GetPlayerPed(src) then return { ok = false, error = 'Tem gente dentro do veículo.' } end
     end
     saveAndDelete(veh, 'garage', garageId)
-    log('store', { src = src, id = st.spc_vid, garage = garageId })
+    log('store', { src = src, id = vid, garage = garageId })
     return { ok = true }
 end)
 
@@ -175,9 +174,8 @@ RegisterNetEvent('spc_vehicles:fuel', function(netId, value)
     local veh = NetworkGetEntityFromNetworkId(tonumber(netId) or 0)
     if veh == 0 or not DoesEntityExist(veh) then return end
     if GetPedInVehicleSeat(veh, -1) ~= GetPlayerPed(src) then return end
-    local st = Entity(veh).state
-    local v = V.acceptFuel(st.fuel, value)
-    if v then st:set('fuel', v, true) end
+    local v = V.acceptFuel(core:GetEntityState(veh, 'fuel'), value)
+    if v then core:SetEntityState(veh, 'fuel', v) end
 end)
 
 lib.callback.register('spc_vehicles:refuel', function(src, netId, points)
@@ -188,14 +186,13 @@ lib.callback.register('spc_vehicles:refuel', function(src, netId, points)
     if veh == 0 or not DoesEntityExist(veh) then return { ok = false, error = 'Veículo não encontrado.' } end
     if #(GetEntityCoords(veh) - pos) > D.PUMP_VEHICLE_DIST then return { ok = false, error = 'Encoste o veículo na bomba.' } end
     if GetIsVehicleEngineRunning(veh) then return { ok = false, error = 'Desligue o motor (Z) antes de abastecer.' } end
-    local st = Entity(veh).state
-    local current = st.fuel
+    local current = core:GetEntityState(veh, 'fuel')
     if current == nil then current = 100.0 end   -- veículo sem controle de combustível: já está cheio
     local pts, cost = V.refuel(current, points, D.FUEL_PRICE_PER_POINT)
     if not pts then return { ok = false, error = 'O tanque já está cheio.' } end
     local ok, res = core:Charge(src, cost, 'SINK_FUEL', 'fuel.buy', { type = 'vehicle', id = GetVehicleNumberPlateText(veh) })
     if not ok then return { ok = false, error = moneyError(res) } end
-    st:set('fuel', math.min(100.0, current + pts), true)
+    core:SetEntityState(veh, 'fuel', math.min(100.0, current + pts))
     log('refuel', { src = src, points = pts, cost = cost })
     return { ok = true, points = pts, cost = cost }
 end)
@@ -221,7 +218,7 @@ RegisterCommand('guinchar', function(src)
     if not best then return notify(src, 'Nenhum veículo a até 5 m.', 'error') end
     for seat = -1, 6 do if GetPedInVehicleSeat(best, seat) ~= 0 then return notify(src, 'Tem gente dentro.', 'error') end end
     local plate = GetVehicleNumberPlateText(best)
-    if Entity(best).state.spc_vid then
+    if core:GetEntityState(best, 'spc_vid') then
         saveAndDelete(best, 'impound', nil)
         notify(src, ('Veículo %s levado ao pátio.'):format(plate), 'success')
     else
@@ -255,8 +252,8 @@ AddEventHandler('onResourceStop', function(res)
     if res ~= GetCurrentResourceName() then return end
     for id, veh in pairs(spawned) do
         if DoesEntityExist(veh) then
-            local st = Entity(veh).state
-            MySQL.update.await("UPDATE vehicles SET state = 'garage', fuel = ? WHERE id = ?", { math.floor(tonumber(st.fuel) or 100), id })
+            local okFuel, fuel = pcall(function() return core:GetEntityState(veh, 'fuel') end)
+            MySQL.update.await("UPDATE vehicles SET state = 'garage', fuel = ? WHERE id = ?", { math.floor(okFuel and tonumber(fuel) or 100), id })
             DeleteEntity(veh)
         end
     end
@@ -270,9 +267,8 @@ exports('MyVehicles', function(src)
     local rows = MySQL.query.await([[SELECT id, model, plate, state, garage FROM vehicles
         WHERE owner_type = 'character' AND owner_id = ? ORDER BY id]], { p.character.id }) or {}
     local out = {}
-    for _, e in ipairs(GetAllVehicles()) do
-        local vid = Entity(e).state.spc_vid
-        if vid then out[vid] = GetEntityCoords(e) end
+    for vid, e in pairs(spawned) do
+        if DoesEntityExist(e) then out[vid] = GetEntityCoords(e) end
     end
     local list = {}
     for _, r in ipairs(rows) do

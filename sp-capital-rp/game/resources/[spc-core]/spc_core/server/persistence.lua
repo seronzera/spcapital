@@ -15,7 +15,7 @@ local function saveCharacter(src, session)
     local c = session.character
     if not c then return end
     local pos = currentPosition(src)
-    local status = Player(src).state.status or c.status
+    local status = SPC.Trusted.get(src, 'status') or c.status
     DB.update('UPDATE characters SET position = COALESCE(?, position), status = ?, last_played_at = NOW() WHERE id = ?',
         { pos and json.encode(pos) or nil, json.encode(status or {}), c.id })
 end

@@ -12,7 +12,7 @@ end
 
 lib.callback.register('spc_spawn:options', function(src)
     if not loadedAt[src] then return nil end
-    local st = Player(src).state
+    local st = exports.spc_core:GetStates(src)
     if st.jailed or st.downed or st.handcuffed then return nil end
     local opts = { { id = 'last', label = 'Onde parei' } }
     for _, h in ipairs(homes(src)) do opts[#opts + 1] = { id = 'home:' .. h.id, label = 'Casa — ' .. h.label } end
@@ -22,7 +22,7 @@ lib.callback.register('spc_spawn:options', function(src)
 end)
 
 lib.callback.register('spc_spawn:choose', function(src, choice)
-    local pt, why = S.resolve(choice, homes(src), Player(src).state, loadedAt[src], os.time())
+    local pt, why = S.resolve(choice, homes(src), exports.spc_core:GetStates(src), loadedAt[src], os.time())
     loadedAt[src] = nil   -- uma escolha por entrada
     if pt == false then return { ok = false, error = why } end
     if pt then

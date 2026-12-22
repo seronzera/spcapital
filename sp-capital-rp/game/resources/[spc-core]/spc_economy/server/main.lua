@@ -155,10 +155,10 @@ local function legsTo(from, q, ref)
     return legs
 end
 
-local function reverse(legs)
+local function reverse(legs, txId)
     local out = {}
     for i, l in ipairs(legs) do
-        out[i] = { from = l.to, to = l.from, amount = l.amount, reason = 'shop.refund', ref = l.ref }
+        out[i] = { from = l.to, to = l.from, amount = l.amount, reason = 'shop.refund', ref = { type = 'tx', id = txId } }
     end
     return out
 end
@@ -208,7 +208,8 @@ local function sell(src, shopId, item, qty, method)
 
     if not inv:AddItem(src, item, qty) then
         -- não coube: estorno completo
-        core:Execute({ legs = reverse(legs) }, 'system')
+        local back, err = core:Execute({ legs = reverse(legs, res.txId) }, 'system')
+        if not back then log('refund_failed', { src = src, txId = res.txId, err = err }, 'error') end
         if method == 'cash' then inv:AddItem(src, 'money', q.cash) end
         s.stock = s.stock + qty
         log('delivery_failed', { src = src, item = item, qty = qty, txId = res.txId }, 'warn')

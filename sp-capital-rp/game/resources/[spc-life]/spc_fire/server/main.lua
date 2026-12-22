@@ -8,7 +8,7 @@ local nextId = 0
 
 local function log(action, data, level) pcall(function() exports.spc_logs:Log('fire', action, data, level) end) end
 local function notify(src, msg, kind) TriggerClientEvent('ox_lib:notify', src, { title = 'Bombeiros', description = msg, type = kind or 'inform' }) end
-local function onDuty(src) return Player(src).state.duty == 'fire' end
+local function onDuty(src) return core:GetState(src, 'duty') == 'fire' end
 local function firefighters()
     local list = {}
     for _, id in ipairs(GetPlayers()) do if onDuty(tonumber(id)) then list[#list + 1] = tonumber(id) end end

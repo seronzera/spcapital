@@ -112,7 +112,7 @@ end
 command('staff', function(src)
     if src == 0 or not allowed(src, 'players.read') then return end
     staffMode[src] = not staffMode[src] or nil
-    Player(src).state:set('staffMode', staffMode[src] == true, true)
+    core:SetState(src, 'staffMode', staffMode[src] == true)
     log(staffMode[src] and 'staff_mode_on' or 'staff_mode_off', { src = src })
     notify(src, staffMode[src] and 'Modo staff ATIVADO.' or 'Modo staff desativado.', 'inform')
     if not staffMode[src] then TriggerClientEvent('spc_admin:client:setNoclip', src, false) end
@@ -306,7 +306,7 @@ lib.callback.register('spc_admin:panel', function(src)
         local s = tonumber(sid)
         local p = core:GetPlayer(s)
         list[#list + 1] = { id = s, name = GetPlayerName(s), char = p and p.character and (p.character.firstName .. ' ' .. p.character.lastName) or nil,
-            ping = GetPlayerPing(s), staff = staffMode[s] == true, frozen = frozen[s] == true, downed = Player(s).state.downed == true }
+            ping = GetPlayerPing(s), staff = staffMode[s] == true, frozen = frozen[s] == true, downed = core:GetState(s, 'downed') == true }
     end
     table.sort(list, function(a, b) return a.id < b.id end)
     local perms = {}

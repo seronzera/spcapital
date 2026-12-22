@@ -62,8 +62,8 @@ local function spawnVehicle(model, spot, plate, cid)
     SetVehicleNumberPlateText(veh, plate)
     SetVehicleDoorsLocked(veh, 1)
     Entity(veh).state:set('rental', true, true)
-    Entity(veh).state:set('keys', { [cid] = true }, true)   -- acesso ao carro (spc_vehicles: liga, tranca)
-    Entity(veh).state:set('fuel', 100.0, true)               -- tanque cheio; consumo pelo spc_vehicles
+    core:SetEntityState(veh, 'keys', { [cid] = true })   -- acesso ao carro (spc_vehicles: liga, tranca)
+    core:SetEntityState(veh, 'fuel', 100.0)               -- tanque cheio; consumo pelo spc_vehicles
     return veh
 end
 

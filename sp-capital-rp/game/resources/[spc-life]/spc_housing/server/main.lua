@@ -190,7 +190,7 @@ end)
 lib.callback.register('spc_housing:breach', function(src, id)
     local c = char(src); local p = props[tonumber(id) or 0]
     if not c or not p or not p.owner or not atDoor(src, p) or inside[src] then return { ok = false } end
-    local duty = Player(src).state.duty
+    local duty = core:GetState(src, 'duty')
     local grade = (core:GetGroups(src) or {})[duty]
     if (duty ~= 'pmc' and duty ~= 'pciv') or (tonumber(grade) or 0) < 2 then return { ok = false, error = 'Só polícia em serviço (cargo 2+).' } end
     log('breach', { src = src, citizenid = c.citizenid, name = c.firstName .. ' ' .. c.lastName, id = p.id }, 'warn')

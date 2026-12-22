@@ -23,6 +23,7 @@ server_scripts {
     'server/db.lua',
     'server/log.lua',
     'server/players.lua',
+    'server/trusted.lua',
     'server/permissions.lua',
     'server/ledger.lua',
     'server/connection.lua',

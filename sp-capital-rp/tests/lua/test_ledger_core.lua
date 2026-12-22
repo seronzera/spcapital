@@ -39,6 +39,35 @@ describe('LedgerCore.validate', function()
     end)
 end)
 
+describe('LedgerCore: espécie e estorno', function()
+    local ref = { type = 'tx', id = ('0'):rep(26) }
+    local function v(from, to, reason, r)
+        local ok, e = L.validate({ legs = { { from = { system = from }, to = to, amount = 100, reason = reason, ref = r } } }, cfg)
+        return ok and 'ok' or e
+    end
+    it('espécie pode virar gasto; qualquer outro sistema → sistema é recusado', function()
+        eq(v('CASH_VAULT', { system = 'SINK_SHOP' }, 'shop.purchase'), 'ok')
+        eq(v('MINT_EVENT', { system = 'CASH_VAULT' }, 'a.b'), 'invalid_account')
+        eq(v('CASH_VAULT', { system = 'MINT_EVENT' }, 'a.b'), 'invalid_account')
+        eq(v('MINT_EVENT', { system = 'SINK_SHOP' }, 'a.b'), 'invalid_account')
+        eq(v('SINK_SHOP', { system = 'SINK_FEE' }, 'a.refund', ref), 'invalid_account')
+    end)
+    it('dinheiro só sai de SINK_* como estorno com a transação original', function()
+        eq(v('SINK_SHOP', { system = 'CASH_VAULT' }, 'shop.refund', ref), 'ok')
+        eq(v('SINK_SHOP', { id = 1 }, 'shop.refund', ref), 'ok')
+        eq(v('SINK_SHOP', { id = 1 }, 'shop.refund'), 'invalid_refund')
+        eq(v('SINK_SHOP', { id = 1 }, 'shop.refund', { type = 'shop', id = '1' }), 'invalid_refund')
+        eq(v('SINK_SHOP', { id = 1 }, 'shop.gift', ref), 'invalid_refund')
+    end)
+    it('estorno conta como gasto negativo e agrupa por original', function()
+        local tx = { legs = {
+            { from = { system = 'SINK_SHOP' }, to = { id = 1 }, amount = 30, reason = 'shop.refund', ref = ref },
+            { from = { system = 'SINK_SHOP' }, to = { id = 2 }, amount = 20, reason = 'shop.refund', ref = ref } } }
+        local m, s = L.flows(tx, cfg); eq(m, 0); eq(s, -50)
+        local r = L.refunds(tx, cfg); eq(#r, 1); eq(r[1].amount, 50); eq(r[1].system, 'SINK_SHOP')
+    end)
+end)
+
 describe('LedgerCore.accountIds', function()
     it('ids únicos em ordem crescente (ordem de bloqueio)', function()
         local ids = L.accountIds({ legs = { leg({ id = 9 }, { id = 3 }, 1), leg({ id = 3 }, { system = 'SINK_TAX' }, 1) } })

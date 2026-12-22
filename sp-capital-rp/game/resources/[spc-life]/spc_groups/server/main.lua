@@ -16,7 +16,7 @@ local function setDuty(src, group)
     else
         duty[src] = nil
     end
-    Player(src).state:set('duty', group, true)
+    core:SetState(src, 'duty', group)
 end
 
 AddEventHandler('spc_core:server:characterLoaded', function(src, citizenid)

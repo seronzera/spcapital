@@ -20,6 +20,13 @@ auditável, que permite medir exatamente quanto dinheiro foi **criado** (*mint*)
 - **Movimento**: `from → to`, `amount` (centavos, inteiro > 0), `reason`, `ref` opcional. Gera 2 lançamentos
   (débito negativo e crédito positivo) em `ledger_entries`.
 
+Movimento entre duas contas de sistema é proibido, com duas exceções:
+- `CASH_VAULT → SINK_*`: espécie gasta ou perdida.
+- `SINK_* → CASH_VAULT`: estorno de compra em espécie.
+
+**Estorno** é todo movimento que sai de um `SINK_*` (para espécie ou conta real). Exige `ref = { type = 'tx', id = <tx original> }`
+e motivo `<área>.refund`; senão, `invalid_refund`. Nas métricas conta como *sink* negativo.
+
 Lista de contas de sistema válida fica na config (`Config.SystemAccounts`); qualquer outra é recusada.
 
 ## 3. Invariantes
@@ -29,13 +36,15 @@ Lista de contas de sistema válida fica na config (`Config.SystemAccounts`); qua
 3. Contas bancárias nunca ficam negativas (exceto `kind = 'government'` se `Config.GovernmentCanGoNegative`).
 4. Conta `frozen = 1` não pode ser debitada (pode receber).
 5. O mesmo `tx_id` nunca é aplicado duas vezes (tabela `ledger_tx` com PK).
+6. A soma dos estornos de uma transação, por conta `SINK_*`, nunca passa do que ela pagou àquela conta (`refund_exceeds`).
+   A linha original em `ledger_tx` é bloqueada (`FOR UPDATE`) para dois estornos simultâneos não passarem juntos.
 
 ## 4. Algoritmo
 
 ```
 execute(tx):
   validar formato (puro): legs 1..10, amount inteiro 1..10^12, reason ~ ^[a-z_]+\.[a-z_]+$,
-                          from != to, contas de sistema conhecidas, ao menos uma conta real no movimento
+                          from != to, contas de sistema conhecidas, sistema → sistema só nas exceções do §2
   START TRANSACTION
     INSERT IGNORE INTO ledger_tx(tx_id, actor, resource) → se 0 linhas: COMMIT e retornar 'duplicate' (sucesso idempotente)
     SELECT id, balance, frozen, kind FROM bank_accounts WHERE id IN (...) ORDER BY id FOR UPDATE
@@ -66,7 +75,7 @@ execute(tx):
 (`GetInvokingResource()`) é gravado em `ledger_tx.resource` — permite auditar qual script emitiu dinheiro.
 
 Códigos de erro: `invalid_tx`, `invalid_amount`, `invalid_reason`, `invalid_account`, `same_account`,
-`account_not_found`, `account_frozen`, `insufficient_funds`, `player_not_loaded`, `db_error`.
+`account_not_found`, `account_frozen`, `insufficient_funds`, `invalid_refund`, `refund_exceeds`, `player_not_loaded`, `db_error`.
 
 ## 6. Dinheiro em espécie
 
@@ -78,9 +87,9 @@ Espécie é o item `money` do `ox_inventory`. Saque e depósito (caixa eletrôni
 - **Depósito:** remove o item **e então** ledger (`CASH_VAULT` → conta, `cash.deposit`). Se o ledger falhar,
   devolve o item.
 
-Espécie que some do jogo (perdida no respawn, apreendida) **não** gera lançamento — o ledger não move de conta de
-sistema para conta de sistema; a perda vai para o log (`ems/cash_lost`, etc.). Por isso `CASH_VAULT` pode ficar
-maior que a espécie existente.
+Espécie que sai do jogo gera lançamento `CASH_VAULT → SINK_*`: compra em loja (`shop.purchase`), grampo (`crime.lockpick`) e
+perda no respawn (`ems.cash_lost`). Assim o saldo de `CASH_VAULT` é a espécie em circulação
+(`packages/db/queries/cash_in_circulation.sql`). Espécie criada por `/daritem` não passa pelo ledger e aparece como diferença.
 
 A implementação de saque/depósito pertence ao recurso do banco (`spc_bank`, spec futura); o core fornece
 apenas o ledger.

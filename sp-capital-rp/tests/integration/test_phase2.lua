@@ -44,13 +44,13 @@ it('ciclo do servidor decai fome e sede', function()
 end)
 
 it('modo staff pausa o decaimento', function()
-    Fake.states[41].staffMode = true
+    exports.spc_core:SetState(41, 'staffMode', true)
     SPCNeeds.tickPlayer(41); eq(Fake.states[41].status.hunger, 100)
-    Fake.states[41].staffMode = nil
+    exports.spc_core:SetState(41, 'staffMode', nil)
 end)
 
 it('beber água (evento do ox_inventory) aplica o efeito do servidor', function()
-    Fake.states[40].status = { hunger = 50, thirst = 20, stress = 30 }
+    exports.spc_core:SetState(40, 'status', { hunger = 50, thirst = 20, stress = 30 })
     Fake.emit('ox_inventory:usedItem', 0, 40, 'water', 3)
     eq(Fake.states[40].status.thirst, 55)
     Fake.emit('ox_inventory:usedItem', 0, 40, 'lockpick', 4)
@@ -58,7 +58,7 @@ it('beber água (evento do ox_inventory) aplica o efeito do servidor', function(
 end)
 
 it('fome zerada causa dano no cliente', function()
-    Fake.states[40].status = { hunger = 0, thirst = 50 }
+    exports.spc_core:SetState(40, 'status', { hunger = 0, thirst = 50 })
     local before = #Fake.clientEvents
     SPCNeeds.tickPlayer(40)
     local found = false
@@ -68,8 +68,32 @@ it('fome zerada causa dano no cliente', function()
     truthy(found, 'evento de dano')
 end)
 
+it('state bag forjado pelo cliente é ignorado: fome, serviço e salvamento', function()
+    exports.spc_core:SetState(40, 'status', { hunger = 10, thirst = 11, stress = 0 })
+    Fake.states[40].status = { hunger = 100, thirst = 100, stress = 0 }
+    Fake.states[40].duty = 'pmc'
+    eq(Fake.exportsTable.GetStatus(40).hunger, 10)
+    eq(exports.spc_core:GetState(40, 'duty'), nil)
+    SPC.saveCharacter(40, SPC.Players.get(40))
+    eq(DB.int(json.decode(DB.scalar('SELECT status FROM characters WHERE citizenid = ?', { cid40 })).hunger), 10)
+end)
+
+it('compra em espécie e estorno: aceita até o valor original, recusa acima', function()
+    local function cash(from, to, amount, reason, ref)
+        return SPC.Ledger.execute({ legs = { { from = { system = from }, to = { system = to }, amount = amount, reason = reason, ref = ref } } }, 'teste')
+    end
+    local ok, buy = cash('CASH_VAULT', 'SINK_SHOP', 1000, 'shop.purchase'); truthy(ok, tostring(buy))
+    local ref = { type = 'tx', id = buy.txId }
+    truthy(cash('SINK_SHOP', 'CASH_VAULT', 600, 'shop.refund', ref))
+    local ok2, err = cash('SINK_SHOP', 'CASH_VAULT', 401, 'shop.refund', ref); eq(ok2, false); eq(err, 'refund_exceeds')
+    truthy(cash('SINK_SHOP', 'CASH_VAULT', 400, 'shop.refund', ref))
+    ok2, err = cash('SINK_SHOP', 'CASH_VAULT', 1, 'shop.refund', ref); eq(ok2, false); eq(err, 'refund_exceeds')
+    ok2, err = cash('SINK_FEE', 'CASH_VAULT', 1, 'shop.refund', ref); eq(ok2, false); eq(err, 'refund_exceeds', 'outra conta SINK')
+    ok2, err = cash('SINK_SHOP', 'CASH_VAULT', 1, 'shop.refund', { type = 'tx', id = ('0'):rep(26) }); eq(ok2, false); eq(err, 'refund_exceeds')
+end)
+
 it('status de necessidades persiste no salvamento do core', function()
-    Fake.states[40].status = { hunger = 42, thirst = 43, stress = 1 }
+    exports.spc_core:SetState(40, 'status', { hunger = 42, thirst = 43, stress = 1 })
     SPC.saveCharacter(40, SPC.Players.get(40))
     local st = json.decode(DB.scalar('SELECT status FROM characters WHERE citizenid = ?', { cid40 }))
     eq(st.hunger, 42)

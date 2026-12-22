@@ -124,9 +124,9 @@ sp-capital-rp/
 ### Testes (todos passando em 2026-12-22)
 | Suíte | Resultado | Comando (a partir de `sp-capital-rp/`) |
 |-------|-----------|----------------------------------------|
-| Unitários Lua | 247 | `lua5.4 tests/lua/run.lua` |
-| Integração (Lua real + MariaDB) | 69 | `cd tests/integration && npm ci && npm test` (precisa MariaDB; `DB_HOST/DB_USER/DB_PASSWORD` ou socket) |
-| API (MariaDB + Redis reais) | 24 | `cd services/api && npm ci && npm test` (`REDIS_URL`) |
+| Unitários Lua | 250 | `lua5.4 tests/lua/run.lua` |
+| Integração (Lua real + MariaDB) | 71 | `cd tests/integration && npm ci && npm test` (precisa MariaDB; `DB_HOST/DB_USER/DB_PASSWORD` ou socket) |
+| API (MariaDB + Redis reais) | 25 | `cd services/api && npm ci && npm test` (`REDIS_URL`) |
 | Bot | 37 | `cd apps/discord-bot && npm ci && npm test` |
 | Protocolo da ponte | 7 | `node 'game/resources/[spc-core]/spc_bridge/protocol.test.js'` (não usar `node --test` com o caminho: `[spc-core]` vira glob) |
 

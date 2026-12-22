@@ -20,7 +20,7 @@ local function brl(r) local s = tostring(r):reverse():gsub('(%d%d%d)', '%1.'):re
 
 local function copsOnDuty()
     local n = 0
-    for _, id in ipairs(GetPlayers()) do if POLICE[Player(tonumber(id)).state.duty] then n = n + 1 end end
+    for _, id in ipairs(GetPlayers()) do if POLICE[core:GetState(tonumber(id), 'duty') or ''] then n = n + 1 end end
     return n
 end
 
@@ -30,7 +30,7 @@ local function dispatch(p, code, text, approx)
     local sent = 0
     for _, id in ipairs(GetPlayers()) do
         local s = tonumber(id)
-        if POLICE[Player(s).state.duty] then
+        if POLICE[core:GetState(s, 'duty') or ''] then
             TriggerClientEvent('spc_crime:dispatch', s, { x = at.x, y = at.y, z = at.z }, code, text)
             sent = sent + 1
         end
@@ -208,9 +208,14 @@ lib.callback.register('spc_crime:buyLockpick', function(src)
     if (inv:GetItemCount(src, 'money') or 0) < C.LOCKPICK_PRICE then return { ok = false, error = ('Custa %s em dinheiro vivo.'):format(brl(C.LOCKPICK_PRICE)) } end
     if not inv:CanCarryItem(src, 'lockpick', 1) then return { ok = false, error = 'Mochila cheia.' } end
     if not inv:RemoveItem(src, 'money', C.LOCKPICK_PRICE) then return { ok = false } end
+    local ok, res = core:Execute({ legs = { { from = { system = 'CASH_VAULT' }, to = { system = 'SINK_SHOP' }, amount = C.LOCKPICK_PRICE * 100,
+        reason = 'crime.lockpick', ref = { type = 'character', id = c.citizenid } } } }, 'char:' .. c.citizenid)
+    if not ok then
+        inv:AddItem(src, 'money', C.LOCKPICK_PRICE)
+        return { ok = false, error = 'Pagamento não concluído.' }
+    end
     inv:AddItem(src, 'lockpick', 1)
-    -- a espécie saiu do jogo para um NPC: registrada no log (o ledger não move entre contas de sistema)
-    log('lockpick_buy', { src = src, citizenid = c.citizenid, amount = C.LOCKPICK_PRICE })
+    log('lockpick_buy', { src = src, citizenid = c.citizenid, amount = C.LOCKPICK_PRICE, txId = res.txId })
     return { ok = true }
 end)
 

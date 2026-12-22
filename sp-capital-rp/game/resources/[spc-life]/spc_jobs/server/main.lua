@@ -78,8 +78,8 @@ lib.callback.register('spc_jobs:vehicle', function(src, spot)
     SetEntityOrphanMode(veh, 2)
     SetVehicleNumberPlateText(veh, ('TRAB%04d'):format(src % 10000))
     local st = Entity(veh).state
-    st:set('keys', { [w.cid] = true }, true)
-    st:set('fuel', 100.0, true)
+    core:SetEntityState(veh, 'keys', { [w.cid] = true })
+    core:SetEntityState(veh, 'fuel', 100.0)
     st:set('jobVehicle', w.job, true)
     w.veh = veh
     log('vehicle', { src = src, job = w.job })

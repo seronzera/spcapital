@@ -20,6 +20,13 @@ local function validAccount(acc, cfg)
     return type(acc.system) == 'string' and cfg.SystemAccounts[acc.system] ~= nil
 end
 
+local function kindOf(acc, cfg) return acc.system and cfg.SystemAccounts[acc.system] or nil end
+
+-- Estorno (dinheiro voltando de um SINK_*): precisa apontar a transação original e usar o motivo `<área>.refund`.
+local function validRefund(leg)
+    return type(leg.ref) == 'table' and leg.ref.type == 'tx' and SPC.Util.isUlid(leg.ref.id) and leg.reason:match('%.refund$') ~= nil
+end
+
 --- Valida o formato de uma transação. Retorna true ou false, código de erro.
 function LedgerCore.validate(tx, cfg)
     if type(tx) ~= 'table' or type(tx.legs) ~= 'table' then return false, 'invalid_tx' end
@@ -36,7 +43,13 @@ function LedgerCore.validate(tx, cfg)
         end
         if not validAccount(leg.from, cfg) or not validAccount(leg.to, cfg) then return false, 'invalid_account' end
         if accountKey(leg.from) == accountKey(leg.to) then return false, 'same_account' end
-        if leg.from.system and leg.to.system then return false, 'invalid_account' end
+        -- sistema → sistema: só espécie gasta (CASH_VAULT → SINK_*) e o estorno dela (SINK_* → CASH_VAULT)
+        if leg.from.system and leg.to.system
+            and not (leg.from.system == 'CASH_VAULT' and kindOf(leg.to, cfg) == 'sink')
+            and not (kindOf(leg.from, cfg) == 'sink' and leg.to.system == 'CASH_VAULT') then
+            return false, 'invalid_account'
+        end
+        if kindOf(leg.from, cfg) == 'sink' and not validRefund(leg) then return false, 'invalid_refund' end
         if leg.ref ~= nil and (type(leg.ref) ~= 'table' or type(leg.ref.type) ~= 'string') then
             return false, 'invalid_tx'
         end
@@ -107,12 +120,30 @@ function LedgerCore.plan(tx, accounts, cfg)
     return { balances = changed, entries = entries }
 end
 
---- Soma de mint/sink da transação, para métricas (centavos, positivos).
+--- Estornos da transação agrupados: lista de { txId, system, amount } (um por original + conta SINK_*).
+function LedgerCore.refunds(tx, cfg)
+    local out, byKey = {}, {}
+    for _, leg in ipairs(tx.legs) do
+        if kindOf(leg.from, cfg) == 'sink' then
+            local key = leg.ref.id .. leg.from.system
+            if not byKey[key] then
+                byKey[key] = { txId = leg.ref.id, system = leg.from.system, amount = 0 }
+                out[#out + 1] = byKey[key]
+            end
+            byKey[key].amount = byKey[key].amount + leg.amount
+        end
+    end
+    return out
+end
+
+--- Soma de mint/sink da transação, para métricas (centavos). Estorno conta como negativo.
 function LedgerCore.flows(tx, cfg)
     local mint, sink = 0, 0
     for _, leg in ipairs(tx.legs) do
         if leg.from.system and cfg.SystemAccounts[leg.from.system] == 'mint' then mint = mint + leg.amount end
         if leg.to.system and cfg.SystemAccounts[leg.to.system] == 'sink' then sink = sink + leg.amount end
+        if kindOf(leg.from, cfg) == 'sink' then sink = sink - leg.amount end
+        if kindOf(leg.to, cfg) == 'mint' then mint = mint - leg.amount end
     end
     return mint, sink
 end

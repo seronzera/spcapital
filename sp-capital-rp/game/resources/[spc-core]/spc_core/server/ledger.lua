@@ -22,6 +22,18 @@ function Ledger.executeWith(query, tx, actor, resource)
         return { txId = txId, duplicate = true }
     end
 
+    -- estorno: a soma de tudo que já voltou não pode passar do que a transação original pagou.
+    -- FOR UPDATE na original serializa dois estornos simultâneos da mesma compra.
+    for _, r in ipairs(LedgerCore.refunds(tx, cfg)) do
+        query('SELECT tx_id FROM ledger_tx WHERE tx_id = ? FOR UPDATE', { r.txId })
+        local o = query([[SELECT COALESCE(SUM(amount), 0) AS paid, DATE_FORMAT(MIN(created_at), '%Y-%m-%d %H:%i:%s') AS since
+            FROM ledger_entries WHERE tx_id = ? AND system_account = ? AND amount > 0]], { r.txId, r.system })[1]
+        local paid = DB.int(o and o.paid) or 0
+        local back = paid > 0 and query([[SELECT COALESCE(-SUM(amount), 0) AS back FROM ledger_entries
+            WHERE system_account = ? AND created_at >= ? AND ref_type = 'tx' AND ref_id = ? AND amount < 0]], { r.system, o.since, r.txId })[1]
+        if r.amount + (DB.int(back and back.back) or 0) > paid then return nil, 'refund_exceeds' end
+    end
+
     local ids = LedgerCore.accountIds(tx)
     local accounts = {}
     if #ids > 0 then

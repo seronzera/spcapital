@@ -116,9 +116,9 @@ function Characters.select(session, citizenid)
     local state = Player(session.source).state
     state:set('citizenid', character.citizenid, true)
     state:set('name', character.firstName .. ' ' .. character.lastName, true)
-    state:set('status', character.status, true)
+    SPC.Trusted.set(session.source, 'status', character.status)
     state:set('gender', character.gender, true)
-    state:set('jailMinutes', character.jailMinutes, false)
+    SPC.Trusted.set(session.source, 'jailMinutes', character.jailMinutes, false)
     state:set('loaded', true, true)
 
     local pos = decode(row.position) or Config.DefaultSpawn

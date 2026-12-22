@@ -15,7 +15,7 @@ RegisterNetEvent('spc_vehicles:lock', function(netId)
     lastLock[src] = now
     local veh = NetworkGetEntityFromNetworkId(tonumber(netId) or 0)
     if veh == 0 or not DoesEntityExist(veh) or GetEntityType(veh) ~= 2 then return end
-    local keys = Entity(veh).state.keys
+    local keys = core:GetEntityState(veh, 'keys')
     if not V.isOwned(keys) or not V.hasAccess(keys, citizenOf(src)) then
         TriggerClientEvent('ox_lib:notify', src, { description = 'Você não tem a chave deste veículo.', type = 'error' })
         return

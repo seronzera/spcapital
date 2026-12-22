@@ -20,7 +20,7 @@ end
 
 -- médico = grupo ems EM SERVIÇO (spec grupos-servico.md §2)
 local function isMedic(src)
-    return Player(src).state.duty == 'ems'
+    return core:GetState(src, 'duty') == 'ems'
 end
 
 local function medicsOnline()
@@ -38,9 +38,8 @@ local function putDown(src)
     if not p or downed[src] then return end
     local now = os.time()
     downed[src] = { at = now, respawnAt = E.respawnAt(now, medicsOnline()) }
-    local st = Player(src).state
-    st:set('downed', true, true)
-    st:set('emsRespawnAt', downed[src].respawnAt, true)
+    core:SetState(src, 'downed', true)
+    core:SetState(src, 'emsRespawnAt', downed[src].respawnAt)
     setDead(p.character.citizenid, true)
     log('downed', { src = src, citizenid = p.character.citizenid })
 end
@@ -48,10 +47,9 @@ end
 local function standUp(src, how, spawn)
     local p = loaded(src)
     downed[src] = nil
-    local st = Player(src).state
-    st:set('downed', false, true)
-    st:set('emsRespawnAt', nil, true)
-    st:set('injuries', nil, true)
+    core:SetState(src, 'downed', false)
+    core:SetState(src, 'emsRespawnAt', nil)
+    Player(src).state:set('injuries', nil, true)
     if p then setDead(p.character.citizenid, false) end
     TriggerClientEvent('spc_ems:revived', src, how, spawn)
 end
@@ -93,8 +91,9 @@ RegisterNetEvent('spc_ems:respawn', function()
     end
     local lost = E.cashLoss(inv:GetItemCount(src, 'money') or 0)
     if lost > 0 and inv:RemoveItem(src, 'money', lost) then
-        -- o ledger não move entre contas de sistema: a espécie perdida fica registrada no log (CASH_VAULT continua com o saldo)
-        log('cash_lost', { src = src, citizenid = cid, amount = lost })
+        local okLost, res = core:Execute({ legs = { { from = { system = 'CASH_VAULT' }, to = { system = 'SINK_FEE' }, amount = lost * 100,
+            reason = 'ems.cash_lost', ref = { type = 'character', id = cid } } } }, 'char:' .. cid)
+        log('cash_lost', { src = src, citizenid = cid, amount = lost, txId = okLost and res.txId or nil, err = not okLost and res or nil }, not okLost and 'error' or nil)
     end
     local ok = core:Charge(src, E.RESPAWN_FEE, 'SINK_FEE', 'ems.respawn', { type = 'character', id = cid })
     if not ok then log('debt', { src = src, citizenid = cid, amount = E.RESPAWN_FEE, reason = 'ems.respawn' }, 'warn') end
@@ -114,12 +113,14 @@ RegisterNetEvent('spc_ems:callSamu', function()
     if lastCall[src] and now - lastCall[src] < 60 then return notify(src, 'Você já chamou o SAMU. Aguarde.', 'error') end
     lastCall[src] = now
     local c = GetEntityCoords(GetPlayerPed(src))
+    local p = loaded(src)
+    local patient = p and (p.character.firstName .. ' ' .. p.character.lastName) or 'Paciente'
     local n = 0
     for _, id in ipairs(GetPlayers()) do
         id = tonumber(id)
         if isMedic(id) then
             n = n + 1
-            TriggerClientEvent('spc_ems:samuCall', id, { x = c.x, y = c.y, z = c.z }, Player(src).state.name or 'Paciente')
+            TriggerClientEvent('spc_ems:samuCall', id, { x = c.x, y = c.y, z = c.z }, patient)
         end
     end
     notify(src, n > 0 and 'SAMU chamado. Aguarde socorro.' or 'Nenhum médico em serviço agora.', n > 0 and 'success' or 'error')

@@ -23,7 +23,9 @@ RegisterCommand('do', function(src, args) if src > 0 then broadcast(src, 'do', t
 AddEventHandler('playerDropped', function() last[source] = nil end)
 
 -- ===== carregar no ombro e porta-malas (specs/vida-basica.md §3b) =====
-local function st(src) return Player(src).state end
+local core = exports.spc_core
+local function st(src) return core:GetStates(src) end
+local function put(src, key, value) core:SetState(src, key, value) end
 local function ped(src) return GetPlayerPed(src) end
 local function near(a, b, d) return ped(a) ~= 0 and ped(b) ~= 0 and #(GetEntityCoords(ped(a)) - GetEntityCoords(ped(b))) <= d end
 local function notify(src, msg, kind) TriggerClientEvent('ox_lib:notify', src, { title = 'Interação', description = msg, type = kind or 'inform' }) end
@@ -31,8 +33,8 @@ local function ilog(action, data) pcall(function() exports.spc_logs:Log('interac
 
 local function release(carrier)
     local t = st(carrier).carrying
-    st(carrier):set('carrying', nil, true)
-    if t then st(t):set('carriedBy', nil, true) end
+    put(carrier, 'carrying', nil)
+    if t then put(t, 'carriedBy', nil) end
     return t
 end
 
@@ -46,8 +48,8 @@ lib.callback.register('spc_interact:carry', function(src, target)
         if not ok or not yes then return { ok = false, error = 'A pessoa não aceitou.' } end
         if not near(src, target, I.CARRY_DIST + 1.5) or not I.carryCheck(st(src), st(target)) then return { ok = false } end
     end
-    st(src):set('carrying', target, true)
-    st(target):set('carriedBy', src, true)
+    put(src, 'carrying', target)
+    put(target, 'carriedBy', src)
     ilog('carry', { src = src, target = target, consent = mode == 'ask' })
     return { ok = true }
 end)
@@ -80,7 +82,7 @@ lib.callback.register('spc_interact:toTrunk', function(src, netId)
         if st(tonumber(id)).inTrunk == tonumber(netId) then return { ok = false, error = 'O porta-malas já está ocupado.' } end
     end
     release(src)
-    st(t):set('inTrunk', tonumber(netId), true)
+    put(t, 'inTrunk', tonumber(netId))
     ilog('trunk_in', { src = src, target = t, netId = netId })
     return { ok = true }
 end)
@@ -92,7 +94,7 @@ lib.callback.register('spc_interact:fromTrunk', function(src, netId)
     local n = 0
     for _, id in ipairs(GetPlayers()) do
         local s = tonumber(id)
-        if st(s).inTrunk == tonumber(netId) then st(s):set('inTrunk', nil, true) n = n + 1 ilog('trunk_out', { src = src, target = s }) end
+        if st(s).inTrunk == tonumber(netId) then put(s, 'inTrunk', nil) n = n + 1 ilog('trunk_out', { src = src, target = s }) end
     end
     return { ok = n > 0, error = n == 0 and 'Não tem ninguém no porta-malas.' or nil }
 end)
@@ -104,7 +106,7 @@ RegisterNetEvent('spc_interact:leaveTrunk', function()
     local veh = NetworkGetEntityFromNetworkId(s.inTrunk)
     local locked = veh ~= 0 and DoesEntityExist(veh) and GetVehicleDoorLockStatus(veh) == 2
     if not I.canLeaveTrunk(s, locked) then return notify(src, locked and 'O porta-malas está trancado.' or 'Você não consegue sair.', 'error') end
-    s:set('inTrunk', nil, true)
+    put(src, 'inTrunk', nil)
 end)
 
 -- carro sumiu: solta quem estava dentro
@@ -116,7 +118,7 @@ CreateThread(function()
             local n = st(s).inTrunk
             if n then
                 local veh = NetworkGetEntityFromNetworkId(n)
-                if veh == 0 or not DoesEntityExist(veh) then st(s):set('inTrunk', nil, true) end
+                if veh == 0 or not DoesEntityExist(veh) then put(s, 'inTrunk', nil) end
             end
         end
     end
@@ -126,5 +128,5 @@ AddEventHandler('playerDropped', function()
     local src = source
     if st(src).carrying then release(src) end
     local by = st(src).carriedBy
-    if by then st(by):set('carrying', nil, true) end
+    if by then put(by, 'carrying', nil) end
 end)

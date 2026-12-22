@@ -9,7 +9,7 @@ local cuffedLeft = {}        -- citizenid → true (saiu algemado)
 local function log(action, data, level) pcall(function() exports.spc_logs:Log('police', action, data, level) end) end
 local function notify(src, msg, kind) TriggerClientEvent('ox_lib:notify', src, { title = 'Polícia', description = msg, type = kind or 'inform' }) end
 local function char(src) local p = core:GetPlayer(src) return p and p.character end
-local function onDuty(src) return P.isPolice(Player(src).state.duty) end
+local function onDuty(src) return P.isPolice(core:GetState(src, 'duty')) end
 local function dist(a, b) return #(GetEntityCoords(GetPlayerPed(a)) - GetEntityCoords(GetPlayerPed(b))) end
 local function valid(src, target, maxDist)
     target = tonumber(target)
@@ -24,10 +24,9 @@ local function nameOf(c) return c.firstName .. ' ' .. c.lastName end
 RegisterNetEvent('spc_police:cuff', function(target)
     local src = source
     target = valid(src, target, P.CUFF_DIST); if not target then return end
-    local st = Player(target).state
-    local now = not st.handcuffed
-    st:set('handcuffed', now, true)
-    if not now then st:set('escortedBy', nil, true) end
+    local now = not core:GetState(target, 'handcuffed')
+    core:SetState(target, 'handcuffed', now)
+    if not now then core:SetState(target, 'escortedBy', nil) end
     TriggerClientEvent('spc_police:cuffed', target, now, src)
     log(now and 'cuff' or 'uncuff', { src = target, actor = src })
 end)
@@ -35,16 +34,15 @@ end)
 RegisterNetEvent('spc_police:escort', function(target)
     local src = source
     target = valid(src, target, P.CUFF_DIST); if not target then return end
-    local st = Player(target).state
-    if not st.handcuffed then return notify(src, 'Algeme primeiro.', 'error') end
-    if st.escortedBy then st:set('escortedBy', nil, true) else st:set('escortedBy', src, true) end
+    if not core:GetState(target, 'handcuffed') then return notify(src, 'Algeme primeiro.', 'error') end
+    core:SetState(target, 'escortedBy', not core:GetState(target, 'escortedBy') and src or nil)
 end)
 
 RegisterNetEvent('spc_police:seat', function(target, netId, out)
     local src = source
     target = valid(src, target, out and 8.0 or P.VEHICLE_DIST); if not target then return end
-    if not Player(target).state.handcuffed then return notify(src, 'Algeme primeiro.', 'error') end
-    Player(target).state:set('escortedBy', nil, true)
+    if not core:GetState(target, 'handcuffed') then return notify(src, 'Algeme primeiro.', 'error') end
+    core:SetState(target, 'escortedBy', nil)
     if out then return TriggerClientEvent('spc_police:unseat', target) end
     local veh = NetworkGetEntityFromNetworkId(tonumber(netId) or 0)
     if veh == 0 or not DoesEntityExist(veh) or #(GetEntityCoords(veh) - GetEntityCoords(GetPlayerPed(src))) > 8.0 then
@@ -56,7 +54,7 @@ end)
 RegisterNetEvent('spc_police:search', function(target)
     local src = source
     target = valid(src, target, P.CUFF_DIST); if not target then return end
-    local st = Player(target).state
+    local st = core:GetStates(target)
     if not st.handcuffed and not st.downed then return notify(src, 'Só dá para revistar alguém algemado ou caído.', 'error') end
     log('search', { src = target, actor = src })
     exports.ox_inventory:forceOpenInventory(src, 'player', target)
@@ -93,7 +91,7 @@ local function sendToJail(src, minutes)
     local saved = c0 and json.decode(GetResourceKvpString('jailwork:' .. c0.citizenid) or 'null')
     jailWork[src] = (type(saved) == 'table' and saved.original) and { original = saved.original, reduced = saved.reduced or 0 } or { original = minutes, reduced = 0 }
     if c0 then SetResourceKvp('jailwork:' .. c0.citizenid, json.encode(jailWork[src])) end
-    Player(src).state:set('jailed', true, true)
+    core:SetState(src, 'jailed', true)
     local y = P.PRISON.yard
     SetEntityCoords(GetPlayerPed(src), y.x, y.y, y.z, false, false, false, false)
     TriggerClientEvent('spc_police:jailed', src, minutes)
@@ -102,7 +100,7 @@ end
 local function release(src, msg)
     jailed[src] = nil
     jailWork[src] = nil
-    Player(src).state:set('jailed', nil, true)
+    core:SetState(src, 'jailed', nil)
     local c = char(src)
     if c then DeleteResourceKvp('jailwork:' .. c.citizenid) end
     if c then MySQL.update('UPDATE characters SET jail_minutes = 0 WHERE citizenid = ?', { c.citizenid }) end
@@ -144,7 +142,7 @@ lib.callback.register('spc_police:jail', function(src, target, arts, mods)
     if #(GetEntityCoords(GetPlayerPed(src)) - vector3(P.STATION.x, P.STATION.y, P.STATION.z)) > P.STATION_RADIUS then
         return { ok = false, error = 'Leve o preso até o Batalhão.' }
     end
-    if not Player(target).state.handcuffed then return { ok = false, error = 'O preso precisa estar algemado.' } end
+    if not core:GetState(target, 'handcuffed') then return { ok = false, error = 'O preso precisa estar algemado.' } end
     if type(arts) ~= 'table' then return { ok = false } end
     local c = char(target)
     -- automáticos: réu primário (sem condenação em 30 dias) e reincidência (mesmo artigo em 7 dias)
@@ -168,8 +166,8 @@ lib.callback.register('spc_police:jail', function(src, target, arts, mods)
         VALUES (?, ?, ?, ?, ?, ?, ?)]], { c.citizenid, json.encode(s.charges), json.encode(clean), s.months, s.fine, paid and 1 or 0, char(src).citizenid })
     local minutes = s.months * (CODE.monthToMinutes or 1)
     MySQL.update.await('UPDATE characters SET jail_minutes = ? WHERE citizenid = ?', { minutes, c.citizenid })
-    Player(target).state:set('handcuffed', false, true)
-    Player(target).state:set('escortedBy', nil, true)
+    core:SetState(target, 'handcuffed', false)
+    core:SetState(target, 'escortedBy', nil)
     TriggerClientEvent('spc_police:cuffed', target, false, src)
     sendToJail(target, minutes)
     notify(target, ('Você foi condenado a %d meses (%d min) e multa de R$ %d%s.'):format(s.months, minutes, s.fine // 100,
@@ -258,7 +256,7 @@ end)
 AddEventHandler('playerDropped', function()
     local src = source
     local c = char(src)
-    if c and Player(src).state.handcuffed then cuffedLeft[c.citizenid] = true; log('cuffed_drop', { src = src, citizenid = c.citizenid }, 'warn') end
+    if c and core:GetState(src, 'handcuffed') then cuffedLeft[c.citizenid] = true; log('cuffed_drop', { src = src, citizenid = c.citizenid }, 'warn') end
     jailed[src] = nil
     jailWork[src] = nil
 end)

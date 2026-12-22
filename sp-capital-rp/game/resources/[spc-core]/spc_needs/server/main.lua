@@ -6,11 +6,11 @@ local WARN_EVERY = 5 -- ciclos
 local tick = 0
 
 local function setStatus(src, status)
-    Player(src).state:set('status', status, true)
+    core:SetState(src, 'status', status)
 end
 
 local function getStatus(src)
-    return N.normalize(Player(src).state.status)
+    return N.normalize(core:GetState(src, 'status'))
 end
 
 local function loaded(src)
@@ -19,20 +19,20 @@ local function loaded(src)
 end
 
 AddEventHandler('spc_core:server:characterLoaded', function(src)
-    setStatus(src, N.normalize(Player(src).state.status))
+    setStatus(src, N.normalize(core:GetState(src, 'status')))
 end)
 
 local function factorFor(src)
-    local state = Player(src).state
+    local state = core:GetStates(src)
     if state.staffMode then return 0 end
-    if (state.jailMinutes or 0) > 0 then return 0.5 end
+    if state.jailed then return 0.5 end
     if state.downed then return 0 end -- caído (spc_ems)
     return 1
 end
 
 function SPCNeeds.tickPlayer(src)
-    local st = Player(src).state
-    if (st.drunk or 0) > 0 then st:set('drunk', N.sober(st.drunk, TICK_MS / 60000), true) end
+    local drunk = core:GetState(src, 'drunk') or 0
+    if drunk > 0 then core:SetState(src, 'drunk', N.sober(drunk, TICK_MS / 60000)) end
     local s = N.decay(getStatus(src), TICK_MS / 60000, factorFor(src))
     setStatus(src, s)
     local dmg = N.starveDamage(s)
@@ -58,13 +58,13 @@ AddEventHandler('ox_inventory:usedItem', function(playerId, itemName)
     if not loaded(playerId) then return end
     local s = N.applyItem(getStatus(playerId), itemName)
     if s then setStatus(playerId, s) end
-    local d = N.drink(Player(playerId).state.drunk, itemName)
-    if d then Player(playerId).state:set('drunk', d, true) end
+    local d = N.drink(core:GetState(playerId, 'drunk'), itemName)
+    if d then core:SetState(playerId, 'drunk', d) end
 end)
 
 exports('GetStatus', function(src) return getStatus(src) end)
-exports('GetDrunk', function(src) return Player(src).state.drunk or 0 end)
-exports('Breath', function(src) return N.breath(Player(src).state.drunk or 0) end)
+exports('GetDrunk', function(src) return core:GetState(src, 'drunk') or 0 end)
+exports('Breath', function(src) return N.breath(core:GetState(src, 'drunk') or 0) end)
 
 exports('AddStress', function(src, amount, reason)
     if type(amount) ~= 'number' or not loaded(src) then return false end

@@ -34,17 +34,17 @@
 **Pronto quando:** não sobrar nada pela metade e o código estiver no GitHub.
 
 ### Fase 1B — Segurança e dinheiro (antes dos testes; achado na conversa com o outro chat, 2026-12-22)
-- [ ] **Trapaceiro pode virar policial ou médico, se soltar das algemas ou zerar a fome.** O servidor lê de volta state bags que o cliente
+- [x] **Trapaceiro pode virar policial ou médico, se soltar das algemas ou zerar a fome.** O servidor lê de volta state bags que o cliente
       consegue alterar (`sv_stateBagStrictMode` está desligado por causa do pma-voice, que escreve state bags no cliente).
       Correção: a verdade fica em memória no servidor; o state bag só é escrito para os clientes verem
   - `duty`: polícia, hospital, bombeiros, justiça, crime, celular, imóveis → usar `spc_groups:GetDuty`
   - `handcuffed`, `downed`, `jailed`: polícia, celular, eventos, spawn, admin → exports de `spc_police`/`spc_ems`
   - `status`, `drunk`, `staffMode`, `jailMinutes`: `spc_core/persistence.lua` e `spc_needs`
   - Conferir também os state bags de veículo (`fuel`, `spc_vid`)
-- [ ] **Compra em loja com dinheiro vivo falha sempre** (visto no código, falta confirmar no jogo): `spc_economy` lança
+- [x] **Compra em loja com dinheiro vivo falha sempre** (visto no código, falta confirmar no jogo): `spc_economy` lança
       `CASH_VAULT` → `SINK_SHOP`, que o ledger recusa. O dinheiro é devolvido e a compra não sai. Mesma correção do item abaixo;
       o estorno (`SINK_SHOP` → `CASH_VAULT`) também precisa ser aceito
-- [ ] **Dinheiro vivo que sai sem lançamento:** lockpick e espécie perdida ao morrer. O ledger hoje recusa conta de sistema →
+- [x] **Dinheiro vivo que sai sem lançamento:** lockpick e espécie perdida ao morrer. O ledger hoje recusa conta de sistema →
       conta de sistema; liberar **só** `CASH_VAULT` → `SINK_*`, com teste e spec, e lançar os dois casos
   - **Regra combinada com o outro chat:** permitido `CASH_VAULT` → `SINK_*`; permitido `SINK_*` → `CASH_VAULT` só como estorno,
     com `ref` da transação original; qualquer outro sistema → sistema continua proibido
@@ -55,8 +55,8 @@
   - Corrida: devolver a inscrição como estorno de `SINK_FEE` (hoje sai de `MINT_EVENT` e infla os dois lados)
   - Relatórios: tirar `CASH_VAULT` do `mint_sink_daily.sql` e criar `cash_in_circulation.sql`
   - Mudar junto: `test_ledger_core.lua` e `specs/ledger.md` (§2, §3 e §6)
-- [ ] Regerar `packages/shared/permissions.json` (faltam 4 permissões) e corrigir a contagem de testes no `ESTADO-ATUAL.md`
-- [ ] Testes de integração (53) e da API (24) com o banco ligado, antes do push
+- [x] Regerar `packages/shared/permissions.json` (faltam 4 permissões) e corrigir a contagem de testes no `ESTADO-ATUAL.md`
+- [x] Testes de integração (53) e da API (24) com o banco ligado, antes do push
 
 ### Fase 2 — Testar no jogo (uma rodada por vez; conserta antes de passar para a próxima)
 - [ ] Rodada 1 — Entrar: criar personagem, HUD, TAB, comer/beber, F9, emotes
@@ -99,7 +99,7 @@ Veio do GitHub (zip conferido em 2026-12-22). Spec aprovada: `specs/fort-zancudo
 
 **A. Juntar o código (Fase 1)** — os dois recursos entram **desligados** (sem `ensure`)
 - [ ] Resolver conflitos: `ESTADO-ATUAL.md` (3) e `tests/lua/run.lua` (1); os outros arquivos juntam sozinhos
-- [ ] Renomear a migração `0004_zancudo.sql` → `0015_zancudo.sql` (já temos uma 0004)
+- [x] Renomear a migração `0004_zancudo.sql` → `0015_zancudo.sql` (já temos uma 0004)
 - [ ] Atualizar o `GUIA-COMPLETO.md`, que não conhece os sistemas feitos no PC
 - [ ] Rodar todos os testes dos dois lados
 

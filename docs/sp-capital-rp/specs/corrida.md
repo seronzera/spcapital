@@ -23,6 +23,7 @@ arrancada e campeonato ficam para a v2.
 - Inscrição **R$ 500** por pessoa. Quem escolhe a pista abre a **sala**; outros entram pelo mesmo menu. A sala fecha
   **60 s** depois de aberta (ou ao chegar a **8** pessoas). Com menos de 2, é cancelada (ninguém pagou nada).
 - A inscrição é cobrada **na largada** (`SINK_FEE`, `race.entry`); quem não tiver saldo fica de fora.
+- Corrida cancelada por falta de pilotos devolve a inscrição como estorno de `SINK_FEE` (`race.refund`).
 - Prêmio (pago pelo sistema, `MINT_EVENT`, `race.prize`), sobre o total das inscrições:
   2 pilotos → 1º leva 70% · 3 ou mais → 1º 50%, 2º 25%, 3º 10%. O resto some (sink) — a corrida tira dinheiro da economia.
 

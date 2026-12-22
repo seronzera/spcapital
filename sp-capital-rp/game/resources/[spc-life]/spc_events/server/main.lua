@@ -9,7 +9,7 @@ local function audit(src, action, target, after) pcall(function() exports.spc_ad
 local function notify(src, msg, kind) TriggerClientEvent('ox_lib:notify', src, { title = 'Evento', description = msg, type = kind or 'inform', duration = 8000 }) end
 local function char(src) local p = core:GetPlayer(src) return p and p.character end
 local function stateOf(src)
-    local st = Player(src).state
+    local st = core:GetStates(src)
     return { jailed = st.jailed, cuffed = st.handcuffed, downed = st.downed }
 end
 local function public() return event and { id = event.id, name = event.name, x = event.x, y = event.y, z = event.z } or nil end

@@ -133,15 +133,17 @@ local function startRace(r)
         end
         local paid = {}
         for _, src in ipairs(list) do
-            local ok, err = core:Charge(src, R.ENTRY_FEE, 'SINK_FEE', 'race.entry', { type = 'race', id = tostring(r.id) })
-            if ok then paid[#paid + 1] = src else
+            local ok, res = core:Charge(src, R.ENTRY_FEE, 'SINK_FEE', 'race.entry', { type = 'race', id = tostring(r.id) })
+            if ok then paid[#paid + 1] = { src = src, txId = res.txId } else
                 r.players[src] = nil playerRace[src] = nil
-                notify(src, 'Inscrição não paga: ' .. moneyErr(err), 'error')
+                notify(src, 'Inscrição não paga: ' .. moneyErr(res), 'error')
             end
         end
         if #paid < R.MIN_PLAYERS then
-            for _, src in ipairs(paid) do
-                core:Pay(src, R.ENTRY_FEE, 'MINT_EVENT', 'race.refund', { type = 'race', id = tostring(r.id) })
+            for _, e in ipairs(paid) do
+                local src = e.src
+                local ok, err = core:Pay(src, R.ENTRY_FEE, 'SINK_FEE', 'race.refund', { type = 'tx', id = e.txId })
+                if not ok then log('refund_failed', { id = r.id, src = src, txId = e.txId, err = err }, 'error') end
                 r.players[src] = nil playerRace[src] = nil
                 notify(src, 'Corrida cancelada: faltaram pilotos. Inscrição devolvida.', 'error')
             end
@@ -166,8 +168,8 @@ local function startRace(r)
         else
             SetEntityRoutingBucket(veh, bucket)
             SetVehicleNumberPlateText(veh, ('CLUBE%02d'):format(i))
-            Entity(veh).state:set('keys', { [p.cid] = true }, true)
-            Entity(veh).state:set('fuel', 100.0, true)
+            core:SetEntityState(veh, 'keys', { [p.cid] = true })
+            core:SetEntityState(veh, 'fuel', 100.0)
             Wait(300)
             TaskWarpPedIntoVehicle(ped, veh, -1)
             p.veh = veh

@@ -151,8 +151,8 @@ lib.callback.register('spc_detran:practicalStart', function(src, cat, spot)
     if not DoesEntityExist(veh) then SetPlayerRoutingBucket(src, 0) return { ok = false, error = 'Tente de novo.' } end
     SetEntityRoutingBucket(veh, bucket)
     SetVehicleNumberPlateText(veh, 'DETRAN')
-    Entity(veh).state:set('keys', { [c.citizenid] = true }, true)
-    Entity(veh).state:set('fuel', 100.0, true)
+    core:SetEntityState(veh, 'keys', { [c.citizenid] = true })
+    core:SetEntityState(veh, 'fuel', 100.0)
     TaskWarpPedIntoVehicle(GetPlayerPed(src), veh, -1)
     practical[src] = { cat = cat, cid = c.citizenid, veh = veh, next = 1, faults = {}, at = os.time(), outSince = nil, lastSpeedFault = 0 }
     log('practical_start', { src = src, cat = cat })

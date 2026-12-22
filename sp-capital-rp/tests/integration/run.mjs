@@ -70,7 +70,7 @@ lua.global.set('jsonDecode', (s) => clean(JSON.parse(s)) ?? {});
 const files = [
   join(here, 'fivem_fake.lua'),
   ...['config', 'util', 'identity', 'permissions_core', 'ledger_core'].map((f) => join(core, 'shared', `${f}.lua`)),
-  ...['db', 'log', 'players', 'permissions', 'ledger', 'connection', 'characters', 'persistence', 'commands', 'exports']
+  ...['db', 'log', 'players', 'trusted', 'permissions', 'ledger', 'connection', 'characters', 'persistence', 'commands', 'exports']
     .map((f) => join(core, 'server', `${f}.lua`)),
 ];
 const adminRes = join(root, 'game', 'resources', '[spc-core]', 'spc_admin');

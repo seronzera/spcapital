@@ -9,7 +9,7 @@ local function notify(src, msg, kind) TriggerClientEvent('ox_lib:notify', src, {
 local function char(src) local p = core:GetPlayer(src) return p and p.character end
 local function judge(src)
     local grade = (core:GetGroups(src) or {})[J.GROUP]
-    return J.isJudge(Player(src).state.duty, grade)
+    return J.isJudge(core:GetState(src, 'duty'), grade)
 end
 local function reais(s)
     s = tostring(s or ''):gsub('%s', ''):gsub('%.', ''):gsub(',', '.')
