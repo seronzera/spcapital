@@ -235,14 +235,28 @@ def glass_out():
 
 
 def mirror():
-    """Espelho: o GTA não reflete de verdade fora de interior (MLO), então imita um: cinza-azulado escuro
-    (cor de vidro espelhado com o banheiro refletido), mais claro em cima, com faixas de brilho em diagonal."""
-    y = np.linspace(0, 1, S)[:, None, None]
-    img = np.broadcast_to(rgb('8a979f')[None, None] * (1 - y) + rgb('4c575e')[None, None] * y, (S, S, 3)).copy()
-    for off, w, a in ((60, 30, 0.22), (150, 12, 0.16), (330, 40, 0.12)):
-        band = np.abs(np.arange(S)[None, :] - np.arange(S)[:, None] * 0.8 - off) < w
-        img[band] = img[band] * (1 - a) + a
-    return np.clip(img, 0, 1)
+    """Espelho: fora de interior (MLO) o GTA não reflete de verdade, então a textura imita o banheiro refletido,
+    meio desfocado: teto claro com a faixa de LED, parede clara, rodapé de porcelanato e o vão da porta;
+    tudo prateado e limpo, com um brilho diagonal leve."""
+    yy = np.linspace(0, 1, S)[:, None]; xx = np.linspace(0, 1, S)[None, :]
+    wall, ceil, floor = rgb('dfe3e4'), rgb('f2f3f2'), rgb('b9bec1')
+    img = np.zeros((S, S, 3)) + wall[None, None]
+    t = np.clip((0.16 - yy) / 0.05, 0, 1)[..., None]                  # teto (parte de cima)
+    img = img * (1 - t) + ceil[None, None] * t
+    f = np.clip((yy - 0.86) / 0.04, 0, 1)[..., None]                  # piso refletido embaixo
+    img = img * (1 - f) + floor[None, None] * f
+    led = np.exp(-((yy - 0.1) / 0.012) ** 2)[..., None] * (0.15 + 0.85 * ((xx > 0.18) & (xx < 0.82)))[..., None]
+    img = img + 0.25 * led                                             # faixa de luz do teto
+    door = ((xx > 0.58) & (xx < 0.78) & (yy > 0.22)).astype(float)    # vão da porta (mais escuro)
+    img = img * (1 - 0.18 * door[..., None])
+    for gy in (0.38, 0.6):                                             # juntas do revestimento
+        img = img * (1 - 0.06 * np.exp(-((yy - gy) / 0.006) ** 2))[..., None]
+    img = img * (1.0 - 0.06 * yy)[..., None]                           # leve degradê
+    img = img * (0.985 + 0.02 * noise(S, S, 4, 4, seed=7)[..., None])
+    for off, w, a in ((0.15, 0.05, 0.10), (0.42, 0.02, 0.07)):      # brilho do vidro em diagonal
+        band = np.exp(-((xx - yy * 0.6 - off) / w) ** 2)[..., None]
+        img = img * (1 - a * band) + a * band
+    return np.clip(img * rgb('eef3f6')[None, None] / rgb('eef3f6').max(), 0, 1)
 
 
 def screen_default(w=512, h=256, portrait=False):

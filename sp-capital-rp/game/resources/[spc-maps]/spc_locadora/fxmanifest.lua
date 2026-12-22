@@ -4,7 +4,7 @@ game 'gta5'
 name 'spc_locadora'
 description 'Prédio da Locadora Capital no aeroporto (mapa gerado por tools/mapgen/locadora.py)'
 author 'SP Capital RP'
-version '1.6.1'
+version '1.6.2'
 
 this_is_a_map 'yes'
 
