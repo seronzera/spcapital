@@ -223,3 +223,93 @@ function Fake.notices(src)
 end
 
 lib = { callback = { register = function(name, fn) Fake.callbacks[name] = fn end } }
+
+-- ===== Mundo simulado (OneSync): entidades criadas pelo servidor, rede, veículos e armas =====
+-- Peds de jogador: a entidade é o próprio source (GetPlayerPed(src) = src). Entidades criadas começam em 100000.
+function GetHashKey(s)
+    s = tostring(s):lower()
+    local h = 0
+    for i = 1, #s do
+        h = (h + s:byte(i)) & 0xFFFFFFFF
+        h = (h + (h << 10)) & 0xFFFFFFFF
+        h = h ~ (h >> 6)
+    end
+    h = (h + (h << 3)) & 0xFFFFFFFF
+    h = h ~ (h >> 11)
+    h = (h + (h << 15)) & 0xFFFFFFFF
+    if h >= 0x80000000 then h = h - 0x100000000 end
+    return h
+end
+joaat = GetHashKey
+
+Fake.entities, Fake.nextEntity = {}, 100000
+Fake.entityState, Fake.playerVehicle, Fake.selectedWeapon, Fake.health, Fake.armour = {}, {}, {}, {}, {}
+Fake.owner, Fake.canceled = {}, false
+local function newEntity(kind, model, x, y, z, h)
+    Fake.nextEntity = Fake.nextEntity + 1
+    local e = Fake.nextEntity
+    Fake.entities[e] = { kind = kind, model = model, heading = h or 0.0, health = 200, vehicleType = nil }
+    Fake.coords[e] = vec(x, y, z)
+    return e
+end
+function CreatePed(_, model, x, y, z, h) return newEntity(1, model, x, y, z, h) end
+function CreateVehicle(model, x, y, z, h) return newEntity(2, model, x, y, z, h) end
+function CreateObject(model, x, y, z) return newEntity(3, model, x, y, z, 0.0) end
+function SetEntityOrphanMode() end
+function DoesEntityExist(e)
+    if Fake.entities[e] then return true end
+    return type(e) == 'number' and e > 0 and e < 100000 and Fake.identifiers[e] ~= nil
+end
+function DeleteEntity(e)
+    Fake.entities[e] = nil
+    Fake.coords[e] = nil
+    Fake.emit('entityRemoved', nil, e)
+end
+function GetEntityType(e) local x = Fake.entities[e]; return x and x.kind or 1 end
+function GetEntityModel(e) local x = Fake.entities[e]; return x and x.model or GetHashKey('mp_m_freemode_01') end
+function GetEntityHealth(e)
+    if Fake.entities[e] then return Fake.entities[e].health end
+    return Fake.health[e] or 200
+end
+function GetPedArmour(e) return Fake.armour[e] or 0 end
+function NetworkGetNetworkIdFromEntity(e) return e end
+function NetworkGetEntityFromNetworkId(n) return n end
+function NetworkGetEntityOwner(e) return Fake.owner[e] or (Fake.entities[e] and 0 or e) end
+function IsPedAPlayer(e) return Fake.entities[e] == nil and DoesEntityExist(e) end
+function GetVehiclePedIsIn(ped) return Fake.playerVehicle[ped] or 0 end
+function GetVehicleType(veh) local x = Fake.entities[veh]; return x and x.vehicleType or 'automobile' end
+function GetPedInVehicleSeat(veh, seat)
+    if seat ~= -1 then return 0 end
+    for ped, v in pairs(Fake.playerVehicle) do if v == veh then return ped end end
+    return 0
+end
+function GetSelectedPedWeapon(ped) return Fake.selectedWeapon[ped] or GetHashKey('WEAPON_UNARMED') end
+function ClearPedTasksImmediately() end
+function GetPlayerRoutingBucket(src) return Fake.buckets[src] or 0 end
+function CancelEvent() Fake.canceled = true end
+function Entity(e)
+    Fake.entityState[e] = Fake.entityState[e] or {}
+    local bag = Fake.entityState[e]
+    return { state = setmetatable({ set = function(_, k, v) bag[k] = v end }, { __index = bag }) }
+end
+--- Dispara um evento de servidor com argumentos (ex.: weaponDamageEvent(sender, data)). Retorna se foi cancelado.
+function Fake.fire(name, ...)
+    Fake.canceled = false
+    for _, fn in ipairs(Fake.events[name] or {}) do fn(...) end
+    return Fake.canceled
+end
+--- Coloca um jogador numa aeronave/veículo simulado.
+function Fake.putInVehicle(src, vehicleType, x, y, z)
+    local veh = newEntity(2, GetHashKey('fake_vehicle'), x, y, z, 0.0)
+    Fake.entities[veh].vehicleType = vehicleType
+    Fake.playerVehicle[src] = veh
+    Fake.coords[src] = vec(x, y, z)
+    return veh
+end
+function Fake.clientEventsNamed(name, src)
+    local out = {}
+    for _, e in ipairs(Fake.clientEvents) do if e.name == name and (src == nil or e.src == src) then out[#out + 1] = e end end
+    return out
+end
+function RegisterNetEvent(name, fn) if fn then AddEventHandler(name, fn) end end
+function TriggerNetEvent(name, src, ...) source = src; return Fake.fire(name, ...) end

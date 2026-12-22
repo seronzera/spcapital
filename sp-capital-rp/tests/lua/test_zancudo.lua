@@ -1,5 +1,6 @@
 dofile('game/resources/[spc-core]/spc_zancudo/shared/config.lua')
 dofile('game/resources/[spc-core]/spc_zancudo/shared/npcs.lua')
+dofile('game/resources/[spc-core]/spc_zancudo/shared/net_npcs.lua')
 local Z = dofile('game/resources/[spc-core]/spc_zancudo/shared/zancudo_core.lua')
 local Cfg = SPCZ.Config
 
@@ -41,11 +42,17 @@ describe('Zancudo', function()
         eq(Z.newHint(3, 4, Cfg.ClueHints), nil, 'sem dica nova entre 3 e 4')
         truthy(Z.newHint(5, 6, Cfg.ClueHints):find('norte'))
     end)
-    it('NPCs: soldados e alienígenas configurados com índice estável', function()
-        truthy(#SPCZ.Soldiers >= 20); truthy(#SPCZ.Aliens >= 15)
-        local alienCount = 0
-        for _, a in ipairs(SPCZ.Aliens) do if a.model == 's_m_m_movalien_01' then alienCount = alienCount + 1 end end
-        truthy(alienCount >= 14)
+    it('NPCs: soldados decorativos e NPCs de rede com id único', function()
+        truthy(#SPCZ.Soldiers >= 15, 'decorativos (os guardas da superfície agora são de rede)')
+        local seen, aliens, leaders, surface = {}, 0, 0, 0
+        for _, d in ipairs(SPCZ.NetNpcs) do
+            truthy(not seen[d.id], 'id repetido: ' .. d.id); seen[d.id] = true
+            eq(SPCZ.NetNpcById[d.id], d)
+            if d.model == 's_m_m_movalien_01' then aliens = aliens + 1 end
+            if d.role == 'leader' then leaders = leaders + 1; eq(d.weapon, 'leader') end
+            if d.area == 'surface' then surface = surface + 1 end
+        end
+        truthy(aliens >= 25, 'alienígenas: ' .. aliens); eq(leaders, 3); truthy(surface >= 7)
     end)
 end)
 

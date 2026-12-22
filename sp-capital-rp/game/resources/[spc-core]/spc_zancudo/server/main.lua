@@ -1,302 +1,119 @@
--- Servidor do Projeto ET: valida tudo o que vem do cliente e decide alarme, perseguição, captura,
--- interrogatório, resgate e pistas. Spec: docs/sp-capital-rp/specs/fort-zancudo-projeto-et.md
-local Z, Cfg = SPCZ.Core, SPCZ.Config
+-- Servidor do Projeto ET (v2): estado em memória e funções comuns aos módulos.
+-- Tudo que vem do cliente é conferido aqui; o servidor é a verdade. Spec: specs/fort-zancudo-projeto-et.md
+-- Módulos: npcs (NPCs de rede, vida, morte, renascer) · surface (visita, invasão, sobrevoo, condução) ·
+-- underground (escotilha, avistamento, perseguição, sala do trono, laboratório) · leaders (funeral e nomeação) ·
+-- interrogation (noites, resgate, morte) · loops (callbacks, laços e comandos).
+local Cfg = SPCZ.Config
 local core = exports.spc_core
 local bind = SPC.Util.bindNulls
 
-local state = {
+SPCZ.State = {
     lastAlarmAt = nil,
     lastFuneralAt = nil,
-    deadSoldiers = {}, -- índice → horário de volta
-    chases = {},       -- src → { startedAt, heldMs, lastCheck }
-    captures = {},     -- src → { id, characterId, by, night, endsAt, status }
-    underground = {},  -- src → true
-    lastReport = {},   -- src → último aviso de morte de soldado
+    deadSoldiers = {},  -- índice do soldado decorativo → horário de volta
+    lastReport = {},    -- src → último aviso de morte de soldado decorativo
+    underground = {},   -- src → true
+    chases = {},        -- src → { area = 'under'|'surface', kind, startedAt, heldMs, entities = {} }
+    captures = {},      -- src → { id, characterId, by, night, endsAt, nightStartedAt, status }
+    visits = {},        -- src → { id, expiresAt, entered }
+    warns = {},         -- src → estado do aviso de invasão (Z.warnStep)
+    overflights = {},   -- src → { st, vehicle, jets = {}, clearAt }
+    conducts = {},      -- src → { kind, entities, startedAt, vehicle }
+    spotting = {},      -- src → { npcId, at }  (alienígena pegando o rádio)
+    near = {},          -- src → { npcId, since } (encostado num guarda: visto mesmo sem o cliente avisar)
+    lab = { stock = Cfg.Lab.Stock },
+    conductCount = 0,
 }
-SPCZ.State = state
+local S = {}
+SPCZ.S = S
 
-local function now() return GetGameTimer() end
-local function db(fn, sql, p) return fn(bind(sql, p)) end
-local function log(action, data, level)
+function S.now() return GetGameTimer() end
+function S.db(fn, sql, p) return fn(bind(sql, p)) end
+function S.log(action, data, level)
     if GetResourceState('spc_logs') == 'started' then exports.spc_logs:Log('zancudo', action, data, level) end
 end
-local function notify(src, msg, kind)
+function S.notify(src, msg, kind)
     TriggerClientEvent('ox_lib:notify', src, { title = 'Fort Zancudo', description = msg, type = kind or 'inform' })
 end
-local function posOf(src) return GetEntityCoords(GetPlayerPed(src)) end
-local function character(src)
+function S.posOf(src) return GetEntityCoords(GetPlayerPed(src)) end
+function S.character(src)
     local p = core:GetPlayer(src)
     return p and p.character or nil
 end
-local function teleport(src, c)
-    SetEntityCoords(GetPlayerPed(src), c.x, c.y, c.z, false, false, false, false)
-    if c.h then SetEntityHeading(GetPlayerPed(src), c.h) end
+function S.teleport(src, c)
+    local ped = GetPlayerPed(src)
+    ClearPedTasksImmediately(ped) -- tira do veículo antes
+    SetEntityCoords(ped, c.x, c.y, c.z, false, false, false, false)
+    if c.h then SetEntityHeading(ped, c.h) end
 end
-local function countChases()
+function S.duty(src) return core:GetState(src, 'duty') end
+function S.exempt(src) return SPCZ.Core.isExempt(S.duty(src), Cfg.ExemptDuty) end
+function S.started(res) return GetResourceState(res) == 'started' end
+
+--- Motivo para NÃO capturar/mexer neste jogador (nil = pode). Spec §12.
+function S.blocked(src)
+    local st = core:GetStates(src) or {}
+    local joined = false
+    if S.started('spc_events') then
+        local ok, r = pcall(function() return exports.spc_events:IsJoined(src) end)
+        joined = ok and r == true
+    end
+    return SPCZ.Core.captureBlocked(st, GetPlayerRoutingBucket(src), joined)
+end
+
+--- Toca a sirene nas duas bases (com intervalo mínimo).
+function S.alarm()
+    local st, t = SPCZ.State, S.now()
+    if not SPCZ.Core.canAlarm(t, st.lastAlarmAt, Cfg.Alarm.CooldownMs) then return false end
+    st.lastAlarmAt = t
+    TriggerClientEvent('spc_zancudo:client:alarm', -1, Cfg.Alarm.SirenMs)
+    return true
+end
+
+--- Quantas perseguições existem numa área ('under' | 'surface' | nil = todas).
+function S.countChases(area)
     local n = 0
-    for _ in pairs(state.chases) do n = n + 1 end
+    for _, ch in pairs(SPCZ.State.chases) do if not area or ch.area == area then n = n + 1 end end
     return n
 end
 
----------------------------------------------------------------------------
--- Pistas
----------------------------------------------------------------------------
-function SPCZ.findClue(src, clueId)
-    local c = character(src)
-    if not c then return { ok = false, error = 'not_loaded' } end
-    local clue = type(clueId) == 'string' and Cfg.Clues[clueId]
-    if not clue then return { ok = false, error = 'invalid_clue' } end
-    if not Z.near(posOf(src), clue.coords, 3.0) then return { ok = false, error = 'too_far' } end
-
-    local before = tonumber(db(MySQL.scalar.await, 'SELECT COUNT(*) FROM zancudo_clues WHERE character_id = ?', { c.id })) or 0
-    local added = db(MySQL.update.await, 'INSERT IGNORE INTO zancudo_clues (character_id, clue_id) VALUES (?, ?)', { c.id, clueId })
-    local after = before + ((tonumber(added) or 0) > 0 and 1 or 0)
-    local total = 0
-    for _ in pairs(Cfg.Clues) do total = total + 1 end
-    if after > before then log('clue', { src = src, clue = clueId, found = after }) end
-    return { ok = true, title = clue.title, text = clue.text, found = after, total = total,
-        hint = Z.newHint(before, after, Cfg.ClueHints) }
-end
-
----------------------------------------------------------------------------
--- Escotilha / subsolo
----------------------------------------------------------------------------
-function SPCZ.enterHatch(src)
-    if not character(src) then return { ok = false, error = 'not_loaded' } end
-    if state.captures[src] then return { ok = false, error = 'busy' } end
-    if not Z.near(posOf(src), Cfg.Hatch, Cfg.HatchRadius + 1.0) then return { ok = false, error = 'too_far' } end
-    state.underground[src] = true
-    Player(src).state:set('zancudoUnder', true, true)
-    teleport(src, Cfg.Underground.Arrival)
-    log('enter', { src = src })
-    return { ok = true }
-end
-
-function SPCZ.exitLadder(src)
-    if not state.underground[src] then return { ok = false, error = 'not_underground' } end
-    if not Z.near(posOf(src), Cfg.Underground.Ladder, 3.0) then return { ok = false, error = 'too_far' } end
-    state.underground[src] = nil
-    Player(src).state:set('zancudoUnder', false, true)
-    teleport(src, Cfg.Underground.Exit)
-    return { ok = true }
-end
-
----------------------------------------------------------------------------
--- Avistamento → alarme → perseguição
----------------------------------------------------------------------------
-function SPCZ.spotted(src)
-    if not character(src) then return { ok = false, error = 'not_loaded' } end
-    if state.captures[src] or state.chases[src] then return { ok = false, error = 'busy' } end
-    if not state.underground[src] and not Z.near(posOf(src), Cfg.Base, Cfg.NearBaseRadius) then
-        return { ok = false, error = 'too_far' }
-    end
-    local t = now()
-    local alarm = Z.canAlarm(t, state.lastAlarmAt, Cfg.Alarm.CooldownMs)
-    if alarm then
-        state.lastAlarmAt = t
-        TriggerClientEvent('spc_zancudo:client:alarm', -1, Cfg.Alarm.SirenMs)
-    end
-    if countChases() >= Cfg.Chase.MaxSimultaneous then
-        log('spotted', { src = src, alarm = alarm, chase = false })
-        return { ok = true, alarm = alarm, chase = false }
-    end
-    state.chases[src] = { startedAt = t, heldMs = 0, lastCheck = t }
-    Player(src).state:set('zancudoChased', true, true)
-    TriggerClientEvent('spc_zancudo:client:chase', src, { underground = state.underground[src] == true, stars = Cfg.Chase.Stars })
-    log('spotted', { src = src, alarm = alarm, chase = true }, 'warn')
-    return { ok = true, alarm = alarm, chase = true }
-end
-
-local function endChase(src, reason)
-    if not state.chases[src] then return end
-    state.chases[src] = nil
-    Player(src).state:set('zancudoChased', false, true)
-    TriggerClientEvent('spc_zancudo:client:chaseEnd', src, reason)
-    log('chase_end', { src = src, reason = reason })
-end
-SPCZ.endChase = endChase
-
---- Verificação periódica (servidor): fuga por distância ou fim do tempo.
-function SPCZ.checkChases(deltaMs)
-    local t = now()
-    for src, ch in pairs(state.chases) do
-        local escaped = false
-        if state.underground[src] then
-            ch.heldMs = 0 -- o subsolo fica longe da base no mapa: lá embaixo não existe fuga por distância
-        else
-            ch.heldMs, escaped = Z.escapeProgress(posOf(src), Cfg.Base, Cfg.Chase, ch.heldMs, deltaMs)
-        end
-        if escaped then
-            endChase(src, 'escaped')
-            notify(src, 'Você despistou o Exército... por enquanto.', 'success')
-        elseif Z.chaseExpired(ch.startedAt, t, Cfg.Chase) then
-            endChase(src, 'timeout')
-            notify(src, 'A perseguição perdeu o seu rastro.', 'inform')
-        end
-    end
-end
-
----------------------------------------------------------------------------
--- Captura e interrogatório
----------------------------------------------------------------------------
-local function enterRoom(src, cap, fresh)
-    SetPlayerRoutingBucket(src, Cfg.Interrogation.BucketBase + src)
-    teleport(src, Cfg.Interrogation.Room)
-    Player(src).state:set('zancudoCaptured', true, true)
-    TriggerClientEvent('spc_zancudo:client:interrogation', src, {
-        by = cap.by, night = cap.night, nights = Cfg.Nights, fresh = fresh,
-        session = Z.sessionFor(cap.night, Cfg.Texts.Sessions),
-        msLeft = math.max(0, cap.endsAt - now()), ransom = Cfg.RansomReais,
-    })
-end
-
-function SPCZ.capture(src, by)
-    local c = character(src)
-    if not c then return { ok = false, error = 'not_loaded' } end
-    if not state.chases[src] then return { ok = false, error = 'not_chased' } end
-    if not Z.validCaptor(by) then return { ok = false, error = 'invalid_captor' } end
-    endChase(src, 'captured')
-    state.underground[src] = nil
-    Player(src).state:set('zancudoUnder', false, true)
-
-    local id = db(MySQL.insert.await, 'INSERT INTO zancudo_captures (character_id, captured_by) VALUES (?, ?)', { c.id, by })
-    local st = Z.startInterrogation(now(), Cfg, 1)
-    local cap = { id = id, characterId = c.id, by = by, night = st.night, endsAt = st.endsAt, status = 'active' }
-    state.captures[src] = cap
-    log('captured', { src = src, by = by, captureId = id }, 'warn')
-    enterRoom(src, cap, true)
-    return { ok = true }
-end
-
-local function finish(src, status, destination)
-    local cap = state.captures[src]
-    if not cap then return end
-    state.captures[src] = nil
-    db(MySQL.update.await, 'UPDATE zancudo_captures SET status = ?, night = ?, ended_at = NOW() WHERE id = ?', { status, cap.night, cap.id })
-    SetPlayerRoutingBucket(src, 0)
-    Player(src).state:set('zancudoCaptured', false, true)
-    teleport(src, destination)
-    TriggerClientEvent('spc_zancudo:client:interrogationEnd', src, status)
-    log('capture_end', { src = src, captureId = cap.id, status = status, night = cap.night }, status == 'died' and 'warn' or 'info')
-end
-SPCZ.finish = finish
-
-function SPCZ.payRansom(src)
-    local cap = state.captures[src]
-    local c = character(src)
-    if not cap or not c then return { ok = false, error = 'not_captured' } end
-    local ok, res = core:Charge(src, Z.ransomCents(Cfg), 'SINK_FEE', 'zancudo.ransom', { type = 'zancudo_capture', id = cap.id })
-    if not ok then return { ok = false, error = res } end
-    finish(src, 'paid', Cfg.ReleasePoint)
-    notify(src, 'Tiraram o saco da sua cabeça. Você está na estrada e não lembra de nada.', 'inform')
-    return { ok = true, txId = res.txId }
-end
-
-local function died(src)
-    finish(src, 'died', Cfg.HospitalPoint)
-    if GetResourceState('spc_ems') == 'started' then
-        exports.spc_ems:Kill(src, 'zancudo_interrogation')
-    else
-        TriggerClientEvent('spc_zancudo:client:wakeHospital', src)
-    end
-end
-
---- Verificação periódica do interrogatório (troca de noite e morte).
-function SPCZ.checkCaptures()
-    local t = now()
-    for src, cap in pairs(state.captures) do
-        local st, event = Z.advance(cap, t, Cfg)
-        if event == 'night' then
-            cap.night, cap.endsAt = st.night, st.endsAt
-            db(MySQL.update.await, 'UPDATE zancudo_captures SET night = ? WHERE id = ?', { cap.night, cap.id })
-            TriggerClientEvent('spc_zancudo:client:night', src, { night = cap.night, nights = Cfg.Nights,
-                session = Z.sessionFor(cap.night, Cfg.Texts.Sessions), msLeft = cap.endsAt - t })
-            if GetResourceState('spc_needs') == 'started' then exports.spc_needs:AddStress(src, 30, 'zancudo_night') end
-        elseif event == 'died' then
-            died(src)
-        end
-    end
-end
-
--- Reentrada: quem desconectou capturado volta para a sala na noite em que parou
-AddEventHandler('spc_core:server:characterLoaded', function(src)
-    local c = character(src)
-    if not c then return end
-    local row = db(MySQL.single.await, "SELECT id, captured_by, night FROM zancudo_captures WHERE character_id = ? AND status = 'active' ORDER BY id DESC LIMIT 1", { c.id })
-    if not row then return end
-    local st = Z.startInterrogation(now(), Cfg, tonumber(row.night))
-    local cap = { id = tonumber(row.id), characterId = c.id, by = row.captured_by, night = st.night, endsAt = st.endsAt, status = 'active' }
-    state.captures[src] = cap
-    log('capture_resume', { src = src, captureId = cap.id, night = cap.night })
-    enterRoom(src, cap, false)
-end)
-
----------------------------------------------------------------------------
--- Soldados mortos e funeral
----------------------------------------------------------------------------
-function SPCZ.soldierKilled(src, index)
-    index = math.tointeger(tonumber(index))
-    if not index or index < 1 or index > #SPCZ.Soldiers then return { ok = false, error = 'invalid_soldier' } end
-    local t = now()
-    if state.lastReport[src] and t - state.lastReport[src] < Cfg.Funeral.ReportCooldownMs then return { ok = false, error = 'rate_limited' } end
-    if not Z.near(posOf(src), Cfg.Base, Cfg.NearBaseRadius) then return { ok = false, error = 'too_far' } end
-    if state.deadSoldiers[index] and state.deadSoldiers[index] > t then return { ok = false, error = 'already_dead' } end
-    state.lastReport[src] = t
-    state.deadSoldiers[index] = t + Cfg.Funeral.RespawnMs
-    local funeral = Z.canAlarm(t, state.lastFuneralAt, Cfg.Funeral.CooldownMs)
-    if funeral then state.lastFuneralAt = t end
-    TriggerClientEvent('spc_zancudo:client:soldierDied', -1, index, funeral, Cfg.Funeral.RespawnMs)
-    log('soldier_killed', { src = src, index = index, funeral = funeral })
-    return { ok = true, funeral = funeral }
-end
-
----------------------------------------------------------------------------
--- Callbacks, laços e staff
----------------------------------------------------------------------------
-local limiter = SPC.RateLimit.new()
-local function guarded(name, interval, fn)
-    lib.callback.register('spc_zancudo:' .. name, function(src, ...)
-        if not limiter:allow(src .. ':' .. name, interval, now()) then return { ok = false, error = 'rate_limited' } end
-        return fn(src, ...)
-    end)
-end
-guarded('clue', 1000, SPCZ.findClue)
-guarded('enterHatch', 2000, SPCZ.enterHatch)
-guarded('exitLadder', 2000, SPCZ.exitLadder)
-guarded('spotted', 2000, SPCZ.spotted)
-guarded('captured', 2000, SPCZ.capture)
-guarded('payRansom', 3000, SPCZ.payRansom)
-guarded('soldierKilled', 1000, SPCZ.soldierKilled)
-
--- Lista de soldados mortos para quem chega perto (sincroniza o estado local)
-lib.callback.register('spc_zancudo:deadSoldiers', function()
-    local t, out = now(), {}
-    for idx, back in pairs(state.deadSoldiers) do if back > t then out[#out + 1] = idx end end
+function S.players()
+    local out = {}
+    for _, id in ipairs(GetPlayers()) do out[#out + 1] = tonumber(id) end
     return out
-end)
+end
 
-CreateThread(function()
-    local TICK = 2000
-    while true do
-        Wait(TICK)
-        SPCZ.checkChases(TICK)
-        SPCZ.checkCaptures()
+--- Cria um NPC de rede pelo servidor (OneSync) e marca o estado confiável dele.
+function S.spawnPed(model, c, data)
+    local ped = CreatePed(4, GetHashKey(model), c.x, c.y, c.z, c.h or 0.0, true, true)
+    if not ped or ped == 0 then return nil end
+    SetEntityOrphanMode(ped, 2)
+    core:SetEntityState(ped, 'spcz', data)
+    return ped
+end
+
+function S.spawnVehicle(model, c, data)
+    local veh = CreateVehicle(GetHashKey(model), c.x, c.y, c.z, c.h or 0.0, true, true)
+    if not veh or veh == 0 then return nil end
+    SetEntityOrphanMode(veh, 2)
+    core:SetEntityState(veh, 'spcz', data)
+    return veh
+end
+
+function S.delete(entities)
+    for _, e in pairs(entities or {}) do
+        if e and e ~= 0 and DoesEntityExist(e) then DeleteEntity(e) end
     end
-end)
+end
 
-RegisterCommand('zancudo', function(src, args)
-    if args[1] ~= 'soltar' then return end
-    if not core:HasPermission(src, 'players.revive') then return end
-    local target = math.tointeger(tonumber(args[2]))
-    if target and state.captures[target] then
-        finish(target, 'escaped_staff', Cfg.ReleasePoint)
-        log('staff_release', { src = target, actor = src })
+--- Pendências que sobrevivem a desconectar (prisão por invasão/agressão ainda não entregue)
+function S.setPending(characterId, value)
+    if value == nil then
+        S.db(MySQL.update.await, 'DELETE FROM zancudo_state WHERE k = ?', { 'arrest:' .. characterId })
+    else
+        S.db(MySQL.update.await, 'INSERT INTO zancudo_state (k, v) VALUES (?, ?) ON DUPLICATE KEY UPDATE v = VALUES(v)', { 'arrest:' .. characterId, value })
     end
-end, false)
-
-AddEventHandler('playerDropped', function()
-    local src = source
-    state.chases[src], state.underground[src], state.lastReport[src] = nil, nil, nil
-    state.captures[src] = nil -- a captura continua 'active' no banco e é retomada no próximo login
-    limiter:clear(src .. ':')
-end)
+end
+function S.getPending(characterId)
+    return S.db(MySQL.scalar.await, 'SELECT v FROM zancudo_state WHERE k = ?', { 'arrest:' .. characterId })
+end

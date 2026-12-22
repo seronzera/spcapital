@@ -22,7 +22,19 @@ SPCZ.Config = {
     },
 
     -- Sala de interrogatório (instância por jogador: routing bucket InterrogationBucketBase + source)
-    Interrogation = { Room = v(906.5, -3230.0, -98.29, 180.0), BucketBase = 5000 },
+    Interrogation = {
+        Room = v(906.5, -3230.0, -98.29, 180.0), BucketBase = 40000,
+        SceneMs = 45 * 1000,         -- cena visível com o interrogador no começo de cada noite
+        QuestionsPerNight = 4, QuestionMs = 8000,
+        RansomNoticeMs = 10 * 1000,  -- aviso discreto do resgate no começo de cada noite
+        RansomHoldMs = 2000,         -- segurar E por 2 s para pagar
+        Interrogators = { human = 's_m_m_highsec_01', alien = 's_m_m_movalien_01' },
+        Questions = {
+            'Quem te mandou aqui?', 'Como você descobriu a escotilha?', 'Para quem você trabalha?',
+            'Quem é o seu líder?', 'Qual era o plano?', 'Você veio para matar alguém?',
+            'Quantos de vocês sabem disso?', 'Quem mais está com você?',
+        },
+    },
     ReleasePoint = v(-1560.0, 2770.0, 17.8, 230.0),   -- estrada fora do portão principal
     HospitalPoint = v(298.6, -584.5, 43.3, 70.0),      -- até o spc_ems existir
 
@@ -35,6 +47,38 @@ SPCZ.Config = {
         UfoBeamMs = 5000, UfoBeamRadius = 15.0,
         Stars = 5,
     },
+    -- Área restrita (polígono X/Y aproximado do muro da base) e teto do espaço aéreo controlado
+    Restricted = {
+        Polygon = {
+            { x = -1590.0, y = 2770.0 }, { x = -1700.0, y = 3380.0 }, { x = -2150.0, y = 3520.0 },
+            { x = -2750.0, y = 3480.0 }, { x = -3260.0, y = 3360.0 }, { x = -3320.0, y = 3120.0 },
+            { x = -2900.0, y = 2960.0 }, { x = -2400.0, y = 2820.0 }, { x = -1900.0, y = 2740.0 },
+        },
+        Ceiling = 1500.0,
+    },
+    -- Quem entra livre: polícia (pmc, pciv, prc), SAMU (ems) e bombeiro (fire), em serviço
+    ExemptDuty = { 'pmc', 'pciv', 'prc', 'ems', 'fire' },
+    Visit = {
+        PriceReais = 1000, DurationSec = 60 * 60,
+        Desk = v(-1585.6, 2791.4, 16.9, 230.0),          -- recepção do Exército no portão principal
+        DeskModel = 's_m_m_marine_01',
+    },
+    Intruder = { WarnMs = 10 * 1000, SeeDistance = 60.0 },
+    Overflight = { WarnMs = 20 * 1000, Jets = 2, JetSpawnDistance = 1500.0, GraceMs = 15 * 1000, MinZ = 60.0 }, -- MinZ: abaixo disso a aeronave está pousada
+    Army = {
+        Squad = 4, CaptureDistance = 4.0, RestrainMs = 3000, SurrenderMs = 3000,
+        ConductTimeoutMs = 4 * 60 * 1000,               -- condução não pode travar ninguém
+        IntrusionArticles = { 606 }, IntrusionReason = 'Invasão de área militar (Fort Zancudo)',
+        AssaultArticles = { 401, 104 }, AssaultReason = 'Desacato e agressão a militar (Fort Zancudo)',
+        Vehicles = { ground = 'crusader', air = 'valkyrie' },
+    },
+    -- Resistência dos alienígenas: tiros na cabeça OU no corpo
+    Toughness = { common = { Head = 2, Body = 8 }, leader = { Head = 5, Body = 20 } },
+    HeadComponents = { [20] = true },                    -- componente de acerto "cabeça" no weaponDamageEvent
+    Npc = { CorpseMs = 60 * 1000, SpawnCheckMs = 2000 },
+    Lab = { Ammo = 30, Stock = 4, GrabMs = 4000 },       -- células por pega; pegas até a próxima reposição
+    Ceremony = { FuneralMs = 90 * 1000, AppointMs = 60 * 1000 },
+    Ufos = 3,
     Nights = 3,
     NightMinutes = 4,
     RansomReais = 100000,

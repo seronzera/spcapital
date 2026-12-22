@@ -78,8 +78,10 @@ files.push(join(adminRes, 'shared', 'admin_core.lua'), join(adminRes, 'server', 
 const res = (name, ...parts) => join(root, 'game', 'resources', '[spc-core]', name, ...parts);
 files.push(res('spc_needs', 'shared', 'needs_core.lua'), res('spc_needs', 'server', 'main.lua'));
 files.push(res('spc_bank', 'shared', 'config.lua'), res('spc_bank', 'shared', 'bank_core.lua'), res('spc_bank', 'server', 'main.lua'));
-files.push(res('spc_zancudo', 'shared', 'config.lua'), res('spc_zancudo', 'shared', 'npcs.lua'),
-  res('spc_zancudo', 'shared', 'zancudo_core.lua'), res('spc_zancudo', 'server', 'main.lua'));
+files.push(res('spc_xeno', 'shared', 'xeno_core.lua'), res('spc_xeno', 'server', 'registry.lua'), res('spc_xeno', 'server', 'main.lua'));
+files.push(res('spc_zancudo', 'shared', 'config.lua'), res('spc_zancudo', 'shared', 'npcs.lua'), res('spc_zancudo', 'shared', 'net_npcs.lua'),
+  res('spc_zancudo', 'shared', 'zancudo_core.lua'),
+  ...['main', 'npcs', 'leaders', 'interrogation', 'surface', 'underground', 'loops'].map((f) => res('spc_zancudo', 'server', `${f}.lua`)));
 // Cada arquivo roda como o recurso da pasta dele (exports, GetCurrentResourceName, GetResourceState)
 for (const f of files) {
   const m = f.match(/\[spc-[a-z]+\][\/\\](spc_[a-z_]+)/);
@@ -89,7 +91,7 @@ for (const f of files) {
 await lua.doString("Fake.currentResource = 'spc_core'");
 
 let passed = 0, failed = 0;
-for (const suite of ['test_fake.lua', 'test_server.lua', 'test_admin.lua', 'test_phase2.lua', 'test_zancudo.lua']) {
+for (const suite of ['test_fake.lua', 'test_server.lua', 'test_admin.lua', 'test_phase2.lua', 'test_zancudo.lua', 'test_xeno.lua']) {
   const r = await lua.doString(readFileSync(join(here, suite), 'utf8'));
   for (const f of Object.values(r.failures ?? {})) console.log(`FALHOU  [${suite}] ${f}`);
   passed += r.passed; failed += r.failed;
