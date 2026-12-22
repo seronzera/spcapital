@@ -30,6 +30,8 @@ function stopAll() { Object.keys(loops).forEach(stop); }
 let feedbackTimer;
 window.addEventListener('message', ({ data: m }) => {
   switch (m?.t) {
+    case 'ping': // o cliente confere se a NUI toca áudio; sem resposta, usa o plano B (sons nativos)
+      return fetch(`https://${GetParentResourceName()}/pong`, { method: 'POST', body: '{}' }).catch(() => {});
     case 'play': return play(m.s, m.v, m.r);
     case 'loop': return loop(m.s, m.v);
     case 'stop': return stop(m.s);

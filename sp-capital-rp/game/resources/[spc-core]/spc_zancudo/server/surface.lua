@@ -86,7 +86,12 @@ function Surface.startArmyChase(src, kind)
     end
     local vc = squadAround(src, 1)[1]
     local veh = S.spawnVehicle(Cfg.Army.Vehicles.ground, vc, { id = 'army_car_' .. src, role = 'army_vehicle', target = src, mode = 'chase' })
-    if veh then ch.entities[#ch.entities + 1] = veh end
+    if veh then
+        ch.entities[#ch.entities + 1] = veh
+        local driver = S.spawnPed('s_m_y_marine_01', vc, { id = 'army_driver_' .. src, role = 'army_driver', target = src, mode = 'chase',
+            vehicle = NetworkGetNetworkIdFromEntity(veh), human = true })
+        if driver then ch.entities[#ch.entities + 1] = driver end
+    end
     N.engage(function(rec) return rec.def.area == 'surface' end, src, 'chase')
     S.alarm()
     Player(src).state:set('zancudoChased', true, true)
@@ -145,9 +150,11 @@ function Surface.captureByArmy(src, kind)
     local p = S.posOf(src)
     local vc = { x = p.x + 6.0, y = p.y + 6.0, z = p.z + (air and 2.0 or 0.0), h = 0.0 }
     local model = air and Cfg.Army.Vehicles.air or Cfg.Army.Vehicles.ground
-    local veh = S.spawnVehicle(model, vc, { id = 'conduct_' .. src, role = 'conduct', target = src, air = air })
-    local driver = veh and S.spawnPed('s_m_y_marine_01', vc, { id = 'conduct_driver_' .. src, role = 'conduct_driver', target = src, human = true }) or nil
     local station = (S.started('spc_police') and exports.spc_police:GetStation()) or { x = 441.0, y = -982.0, z = 30.69 }
+    station = { x = station.x, y = station.y, z = station.z }
+    local veh = S.spawnVehicle(model, vc, { id = 'conduct_' .. src, role = 'conduct', target = src, air = air })
+    local driver = veh and S.spawnPed('s_m_y_marine_01', vc, { id = 'conduct_driver_' .. src, role = 'conduct_driver', target = src, human = true,
+        vehicle = NetworkGetNetworkIdFromEntity(veh), air = air, station = station }) or nil
     state.conducts[src] = { kind = kind, startedAt = S.now(), vehicle = veh, entities = { veh, driver }, station = station, characterId = c.id }
     TriggerClientEvent('spc_zancudo:client:conduct', src, {
         vehicle = veh and NetworkGetNetworkIdFromEntity(veh), driver = driver and NetworkGetNetworkIdFromEntity(driver),

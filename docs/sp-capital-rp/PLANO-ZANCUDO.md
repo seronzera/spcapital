@@ -106,3 +106,26 @@ Convenções:
 | T8.4 | Igual, com a XL | 1 tiro | O atingido cai (estado do spc_ems), sem empurrão |
 | T8.5 | NPC comum da cidade | 1 tiro da comum | O NPC perde vida, ganha aura e é jogado longe |
 | T8.6 | Alienígenas atirando (perseguição do subsolo) | Ficar na mira | Raio azul saindo da boca da arma do alienígena (osso `gun_muzzle`) |
+
+### Roteiros de tela — clientes do Zancudo (prontos em 22/12)
+
+| # | Preparação | Ações | Resultado esperado (fotos) |
+|---|---|---|---|
+| T3.1 | Ir até a recepção `Visit.Desk` | Olhar para o militar | Militar com prancheta; opção do ox_target "Comprar visita (R$ 1.000)"; ao confirmar, aviso "Visita liberada por 60 min" |
+| T3.2 | Sem visita, dentro da área restrita, à vista de um guarda | Esperar | Faixa vermelha no topo: "ÁREA MILITAR RESTRITA", contagem de 10 s, bipe; depois 3 estrelas e a mensagem "O Exército está atrás de você" |
+| T3.3 | Perseguição da superfície | Olhar em volta | 4 soldados correndo e mirando, **sem atirar**; um `crusader` com motorista te perseguindo |
+| T4.1 | Capturado (R4.1) | Câmera livre | Tela escurece, você aparece no banco de trás (viatura ou Valkyrie), sem conseguir sair; o motorista dirige/voa até a delegacia |
+| T4.2 | Perseguido | Segurar X por 3 s perto de um soldado | Mãos para o alto; captura e condução |
+| T5.1 | Sobrevoo (R5.1) | Câmera no piloto | Legenda "Você está sobrevoando uma área restrita. Saia imediatamente. (N s)", bipe a cada 1 s; aos 20 s, "Caças a caminho" e 2 Lazer atacando com mísseis |
+| T6.1 | Ir até cada pista | Olhar o ponto | Objeto visível (panfleto, lousa, página, rádio, pegadas) e a escotilha no chão; tudo some a mais de 120 m |
+| T7.1 | Descer (R7.1) | Andar pelo subsolo | Alienígenas treinando, fábrica, laboratório com bancadas; minimapa só com pontos dos NPCs do subsolo (líder em dourado) |
+| T7.2 | Mesa de bilhar | Esperar 30 s | Bolas na mesa; a cada 8 s, a tacada move a branca e as outras; quando acaba, a mesa é arrumada de novo |
+| T7.3 | Sala do trono | Olhar | 3 tronos com os líderes sentados, de coroa e capa (só depois do gerador de modelos); 8 alienígenas ajoelhados |
+| T7.4 | Sacar arma na sala (R7.4) | Câmera | Todos atacam; os líderes atiram sem sair do trono |
+| T7.5 | Fugir do subsolo para a superfície em perseguição | Olhar para o céu | 3 naves com 2 alienígenas visíveis em cada uma; luz verde do raio quando a nave fica em cima; 2 caças em rasante sem atirar |
+| T9.1 | Funeral (R9.2) | Ficar na sala do trono | Caixão em frente ao trono do líder morto, luz roxa, legenda "Funeral do líder"; depois luz dourada e legenda da nomeação |
+| T10.1 | Capturado (R10.1) | Câmera | Saco na cabeça (som), depois a sala com o interrogador à frente (alienígena ou humano), perguntas em legenda a cada 8 s, "(você fica calado)" |
+| T10.2 | Fase de tortura (R10.2) | Ouvir e olhar | Tela preta; só a legenda "(tortura)" durante os atos; gritos e sons |
+| T10.3 | Na sala | Segurar E por 2 s | Barra de progresso azul "Pagando R$ 100.000..."; sem saldo: "Saldo insuficiente" em vermelho |
+| T10.4 | Morte (R10.5) | Câmera | Tela volta, controles livres, sem som preso; aparece a tela de caído do spc_ems |
+| T10.5 | Plano B de áudio | Desligar a NUI (ex.: `nui_devtools` com erro) | Sons nativos do jogo no lugar dos sons sintetizados |

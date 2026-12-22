@@ -10,4 +10,5 @@ server_scripts { '@oxmysql/lib/MySQL.lua', '@spc_core/shared/util.lua', 'shared/
     'server/leaders.lua', 'server/interrogation.lua', 'server/surface.lua', 'server/underground.lua', 'server/loops.lua' }
 ui_page 'html/index.html'
 files { 'html/index.html', 'html/app.js', 'html/sounds/*.ogg' }
-client_scripts { 'shared/zancudo_core.lua', 'client/util.lua', 'client/ambient.lua', 'client/underground.lua', 'client/clues.lua', 'client/chase.lua', 'client/interrogation.lua' }
+client_scripts { 'shared/zancudo_core.lua', 'client/util.lua', 'client/netnpcs.lua', 'client/ambient.lua', 'client/surface.lua',
+    'client/underground.lua', 'client/clues.lua', 'client/chase.lua', 'client/interrogation.lua' }

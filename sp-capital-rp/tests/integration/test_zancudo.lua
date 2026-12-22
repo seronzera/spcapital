@@ -139,7 +139,7 @@ it('invasor visto: aviso de 10 s e depois perseguição do Exército (sem alien�
     tick(9); eq(S.chases[P], nil)
     tick(2)
     truthy(S.chases[P]); eq(S.chases[P].area, 'surface'); eq(S.chases[P].kind, 'intrusion')
-    eq(#S.chases[P].entities, Cfg.Army.Squad + 1)
+    eq(#S.chases[P].entities, Cfg.Army.Squad + 2, 'pelotão + viatura + motorista')
 end)
 
 it('captura por proximidade sustentada → algemado → condução → Deliver com art. 606', function()

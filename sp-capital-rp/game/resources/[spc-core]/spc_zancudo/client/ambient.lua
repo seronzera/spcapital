@@ -154,6 +154,11 @@ local function runFuneral()
 end
 
 RegisterNetEvent('spc_zancudo:client:soldierDied', function(index, funeral, respawnMs)
+    -- index numérico = soldado decorativo deste arquivo; texto = soldado de rede (o servidor cuida dele)
+    if type(index) ~= 'number' then
+        if funeral and spawned then runFuneral() end
+        return
+    end
     dead[index] = GetGameTimer() + respawnMs
     local ped = peds[index]
     if ped and DoesEntityExist(ped) and not IsEntityDead(ped) then SetEntityHealth(ped, 0) end
