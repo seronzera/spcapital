@@ -2,16 +2,20 @@
 """
 Gerador procedural da Pistola Xeno (arma alienígena do Projeto ET).
 
-Produz, em build/:
-  - xeno_body_d.dds, xeno_body_s.dds, xeno_glow_d.dds  (texturas A8R8G8B8 com mipmaps)
-  - w_pi_xeno.ydr.xml  (modelo no formato XML do CodeWalker)
-  - w_pi_xeno.ytd.xml  (dicionário de texturas)
-  - preview_*.png      (renderizações para revisão)
+Produz, em build/, para cada variante (comum = w_pi_xeno, do Líder = w_pi_xeno_leader):
+  - <prefixo>_body_d.dds, <prefixo>_body_s.dds, <prefixo>_glow_d.dds  (texturas A8R8G8B8 com mipmaps)
+  - <nome>.ydr.xml  (modelo com esqueleto no formato XML do CodeWalker)
+  - <nome>.ytd.xml  (dicionário de texturas)
+  - <nome>_preview_*.png (renderizações para revisão)
 
 Depois, tools/cwconvert transforma os XML em .ydr/.ytd (binários do GTA V).
 Spec: docs/sp-capital-rp/specs/fort-zancudo-projeto-et.md §4
 
 Eixos do modelo: +X = cano (frente), +Z = cima, origem = mão (topo da empunhadura). Unidades em metros.
+O desenho é feito numa escala de trabalho e reduzido para o comprimento real (LENGTH, ~26 cm, como uma pistola grande).
+
+Esqueleto (nomes que o jogo procura em armas): gun_root (origem, todas as malhas presas nele), gun_gripr (mão direita),
+gun_gripl (mão de apoio), gun_muzzle (boca do emissor: de onde sai o tiro e o efeito), gun_vfx_eject (topo do corpo).
 """
 import math
 import os
@@ -22,7 +26,12 @@ import numpy as np
 from PIL import Image
 
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'build')
-NAME = 'w_pi_xeno'
+LENGTH = 0.26  # comprimento final, da traseira à ponta das garras (m)
+
+VARIANTS = {
+    'common': {'name': 'w_pi_xeno', 'prefix': 'xeno', 'claws': 3, 'crown': 0, 'title': 'Pistola Xeno'},
+    'leader': {'name': 'w_pi_xeno_leader', 'prefix': 'xenol', 'claws': 5, 'crown': 7, 'title': 'Pistola Xeno do Líder'},
+}
 
 
 # ---------------------------------------------------------------------------
@@ -182,7 +191,7 @@ def body_radius(x, ang):
     return ry * (1 + keel * 0.3), rz * (1 + crest + keel)
 
 
-def build():
+def build(var):
     spec, glow = Mesh(), Mesh()
     xs = np.linspace(X0, X1, 90)
     path = np.array([body_center(x) for x in xs])
@@ -211,7 +220,8 @@ def build():
     # Garras do emissor: 3 pinças que avançam, abrem e se fecham (coroa alienígena)
     ring_x, ring_r = X1 + 0.002, 0.019
     tips = []
-    for k, th in enumerate((math.radians(90), math.radians(210), math.radians(330))):
+    nclaw = var['claws']
+    for k, th in enumerate(math.radians(90 + 360 * c / nclaw) for c in range(nclaw)):
         pts = []
         for t in np.linspace(0, 1, 30):
             out = ring_r * (1 + 0.65 * math.sin(math.pi * t) - 0.55 * t * t)
@@ -227,7 +237,16 @@ def build():
         sp = np.array([(X0 + 0.006 - 0.030 * t, sy * (0.006 + 0.010 * t), 0.050 + 0.012 * t) for t in np.linspace(0, 1, 12)])
         spec.add(*body_parts(loft(sp, lambda i, s, a: (0.0045 * (1 - s) + 0.0004, 0.0035 * (1 - s) + 0.0004), 10, True, False)))
 
-    # ---- partes que brilham (emissivas, azul) ----
+    # Coroa do Líder: espinhos em volta do núcleo de energia, inclinados para fora
+    for c in range(var['crown']):
+        a = 2 * math.pi * c / var['crown']
+        base = np.array([0.006 + 0.030 * math.cos(a), 0.017 * math.sin(a), 0.066])
+        tipv = base + np.array([0.010 * math.cos(a), 0.010 * math.sin(a), 0.030 + 0.006 * (c % 2)])
+        sp = np.array([base + (tipv - base) * t for t in np.linspace(0, 1, 10)])
+        spec.add(*body_parts(loft(sp, lambda i, s, a: (0.0040 * (1 - s) + 0.0004, 0.0040 * (1 - s) + 0.0004), 10, True, False)))
+        glow.add(*body_parts(ellipsoid(tuple(tipv), (0.0030, 0.0030, 0.0030), 12, 8)))  # gema na ponta de cada espinho
+
+    # ---- partes que brilham (emissivas) ----
     glow.add(*body_parts(ellipsoid((0.006, 0.0, 0.072), (0.026, 0.0145, 0.0135))))   # núcleo de energia (o "olho")
     glow.add(*body_parts(torus((ring_x, 0.0, body_center(X1)[2]), ring_r, 0.0038)))   # anel do emissor
     glow.add(*body_parts(ellipsoid((X1 + 0.030, 0.0, body_center(X1)[2]), (0.010, 0.0075, 0.0075))))  # carga dentro da coroa
@@ -242,7 +261,17 @@ def build():
             c = body_center(x)
             vp.append(c + np.array([0.0, math.cos(ang) * ry * 1.02, math.sin(ang) * rz * 1.02 + 0.004 * math.sin(x * 90)]))
         glow.add(*body_parts(loft(np.array(vp), lambda i, s, a: (0.0021, 0.0021), 8, True, True)))
-    return spec, glow
+    muzzle = (X1 + 0.030, 0.0, body_center(X1)[2])
+    return spec, glow, muzzle
+
+
+def scale_to_length(spec, glow, muzzle):
+    """Reduz tudo para o comprimento real; a origem (mão) fica no lugar."""
+    allv = np.vstack([spec.arrays()[0], glow.arrays()[0]])
+    k = LENGTH / float(allv[:, 0].max() - allv[:, 0].min())
+    for m in (spec, glow):
+        m.v = [tuple(np.asarray(p) * k) for p in m.v]
+    return k, tuple(np.asarray(muzzle) * k)
 
 
 def body_parts(mesh):
@@ -267,7 +296,7 @@ def fbm(size, octaves=5, seed=7):
     return out / total
 
 
-def textures():
+def textures(var):
     s = 512
     yy, xx = np.mgrid[0:s, 0:s] / s
     n = fbm(s, 6, 3)
@@ -276,7 +305,11 @@ def textures():
     veins = np.abs(np.sin((n * 9 + warp * 4) * math.pi))
     veins = np.clip(1 - veins * 6, 0, 1) ** 1.5
     plates = (np.abs(np.sin(xx * math.pi * 10)) ** 0.3)  # costuras entre placas
-    base = np.stack([24 + 10 * n, 30 + 14 * n, 44 + 20 * n], -1)  # grafite azulado
+    leader = var['crown'] > 0
+    if leader:  # carapaça dourada real, com veias azuis
+        base = np.stack([150 + 60 * n, 112 + 48 * n, 34 + 20 * n], -1)
+    else:
+        base = np.stack([24 + 10 * n, 30 + 14 * n, 44 + 20 * n], -1)  # grafite azulado
     irid = np.stack([12 * np.sin(yy * 6.28 + 1), 18 * np.sin(yy * 6.28 + 2.5), 26 * np.sin(yy * 6.28 + 4)], -1)  # brilho iridescente
     color = base + irid * 0.6 + veins[..., None] * np.array([20, 70, 110])
     color *= (0.75 + 0.25 * plates)[..., None]
@@ -287,10 +320,14 @@ def textures():
     g = 128
     gy, gx = np.mgrid[0:g, 0:g] / g
     pulse = 0.5 + 0.5 * np.sin(gx * math.pi * 6)
-    glow = np.stack([40 + 90 * pulse, 150 + 80 * pulse, 255 + 0 * pulse], -1)
+    if leader:  # brilho branco-azulado mais intenso
+        glow = np.stack([150 + 80 * pulse, 210 + 40 * pulse, 255 + 0 * pulse], -1)
+    else:
+        glow = np.stack([40 + 90 * pulse, 150 + 80 * pulse, 255 + 0 * pulse], -1)
     glow += (fbm(g, 3, 5)[..., None] * 40)
     glow_d = np.clip(glow, 0, 255)
-    return {'xeno_body_d': body_d, 'xeno_body_s': body_s, 'xeno_glow_d': glow_d}
+    p = var['prefix']
+    return {p + '_body_d': body_d, p + '_body_s': body_s, p + '_glow_d': glow_d}
 
 
 def write_dds(path, rgb):
@@ -348,7 +385,38 @@ def geometry_xml(shader_index, mesh):
     ])
 
 
-def drawable_xml(spec, glow):
+def bone_tag(name):
+    """Mesmo cálculo do jogo/CodeWalker para ossos que não são de ped: ElfHash(maiúsculas) % 0xFE8F + 0x170."""
+    h = 0
+    for ch in name.upper().encode():
+        h = ((h << 4) + ch) & 0xFFFFFFFF
+        x = h & 0xF0000000
+        if x:
+            h ^= x >> 24
+        h &= ~x & 0xFFFFFFFF
+    return h % 0xFE8F + 0x170
+
+
+def skeleton_xml(bones):
+    items = []
+    for i, (name, parent, pos) in enumerate(bones):
+        sib = -1
+        for j in range(i + 1, len(bones)):
+            if bones[j][1] == parent:
+                sib = j
+                break
+        items.append('\n'.join([
+            '    <Item>', '     <Name>%s</Name>' % name, '     <Tag value="%d" />' % bone_tag(name),
+            '     <Index value="%d" />' % i, '     <ParentIndex value="%d" />' % parent, '     <SiblingIndex value="%d" />' % sib,
+            '     <Flags>None</Flags>',
+            '     <Translation x="%s" y="%s" z="%s" />' % tuple(fmt(c) for c in pos),
+            '     <Rotation x="0" y="0" z="0" w="1" />', '     <Scale x="1" y="1" z="1" />',
+            '     <TransformUnk x="0" y="0" z="0" w="0" />', '    </Item>']))
+    return '\n'.join([' <Skeleton>', '  <Unknown1C value="0" />', '  <Unknown50 value="0" />', '  <Unknown54 value="0" />',
+                      '  <Unknown58 value="0" />', '  <Bones>', *items, '  </Bones>', ' </Skeleton>'])
+
+
+def drawable_xml(var, spec, glow, bones):
     allv = np.vstack([spec.arrays()[0], glow.arrays()[0]])
     lo, hi = allv.min(0), allv.max(0)
     center = (lo + hi) / 2
@@ -357,13 +425,13 @@ def drawable_xml(spec, glow):
     vec = lambda pname, x, y=0, z=0, w=0: '     <Item name="%s" type="Vector" x="%s" y="%s" z="%s" w="%s" />' % (pname, fmt(x), fmt(y), fmt(z), fmt(w))
     shaders = '\n'.join([
         '   <Item>', '    <Name>spec</Name>', '    <FileName>spec.sps</FileName>', '    <RenderBucket value="0" />', '    <Parameters>',
-        tex('DiffuseSampler', 'xeno_body_d'), tex('SpecSampler', 'xeno_body_s'),
+        tex('DiffuseSampler', var['prefix'] + '_body_d'), tex('SpecSampler', var['prefix'] + '_body_s'),
         vec('specularFresnel', 0.97), vec('specularFalloffMult', 70), vec('specularIntensityMult', 0.9),
         vec('specMapIntMask', 1, 0, 0), vec('wetnessMultiplier', 1), vec('useTessellation', 0), vec('HardAlphaBlend', 1),
         vec('globalAnimUV0', 1, 0, 0), vec('globalAnimUV1', 0, 1, 0),
         '    </Parameters>', '   </Item>',
         '   <Item>', '    <Name>emissivestrong</Name>', '    <FileName>emissivestrong.sps</FileName>', '    <RenderBucket value="0" />', '    <Parameters>',
-        tex('DiffuseSampler', 'xeno_glow_d'),
+        tex('DiffuseSampler', var['prefix'] + '_glow_d'),
         vec('globalAnimUV0', 1, 0, 0), vec('globalAnimUV1', 0, 1, 0), vec('emissiveMultiplier', 6),
         vec('useTessellation', 0), vec('HardAlphaBlend', 1), vec('matMaterialColorScale', 1, 0, 0, 1),
         '    </Parameters>', '   </Item>',
@@ -371,7 +439,7 @@ def drawable_xml(spec, glow):
     return '\n'.join([
         '<?xml version="1.0" encoding="UTF-8"?>',
         '<Drawable>',
-        ' <Name>%s</Name>' % NAME,
+        ' <Name>%s</Name>' % var['name'],
         ' <BoundingSphereCenter x="%s" y="%s" z="%s" />' % tuple(fmt(c) for c in center),
         ' <BoundingSphereRadius value="%s" />' % fmt(radius),
         ' <BoundingBoxMin x="%s" y="%s" z="%s" />' % tuple(fmt(c) for c in lo),
@@ -383,6 +451,7 @@ def drawable_xml(spec, glow):
         '   <RenderMask value="255" />', '   <Flags value="0" />', '   <HasSkin value="0" />', '   <BoneIndex value="0" />', '   <Unknown1 value="0" />',
         '   <Geometries>', geometry_xml(0, spec), geometry_xml(1, glow), '   </Geometries>',
         '  </Item>', ' </DrawableModelsHigh>',
+        skeleton_xml(bones),
         ' <Lights />',
         '</Drawable>', '',
     ])
@@ -401,7 +470,7 @@ def ytd_xml(entries):
 # ---------------------------------------------------------------------------
 # Prévia
 # ---------------------------------------------------------------------------
-def preview(spec, glow, path, elev, azim, title):
+def preview(spec, glow, path, elev, azim, title, var):
     import matplotlib
     matplotlib.use('Agg')
     import matplotlib.pyplot as plt
@@ -419,7 +488,8 @@ def preview(spec, glow, path, elev, azim, title):
             fn = normalize(np.cross(tri[1] - tri[0], tri[2] - tri[0]))
             d = max(0.0, float(np.dot(fn, light)))
             if kind == 'spec':
-                col = np.array([0.30, 0.37, 0.48]) * (0.30 + 0.70 * d) + np.array([0.45, 0.65, 0.8]) * d ** 10
+                tint = np.array([0.62, 0.48, 0.16]) if var['crown'] else np.array([0.30, 0.37, 0.48])
+                col = tint * (0.30 + 0.70 * d) + np.array([0.45, 0.65, 0.8]) * d ** 10
             else:
                 col = np.array([0.35, 0.75, 1.0]) * (0.85 + 0.15 * d)
             polys.append(tri)
@@ -436,25 +506,43 @@ def preview(spec, glow, path, elev, azim, title):
     plt.close(fig)
 
 
+def make(var):
+    name = var['name']
+    spec, glow, muzzle = build(var)
+    k, muzzle = scale_to_length(spec, glow, muzzle)
+    allv = np.vstack([spec.arrays()[0], glow.arrays()[0]])
+    top = float(allv[:, 2].max())
+    bones = [
+        ('gun_root', -1, (0.0, 0.0, 0.0)),
+        ('gun_gripr', 0, (0.0, 0.0, 0.0)),
+        ('gun_gripl', 0, (0.012, 0.0, -0.045)),
+        ('gun_muzzle', 0, muzzle),
+        ('gun_vfx_eject', 0, (0.0, 0.0, top)),
+    ]
+    entries = {}
+    for tname, rgb in textures(var).items():
+        mips = write_dds(os.path.join(OUT, tname + '.dds'), rgb)
+        entries[tname] = (rgb.shape[1], rgb.shape[0], mips)
+        Image.fromarray(rgb.astype(np.uint8)).save(os.path.join(OUT, tname + '.png'))
+    with open(os.path.join(OUT, name + '.ydr.xml'), 'w') as f:
+        f.write(drawable_xml(var, spec, glow, bones))
+    with open(os.path.join(OUT, name + '.ytd.xml'), 'w') as f:
+        f.write(ytd_xml(entries))
+    size = allv.max(0) - allv.min(0)
+    print('%s: escala=%.3f tamanho=%.3f x %.3f x %.3f m | boca=(%.3f, %.3f, %.3f) | vertices=%d triangulos=%d' % (
+        name, k, size[0], size[1], size[2], muzzle[0], muzzle[1], muzzle[2],
+        len(spec.v) + len(glow.v), len(spec.idx) + len(glow.idx)))
+    if '--no-preview' not in sys.argv:
+        t = var['title']
+        preview(spec, glow, os.path.join(OUT, name + '_preview_lado.png'), 8, -90, t + ' — lateral', var)
+        preview(spec, glow, os.path.join(OUT, name + '_preview_34.png'), 22, -55, t + ' — 3/4', var)
+        preview(spec, glow, os.path.join(OUT, name + '_preview_frente.png'), 12, -5, t + ' — emissor', var)
+
+
 def main():
     os.makedirs(OUT, exist_ok=True)
-    spec, glow = build()
-    tex = textures()
-    entries = {}
-    for name, rgb in tex.items():
-        mips = write_dds(os.path.join(OUT, name + '.dds'), rgb)
-        entries[name] = (rgb.shape[1], rgb.shape[0], mips)
-        Image.fromarray(rgb.astype(np.uint8)).save(os.path.join(OUT, name + '.png'))
-    with open(os.path.join(OUT, NAME + '.ydr.xml'), 'w') as f:
-        f.write(drawable_xml(spec, glow))
-    with open(os.path.join(OUT, NAME + '.ytd.xml'), 'w') as f:
-        f.write(ytd_xml(entries))
-    sv, gv = len(spec.v), len(glow.v)
-    print('vertices: corpo=%d brilho=%d | triangulos: corpo=%d brilho=%d' % (sv, gv, len(spec.idx), len(glow.idx)))
-    if '--no-preview' not in sys.argv:
-        preview(spec, glow, os.path.join(OUT, 'preview_lado.png'), 8, -90, 'Pistola Xeno — lateral')
-        preview(spec, glow, os.path.join(OUT, 'preview_34.png'), 22, -55, 'Pistola Xeno — 3/4')
-        preview(spec, glow, os.path.join(OUT, 'preview_frente.png'), 12, -5, 'Pistola Xeno — emissor')
+    for var in VARIANTS.values():
+        make(var)
 
 
 if __name__ == '__main__':

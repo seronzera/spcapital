@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Gera a Pistola Xeno (modelo + texturas) e copia para o recurso spc_xeno.
+# Gera as Pistolas Xeno (comum e do Líder: modelo + texturas, Gen9) e copia para o recurso spc_xeno.
 # Requisitos: Python 3 (numpy, pillow, matplotlib), .NET 8 SDK e um clone do CodeWalker
 #   (padrão: ../../../../dexyfex/codewalker; ou CODEWALKER_CORE=/caminho/CodeWalker.Core.csproj).
 set -euo pipefail
@@ -12,8 +12,13 @@ PROPS=()
 python3 "$HERE/generate.py"
 dotnet build -c Release "$TOOLS/cwconvert/cwconvert.csproj" "${PROPS[@]}" >/dev/null
 CW="$TOOLS/cwconvert/bin/Release/net8.0/cwconvert"
-"$CW" ytd "$HERE/build/w_pi_xeno.ytd.xml" "$HERE/build" "$HERE/build/w_pi_xeno.ytd"
-"$CW" ydr "$HERE/build/w_pi_xeno.ydr.xml" "$HERE/build" "$HERE/build/w_pi_xeno.ydr"
-mkdir -p "$DEST"
-cp "$HERE/build/w_pi_xeno.ydr" "$HERE/build/w_pi_xeno.ytd" "$DEST/"
-echo "Pistola Xeno gerada em $DEST"
+# O servidor é FiveM Enhanced: o que vai para o recurso é Gen9. A cópia Gen8 fica em build/gen8 para comparação.
+mkdir -p "$DEST" "$HERE/build/gen8"
+for NAME in w_pi_xeno w_pi_xeno_leader; do
+  "$CW" --gen9 ytd "$HERE/build/$NAME.ytd.xml" "$HERE/build" "$HERE/build/$NAME.ytd"
+  "$CW" --gen9 ydr "$HERE/build/$NAME.ydr.xml" "$HERE/build" "$HERE/build/$NAME.ydr"
+  "$CW" ytd "$HERE/build/$NAME.ytd.xml" "$HERE/build" "$HERE/build/gen8/$NAME.ytd" >/dev/null
+  "$CW" ydr "$HERE/build/$NAME.ydr.xml" "$HERE/build" "$HERE/build/gen8/$NAME.ydr" >/dev/null
+  cp "$HERE/build/$NAME.ydr" "$HERE/build/$NAME.ytd" "$DEST/"
+done
+echo "Pistolas Xeno (comum e do Líder, Gen9) geradas em $DEST"
