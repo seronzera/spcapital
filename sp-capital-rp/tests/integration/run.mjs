@@ -80,10 +80,16 @@ files.push(res('spc_needs', 'shared', 'needs_core.lua'), res('spc_needs', 'serve
 files.push(res('spc_bank', 'shared', 'config.lua'), res('spc_bank', 'shared', 'bank_core.lua'), res('spc_bank', 'server', 'main.lua'));
 files.push(res('spc_zancudo', 'shared', 'config.lua'), res('spc_zancudo', 'shared', 'npcs.lua'),
   res('spc_zancudo', 'shared', 'zancudo_core.lua'), res('spc_zancudo', 'server', 'main.lua'));
-for (const f of files) await lua.doString(readFileSync(f, 'utf8'));
+// Cada arquivo roda como o recurso da pasta dele (exports, GetCurrentResourceName, GetResourceState)
+for (const f of files) {
+  const m = f.match(/\[spc-[a-z]+\][\/\\](spc_[a-z_]+)/);
+  if (m) await lua.doString(`Fake.currentResource = '${m[1]}'; Fake.resourceStates['${m[1]}'] = 'started'`);
+  await lua.doString(readFileSync(f, 'utf8'));
+}
+await lua.doString("Fake.currentResource = 'spc_core'");
 
 let passed = 0, failed = 0;
-for (const suite of ['test_server.lua', 'test_admin.lua', 'test_phase2.lua', 'test_zancudo.lua']) {
+for (const suite of ['test_fake.lua', 'test_server.lua', 'test_admin.lua', 'test_phase2.lua', 'test_zancudo.lua']) {
   const r = await lua.doString(readFileSync(join(here, suite), 'utf8'));
   for (const f of Object.values(r.failures ?? {})) console.log(`FALHOU  [${suite}] ${f}`);
   passed += r.passed; failed += r.failed;

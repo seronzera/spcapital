@@ -28,11 +28,104 @@ json = { encode = function(v) return jsonEncode(v) end, decode = function(s) ret
 function GetGameTimer() Fake.now = Fake.now + 1; return Fake.now end
 function GetConvarInt() return 0 end
 function GetConvar(_, default) return default end
-function GetResourceState() return 'missing' end
-function GetInvokingResource() return 'test_resource' end
-function GetCurrentResourceName() return 'spc_core' end
-function Wait() end
-function CreateThread() end
+
+-- Recursos: o run.mjs troca Fake.currentResource antes de carregar os arquivos de cada recurso.
+-- Fake.resourceStates[nome] = 'started' | 'stopped' | ... (o que não estiver aqui é 'missing').
+Fake.currentResource, Fake.resourceStates, Fake.invoking = 'spc_core', {}, 'test_resource'
+function GetResourceState(name) return Fake.resourceStates[name] or 'missing' end
+function GetInvokingResource() return Fake.invoking end
+function GetCurrentResourceName() return Fake.currentResource end
+
+-- Relógio: os.time() anda junto com Fake.advance (Fake.timeOffset em milissegundos).
+Fake.timeOffset = 0
+local realTime = os.time
+os.time = function(t) if t then return realTime(t) end return realTime() + Fake.timeOffset // 1000 end
+
+-- Threads cooperativas: CreateThread cria uma corrotina que só roda quando o teste chama Fake.advance(ms).
+-- Wait(ms) dentro dela suspende até o relógio passar. Fora de thread, Wait não faz nada (como antes).
+-- O :await() do wasmoon também suspende a corrotina; o agendador repassa essa suspensão para o wasmoon.
+local WAIT = {}
+Fake.threads, Fake.threadErrors = {}, {}
+local current
+function CreateThread(fn)
+    local t = { co = coroutine.create(fn), wake = Fake.now, resource = Fake.currentResource }
+    Fake.threads[#Fake.threads + 1] = t
+    return t
+end
+Citizen = { CreateThread = CreateThread, Wait = function(ms) return Wait(ms) end }
+function Wait(ms)
+    if current and coroutine.running() == current.co then return coroutine.yield(WAIT, ms or 0) end
+end
+function SetTimeout(ms, fn) CreateThread(function() Wait(ms); fn() end) end
+
+local function step(t)
+    local prev = current
+    current = t
+    local res = table.pack(coroutine.resume(t.co))
+    while res[1] and coroutine.status(t.co) == 'suspended' and res[2] ~= WAIT do
+        -- suspensão estrangeira (await do wasmoon): propaga até o wasmoon e retoma depois
+        current = prev
+        coroutine.yield(table.unpack(res, 2, res.n))
+        current = t
+        res = table.pack(coroutine.resume(t.co))
+    end
+    current = prev
+    if not res[1] then
+        t.dead = true
+        Fake.threadErrors[#Fake.threadErrors + 1] = t.resource .. ': ' .. tostring(res[2])
+        print('[fake] erro em thread de ' .. t.resource .. ': ' .. tostring(res[2]))
+    elseif coroutine.status(t.co) == 'dead' then
+        t.dead = true
+    else
+        t.wake = Fake.now + (res[3] or 0)
+    end
+end
+
+-- Avança o relógio em ms, acordando as threads na ordem certa. `only` limita a um recurso.
+function Fake.advance(ms, only)
+    local target = Fake.now + (ms or 0)
+    local startSec = Fake.now
+    while true do
+        local nextT
+        for _, t in ipairs(Fake.threads) do
+            if not t.dead and t.wake <= target and (not only or t.resource == only)
+                and (not nextT or t.wake < nextT.wake) then nextT = t end
+        end
+        if not nextT then break end
+        if nextT.wake > Fake.now then
+            Fake.timeOffset = Fake.timeOffset + (nextT.wake - Fake.now)
+            Fake.now = nextT.wake
+        end
+        step(nextT)
+    end
+    Fake.timeOffset = Fake.timeOffset + (target - Fake.now)
+    Fake.now = target
+    local alive = {}
+    for _, t in ipairs(Fake.threads) do if not t.dead then alive[#alive + 1] = t end end
+    Fake.threads = alive
+    return Fake.now - startSec
+end
+
+-- vector3 com as operações que o código do servidor usa (#(a - b) = distância)
+local V = {}
+V.__index = V
+local function vec(x, y, z) return setmetatable({ x = x or 0.0, y = y or 0.0, z = z or 0.0 }, V) end
+V.__add = function(a, b) return vec(a.x + b.x, a.y + b.y, a.z + b.z) end
+V.__sub = function(a, b) return vec(a.x - b.x, a.y - b.y, a.z - b.z) end
+V.__mul = function(a, b)
+    if type(a) == 'number' then a, b = b, a end
+    if type(b) == 'number' then return vec(a.x * b, a.y * b, a.z * b) end
+    return vec(a.x * b.x, a.y * b.y, a.z * b.z)
+end
+V.__div = function(a, b) return vec(a.x / b, a.y / b, a.z / b) end
+V.__unm = function(a) return vec(-a.x, -a.y, -a.z) end
+V.__len = function(a) return math.sqrt(a.x * a.x + a.y * a.y + a.z * a.z) end
+V.__eq = function(a, b) return a.x == b.x and a.y == b.y and a.z == b.z end
+V.__tostring = function(a) return ('vector3(%g, %g, %g)'):format(a.x, a.y, a.z) end
+vector3, vec3 = vec, vec
+function vector4(x, y, z, w) local v = vec(x, y, z); v.w = w or 0.0; return v end
+vec4 = vector4
+function Fake.vec(p) return vec(p.x, p.y, p.z) end
 
 function AddEventHandler(name, fn)
     Fake.events[name] = Fake.events[name] or {}
@@ -53,7 +146,7 @@ function GetNumPlayerTokens(src) return #(Fake.tokens[src] or {}) end
 function GetPlayerToken(src, i) return (Fake.tokens[src] or {})[i + 1] end
 Fake.coords = {}
 function GetPlayerPed(src) return src end
-function GetEntityCoords(ped) return Fake.coords[ped] or { x = 100.5, y = 200.25, z = 30.0 } end
+function GetEntityCoords(ped) local c = Fake.coords[ped] or { x = 100.5, y = 200.25, z = 30.0 }; return vec(c.x, c.y, c.z) end
 function GetPlayers()
     local out = {}
     for src in pairs(SPC.Players.bySource) do out[#out + 1] = tostring(src) end
@@ -61,12 +154,13 @@ function GetPlayers()
 end
 
 -- Inventário simulado (ox_inventory): Fake.inv[src][item] = quantidade
+-- Fake.failAdd = true faz todo AddItem falhar; = { item = true } faz só esses itens falharem.
 Fake.inv, Fake.failAdd = {}, false
 local function bag(src) Fake.inv[src] = Fake.inv[src] or {}; return Fake.inv[src] end
 Fake.exportsTable.CanCarryItem = function() return true end
 Fake.exportsTable.GetItemCount = function(src, item) return bag(src)[item] or 0 end
 Fake.exportsTable.AddItem = function(src, item, n)
-    if Fake.failAdd then return false end
+    if Fake.failAdd == true or (type(Fake.failAdd) == 'table' and Fake.failAdd[item]) then return false end
     bag(src)[item] = (bag(src)[item] or 0) + n
     return true
 end
@@ -83,13 +177,26 @@ function Player(src)
     return { state = setmetatable({ set = function(_, k, v) bag[k] = v end }, { __index = bag }) }
 end
 
--- exports(name, fn) registra; exports.recurso:Nome(...) chama o registrado (o self é descartado, como no FiveM)
-local resourceProxy = setmetatable({}, { __index = function(_, name)
-    return function(_, ...) return Fake.exportsTable[name](...) end
-end })
+-- exports(name, fn) registra no recurso atual (e na tabela plana, por compatibilidade);
+-- exports.recurso:Nome(...) procura primeiro no recurso, depois na tabela plana (o self é descartado, como no FiveM).
+-- Fake.setExport('spc_police', 'Arrest', fn) simula o export de um recurso que não foi carregado.
+Fake.resExports = {}
+function Fake.setExport(res, name, fn)
+    Fake.resExports[res] = Fake.resExports[res] or {}
+    Fake.resExports[res][name] = fn
+end
 exports = setmetatable({}, {
-    __call = function(_, name, fn) Fake.exportsTable[name] = fn end,
-    __index = function() return resourceProxy end,
+    __call = function(_, name, fn)
+        Fake.exportsTable[name] = fn
+        Fake.setExport(Fake.currentResource, name, fn)
+    end,
+    __index = function(_, res)
+        return setmetatable({}, { __index = function(_, name)
+            local fn = (Fake.resExports[res] or {})[name] or Fake.exportsTable[name]
+            if not fn then error(('No such export %s in resource %s'):format(name, res), 2) end
+            return function(_, ...) return fn(...) end
+        end })
+    end,
 })
 
 Fake.commands = {}
@@ -103,7 +210,7 @@ function Fake.run(src, line)
 end
 function GetPlayerName(src) return Fake.identifiers[src] and 'Jogador' or nil end
 function GetPlayerEndpoint() return '127.0.0.1' end
-function SetEntityCoords(ped, x, y, z) Fake.coords[ped] = { x = x, y = y, z = z } end
+function SetEntityCoords(ped, x, y, z) Fake.coords[ped] = vec(x, y, z) end
 function SetEntityHeading() end
 Fake.buckets = {}
 function SetPlayerRoutingBucket(src, b) Fake.buckets[src] = b end
