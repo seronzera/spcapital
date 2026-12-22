@@ -6,11 +6,12 @@
 ## 0. Decisões do dono (v2.0) — prevalecem sobre o resto deste documento
 
 ### 0.1 Entrada na base (superfície)
-- **Visita paga:** NPC no portão principal cobra **R$ 1.000** (ledger) e libera circular pela base por **1 hora** ou até
+- **Visita paga:** NPC no portão principal cobra **R$ 1.000** (ledger, `SINK_FEE`, motivo `zancudo.visit`) e libera circular pela base por **1 hora** ou até
   sair da área da base (o que vier primeiro). Depois, precisa pagar de novo.
 - **Invasão sem visita:** soldados da superfície que avistarem o invasor (dentro da área restrita) o **perseguem**
   (só exército, **sem alienígenas**). Capturado nessa perseguição → **cadeia de 10 meses (10 min) + multa de R$ 10.000**
-  por invasão (sistema de polícia/justiça). **Não há tortura** nesse caso.
+  por invasão, aplicadas por `exports.spc_police:Arrest(src, { articles = {606}, reason })` (artigo 606 "Invasão de
+  área militar": 10 meses, R$ 10.000, sem atenuantes; não chamar `IssueFine` junto). **Não há tortura** nesse caso.
 - **Tortura/interrogatório (§7)** só para quem invadiu o **subsolo** (descobriu o segredo dos alienígenas).
 
 ### 0.2 Sala do trono (subsolo)
