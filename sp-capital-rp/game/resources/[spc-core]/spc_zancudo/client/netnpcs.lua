@@ -160,6 +160,17 @@ local function apply(ped, d, sig)
         end
         return
     end
+    if role == 'army_heli_pilot' then
+        local heli = intoVehicle(ped, d.vehicle, -1)
+        if not heli then return end
+        SetVehicleEngineOn(heli, true, true, false)
+        SetHeliBladesFullSpeed(heli)
+        keep(ped, sig, function()
+            local t = playerPedOf(d.target)
+            if t then TaskHeliChase(ped, t, 0.0, 0.0, 45.0) end
+        end, 4000)
+        return
+    end
     if role == 'interceptor_pilot' or role == 'strafer_pilot' then
         local jet = intoVehicle(ped, d.jet, -1)
         if not jet then return end
@@ -172,9 +183,20 @@ local function apply(ped, d, sig)
             if role == 'interceptor_pilot' then -- sobrevoo: ataque com mísseis à aeronave
                 local veh = GetVehiclePedIsIn(t, false)
                 if veh ~= 0 then TaskPlaneMission(ped, jet, veh, 0, 0.0, 0.0, 0.0, 6, 100.0, 0.0, 90.0, 0, 200.0) end
-            else -- perseguição: rasantes sobre o perseguido, sem atirar
+            else -- perseguição: rasantes sobre o perseguido e rajadas NÃO letais no chão ao redor (dano 0, a 10–18 m)
                 local p = GetEntityCoords(t)
                 TaskPlaneMission(ped, jet, 0, 0, p.x, p.y, p.z + 45.0, 4, 80.0, 0.0, 90.0, 0, 40.0)
+                local jp = GetEntityCoords(jet)
+                if #(jp - p) <= 350.0 then
+                    local gun = GetHashKey('VEHICLE_WEAPON_PLAYER_LAZER')
+                    for k = 1, 6 do
+                        local a = math.random() * math.pi * 2
+                        local r = 10.0 + math.random() * 8.0
+                        ShootSingleBulletBetweenCoords(jp.x, jp.y, jp.z - 2.0, p.x + math.cos(a) * r, p.y + math.sin(a) * r, p.z - 1.0,
+                            0, true, gun, ped, true, false, 1500.0)
+                        Wait(60)
+                    end
+                end
             end
         end, 3000)
         return
@@ -224,34 +246,51 @@ end
 ---------------------------------------------------------------------------
 -- Laço do dono (500 ms): aplica quando a assinatura muda ou quando eu viro dono
 ---------------------------------------------------------------------------
-local function scan(pool)
-    for _, e in ipairs(GetGamePool(pool)) do
-        local d = stateOf(e)
-        if d and NetworkGetEntityIsNetworked(e) then
-            if NetworkHasControlOfEntity(e) then
-                local sig = signature(d)
-                if applied[e] ~= sig then
-                    applied[e] = sig
-                    if pool == 'CPed' then
-                        base(e, d)
-                        apply(e, d, sig)
-                    elseif pool == 'CObject' and d.role == 'ufo' then
-                        FreezeEntityPosition(e, true)
-                        driveUfo(e, d, sig)
-                    end
-                end
-            elseif applied[e] then
-                applied[e], loops[e] = nil, nil -- perdi o controle: o novo dono reaplica
+-- Só as entidades com o state bag `spcz` entram na lista (desempenho: longe da base o custo é zero, spec §17)
+local known = {} -- netId → true
+AddStateBagChangeHandler('spcz', nil, function(bagName, _, value)
+    local netId = tonumber(bagName:match('^entity:(%d+)$'))
+    if netId then known[netId] = value ~= nil or nil end
+end)
+SPCZC.knownEntities = function()
+    local out = {}
+    for netId in pairs(known) do
+        if NetworkDoesNetworkIdExist(netId) then
+            local e = NetworkGetEntityFromNetworkId(netId)
+            if e ~= 0 and DoesEntityExist(e) then out[#out + 1] = e end
+        end
+    end
+    return out
+end
+
+exports('KnownEntities', function() return SPCZC.knownEntities() end) -- usado pela spc_xeno (raio dos NPCs)
+
+local function step(e)
+    local d = stateOf(e)
+    if not d then return end
+    if NetworkHasControlOfEntity(e) then
+        local sig = signature(d)
+        if applied[e] ~= sig then
+            applied[e] = sig
+            if IsEntityAPed(e) then
+                base(e, d)
+                apply(e, d, sig)
+            elseif IsEntityAnObject(e) and d.role == 'ufo' then
+                FreezeEntityPosition(e, true)
+                driveUfo(e, d, sig)
             end
         end
+    elseif applied[e] then
+        applied[e], loops[e] = nil, nil -- perdi o controle: o novo dono reaplica
     end
 end
 
 CreateThread(function()
     while true do
-        scan('CPed'); scan('CObject')
+        local list = SPCZC.knownEntities()
+        for _, e in ipairs(list) do step(e) end
         for e in pairs(applied) do if not DoesEntityExist(e) then applied[e], loops[e] = nil, nil end end
-        Wait(500)
+        Wait(#list > 0 and 500 or 1500)
     end
 end)
 
@@ -261,8 +300,8 @@ end)
 CreateThread(function()
     while true do
         local any = false
-        for _, o in ipairs(GetGamePool('CObject')) do
-            local d = stateOf(o)
+        for _, o in ipairs(SPCZC.knownEntities()) do
+            local d = IsEntityAnObject(o) and stateOf(o)
             if d and d.role == 'ufo' then
                 any = true
                 local t = playerPedOf(d.target)
@@ -298,8 +337,8 @@ CreateThread(function()
         local relevant = not st.zancudoChased and not st.zancudoCaptured and not IsEntityDead(ped)
             and (under or (not SPCZC.visiting and Z.inRestricted(pos, Cfg.Restricted)))
         if relevant then
-            for _, e in ipairs(GetGamePool('CPed')) do
-                local d = stateOf(e)
+            for _, e in ipairs(SPCZC.knownEntities()) do
+                local d = IsEntityAPed(e) and stateOf(e)
                 if d and not d.dead and d.id and ((under and d.area == 'under' and GetEntityModel(e) == ALIEN)
                     or (not under and d.area == 'surface')) then
                     local range = under and Cfg.Spot.Distance or Cfg.Intruder.SeeDistance

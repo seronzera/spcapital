@@ -266,7 +266,7 @@ function Under.tick(deltaMs)
                 ch.heldMs = 0
             end
             if ch.ufoMs >= Cfg.Chase.UfoBeamMs then Under.capture(src, 'alien')
-            elseif ch.closeMs >= Cfg.Army.RestrainMs then Under.capture(src, by)
+            elseif ch.closeMs >= Cfg.Army.RestrainMs or S.lowHealth(src) then Under.capture(src, by)
             elseif escaped then endChase(src, 'escaped'); S.notify(src, 'Você despistou todos eles... por enquanto.', 'success')
             elseif Z.chaseExpired(ch.startedAt, t, Cfg.Chase) then endChase(src, 'timeout'); S.notify(src, 'A perseguição perdeu o seu rastro.', 'inform')
             end

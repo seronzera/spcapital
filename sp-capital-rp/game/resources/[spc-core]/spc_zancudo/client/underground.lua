@@ -52,8 +52,8 @@ CreateThread(function()
     local crownM, capeM = firstModel(MODELS.crown), firstModel(MODELS.cape)
     while true do
         if active then
-            for _, ped in ipairs(GetGamePool('CPed')) do
-                local d = Entity(ped).state.spcz
+            for _, ped in ipairs(SPCZC.knownEntities()) do
+                local d = IsEntityAPed(ped) and Entity(ped).state.spcz
                 if d and d.role == 'leader' and not d.dead and not attached[ped] and GetEntityModel(ped) == ALIEN then
                     local list = {}
                     if crownM then

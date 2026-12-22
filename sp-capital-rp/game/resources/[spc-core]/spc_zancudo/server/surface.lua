@@ -92,6 +92,16 @@ function Surface.startArmyChase(src, kind)
             vehicle = NetworkGetNetworkIdFromEntity(veh), human = true })
         if driver then ch.entities[#ch.entities + 1] = driver end
     end
+    -- helicóptero do Exército acompanhando do alto
+    local p = S.posOf(src)
+    local hc = { x = p.x + 250.0, y = p.y, z = p.z + 80.0, h = 0.0 }
+    local heli = S.spawnVehicle(Cfg.Army.Vehicles.air, hc, { id = 'army_heli_' .. src, role = 'army_heli', target = src, mode = 'chase' })
+    if heli then
+        ch.entities[#ch.entities + 1] = heli
+        local pilot = S.spawnPed('s_m_y_pilot_01', hc, { id = 'army_heli_pilot_' .. src, role = 'army_heli_pilot', target = src, mode = 'chase',
+            vehicle = NetworkGetNetworkIdFromEntity(heli), human = true })
+        if pilot then ch.entities[#ch.entities + 1] = pilot end
+    end
     N.engage(function(rec) return rec.def.area == 'surface' end, src, 'chase')
     S.alarm()
     Player(src).state:set('zancudoChased', true, true)
@@ -287,7 +297,10 @@ end
 function Surface.tick(deltaMs)
     local t = S.now()
     for _, src in ipairs(S.players()) do
-        if S.character(src) and not state.captures[src] and not state.conducts[src] and not state.underground[src] then
+        -- desempenho (spec §17): longe da base e sem nada pendente, não há o que conferir
+        local pending = state.visits[src] or state.warns[src] or state.overflights[src] or state.near[src]
+        local far = not pending and Z.distance(S.posOf(src), Cfg.Base) > Cfg.FarSkipDistance
+        if not far and S.character(src) and not state.captures[src] and not state.conducts[src] and not state.underground[src] then
             local v = state.visits[src]
             if v then
                 if nowSec() >= v.expiresAt then Surface.endVisit(src, 'expired', 'Sua visita ao Fort Zancudo acabou.')
@@ -324,7 +337,7 @@ function Surface.tick(deltaMs)
             if closest <= Cfg.Army.CaptureDistance then ch.closeMs = (ch.closeMs or 0) + deltaMs else ch.closeMs = 0 end
             local escaped
             ch.heldMs, escaped = Z.escapeProgress(p, Cfg.Base, Cfg.Chase, ch.heldMs, deltaMs)
-            if ch.closeMs >= Cfg.Army.RestrainMs then
+            if ch.closeMs >= Cfg.Army.RestrainMs or S.lowHealth(src) then
                 Surface.captureByArmy(src, ch.kind)
             elseif escaped then
                 endChase(src, 'escaped'); S.notify(src, 'Você despistou o Exército... por enquanto.', 'success')

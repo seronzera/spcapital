@@ -187,6 +187,7 @@ exports('ReturnedLeaderSerials', Reg.returnedLeaderSerials)
 exports('AssignLeader', Reg.assignLeader)
 exports('DropFromNpc', Reg.dropFromNpc)
 exports('Wipe', Reg.wipe)
+exports('OnItemDestroyed', Reg.onItemDestroyed)
 exports('IsXeno', function(name) return X.Weapons[name] ~= nil end)
 
 AddEventHandler('playerDropped', function() history[source], lastBeam[source] = nil, nil end)

@@ -135,3 +135,30 @@ Convenções:
 
 Objetos próprios: `tools/zancudo-props/build.sh` gera os 7 modelos Gen9 (ydr 159, ytd 5) + `spc_zancudo_props.ytyp`
 (arquétipos; `DLC_ITYP_REQUEST` no manifesto). A geração é reproduzível (md5 igual em duas execuções). Trono e lousa têm colisão (caixas).
+| R4.6 | Perseguição do Exército | Levar dano (ex.: queda) até a vida do GTA ≤ 120, ainda vivo | Capturado e conduzido (não morre) |
+| T3.4 | Perseguição do Exército | Olhar para o céu | Valkyrie com piloto acompanhando a ~45 m de altura |
+| T7.6 | Perseguição do subsolo na superfície | Ficar parado em campo aberto | Caças passam em rasante e as rajadas acertam o chão a 10–18 m, **sem tirar vida** |
+
+### Desempenho (passo 12) — medições no jogo com `resmon`
+
+| # | Onde | Esperado |
+|---|---|---|
+| P1 | Longe da base (centro da cidade), sem nada do Projeto ET por perto | `spc_zancudo` e `spc_xeno` ≈ 0,00 ms no cliente |
+| P2 | Dentro da base, visitando | cliente ≤ 0,15 ms |
+| P3 | No subsolo, sem perseguição | cliente ≤ 0,15 ms |
+| P4 | Perseguição do subsolo na superfície (naves, caças, Exército) | cliente ≤ 0,15 ms fora dos momentos de disparo; servidor ≤ 0,5 ms |
+| P5 | Servidor com o laço da superfície (1 s) | ≤ 0,5 ms com todos os jogadores conectados |
+
+## Texto para o ESTADO-ATUAL (o Claude do PC aplica)
+
+> **Fort Zancudo v2 + armas Xeno (branch `nuvem/zancudo-completo`)** — código completo; falta a validação no jogo (PLANO-ZANCUDO.md).
+> - Servidor (`spc_zancudo/server`): visita paga (R$ 1.000, 1 h, persiste), detecção de invasor com aviso de 10 s, perseguição
+>   não letal do Exército (pelotão, viatura e helicóptero), captura (proximidade 3 s, vida baixa ou rendição), condução
+>   (viatura/helicóptero alternando) e entrega pelo `spc_police:Deliver` (606; 401+104 para visitante agressor; solto fora da
+>   base se falhar), sobrevoo (aviso, 20 s, caças com mísseis), subsolo com NPCs de rede, rádio, sala do trono, laboratório,
+>   minimapa só dos NPCs do subsolo, perseguição 5 estrelas com naves e caças, 3 líderes com funeral e nomeação, interrogatório
+>   de 3 noites (cena + tortura só áudio, resgate R$ 100.000 segurando E 2 s, morte → `spc_ems:Down`, retomada ao relogar).
+> - `spc_xeno`: Xeno comum (máx. 10 na cidade) e Xeno do Líder (3 por season, sem reposição), dano no servidor, registro com
+>   número de série, ganchos do ox_inventory, reconciliação a cada 60 s (cofre/volta ao trono/destruída), exports para o cofre.
+> - Modelos próprios Gen9: as 2 Xeno e 7 objetos (trono, coroa, capa, panfleto, página, lousa, pegadas) + ytyp.
+> - Testes: 270 puros e 110 de integração (MariaDB) passando. Migração 0016.

@@ -139,7 +139,7 @@ it('invasor visto: aviso de 10 s e depois perseguição do Exército (sem alien�
     tick(9); eq(S.chases[P], nil)
     tick(2)
     truthy(S.chases[P]); eq(S.chases[P].area, 'surface'); eq(S.chases[P].kind, 'intrusion')
-    eq(#S.chases[P].entities, Cfg.Army.Squad + 2, 'pelotão + viatura + motorista')
+    eq(#S.chases[P].entities, Cfg.Army.Squad + 4, 'pelotão + viatura + motorista + helicóptero + piloto')
 end)
 
 it('captura por proximidade sustentada → algemado → condução → Deliver com art. 606', function()
@@ -167,6 +167,19 @@ it('condução não trava: tempo limite entrega mesmo sem chegar', function()
     local n = #delivered
     skip(Cfg.Army.ConductTimeoutMs); tick(1)
     eq(#delivered, n + 1)
+end)
+
+it('ferido (vida baixa, ainda vivo) na perseguição do Exército: capturado, não morre', function()
+    exports.spc_core:SetState(P, 'handcuffed', false)
+    resetChases()
+    Fake.coords[P] = insideBase
+    truthy(SPCZ.Surface.startArmyChase(P, 'intrusion'))
+    Fake.health[P] = Cfg.Chase.CaptureHealth - 5
+    tick(1)
+    eq(S.chases[P], nil); truthy(S.conducts[P], 'em condução')
+    Fake.health[P] = 200
+    SPCZ.Surface.deliver(P)
+    exports.spc_core:SetState(P, 'handcuffed', false)
 end)
 
 it('Deliver falhou: solto fora da base, sem algema', function()

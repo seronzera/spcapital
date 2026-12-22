@@ -1,6 +1,6 @@
 # Spec: `spc_zancudo` + `spc_xeno` — Fort Zancudo e o Projeto ET (v2)
 
-**Status:** APROVADO · **Versão:** 2.0 · **Dono do código:** Claude da nuvem (branch `nuvem/zancudo-completo`)
+**Status:** APROVADO · **Versão:** 2.1 (implementação: detalhes técnicos acrescentados, regras inalteradas) · **Dono do código:** Claude da nuvem (branch `nuvem/zancudo-completo`)
 **Fonte das decisões:** `decisoes-dono-zancudo.md` (rodadas O, P, A–E, com as palavras do dono). Onde esta spec e aquele
 arquivo divergirem, vale o arquivo de decisões. **Plano de execução:** `../PLANO-ZANCUDO.md`.
 **Regra do dono:** nada simplificado, nada meia-boca. O que depende do jogo só é "pronto" depois de validado no jogo (§17).
@@ -44,6 +44,10 @@ Soldados de segurança com linha de visão até um jogador **sem visita e sem is
 ### 5.2 Perseguição do exército (sem alienígenas)
 Soldados a pé e em viaturas militares, helicóptero. **Não letal:** captura por vida baixa, imobilização (soldado colado
 por 3 s) ou rendição (mãos para cima por 3 s). Fuga: 60 s seguidos a mais de 2,5 km, ou 8 min.
+- **Implementação:** o servidor cria pelotão (4 soldados), viatura `crusader` com motorista e helicóptero `valkyrie` com
+  piloto, todos de rede, com o papel no state bag `spcz`; o dono de rede de cada um aplica a tarefa (`client/netnpcs.lua`).
+  Os soldados correm mirando, **sem atirar**. Vida baixa = vida do GTA ≤ 120 (ainda vivo). Rendição: segurar **X** por 3 s
+  com um perseguidor a até 15 m (o servidor confere).
 ### 5.3 Captura → condução → prisão
 1. Encerra a perseguição; o jogador é **algemado** (estado `handcuffed` pelo `spc_core:SetState`).
 2. **Condução** por NPCs: viatura **ou** helicóptero (alterna), até a delegacia mais próxima (cena com o jogador no banco
@@ -56,6 +60,7 @@ por 3 s) ou rendição (mãos para cima por 3 s). Fuga: 60 s seguidos a mais de 
 - **Não há tortura** para quem só invadiu a superfície.
 
 ## 6. Sobrevoo
+- Só conta quem **pilota** helicóptero ou avião **acima de 60 m** (abaixo disso a aeronave está pousada e vale a regra do chão).
 - Aeronave sem isenção entrando no espaço aéreo da base: **som de alerta na aeronave** e legenda
   **"Você está sobrevoando uma área restrita. Saia imediatamente."**
 - **20 s** para sair; depois **caças perseguem e lançam mísseis**. Queda/destruição → estado normal de caído (`spc_ems:Down`).
@@ -104,6 +109,10 @@ por 3 s) ou rendição (mãos para cima por 3 s). Fuga: 60 s seguidos a mais de 
   visíveis, raio de abdução).
 - **Laboratório de munição:** pegar células de plasma é furto; **se for visto, alarme**.
 - **Renascimento (B3):** alienígenas comuns mortos só renascem quando **não houver nenhuma perseguição ativa** do subsolo.
+- **Implementação:** detecção por linha de visão no cliente (2 s) e conferida no servidor (distância, área, isenção); sem
+  aviso do cliente, ficar a ≤ 3 m de um alienígena por 2 s também conta. Caças da perseguição: rasantes a ~45 m e rajadas
+  com **dano 0** no chão a 10–18 m do alvo. 3 naves (objetos de rede) com 2 alienígenas visíveis cada; o raio de abdução
+  (luz verde) é desenhado por todos os clientes; a captura pela nave é decidida no servidor (5 s debaixo dela).
 
 ## 11. Líderes: morte, funeral e nomeação (A4)
 - Líderes **não renascem**. Ao fim da perseguição, os alienígenas fazem o **funeral do(s) líder(es) morto(s)** (1, 2 ou 3,
@@ -131,7 +140,8 @@ por 3 s) ou rendição (mãos para cima por 3 s). Fuga: 60 s seguidos a mais de 
   coordenada fora da base → **limpar tela, áudio e controles** → `spc_ems:Down(src, 'zancudo')`. A limpeza não depende do Down.
 - **Desconectar não escapa:** ao voltar, retoma na noite em que parou.
 - **Áudio:** sons sintetizados tocados pela NUI; **plano B** sem NUI: gritos (`PlayPain`) e sons do jogo, e a tortura
-  continua funcionando sem a NUI.
+  continua funcionando sem a NUI. A página avisa **"pronta"** (callback `ready`, repetido a cada 1 s até o Lua responder);
+  antes disso nada é enviado à NUI e vale o plano B; sem aviso em 20 s, fica no plano B.
 
 ## 14. Segurança
 - Servidor é a verdade: estados por `spc_core:GetState/SetState`, nunca lidos de state bag.
@@ -147,11 +157,28 @@ por 3 s) ou rendição (mãos para cima por 3 s). Fuga: 60 s seguidos a mais de 
   `zancudo_state` (chave/valor: season, último alarme, etc.); `zancudo_captures.reason` (`subsolo`).
 
 ## 16. Interfaces com o Claude do PC
-Usa: `spc_core:GetState/SetState`, `spc_events:IsJoined`, `spc_police:Arrest` (artigos, 15 meses), entrega a policial
-jogador, `spc_ems:Down`. Oferece: `spc_xeno:GetLeaderWeaponCount()`, `GetCommonWeaponCount()`, `MarkSeized(serial)`,
-`MarkRecovered(serial, src)`, `OnItemDestroyed(serial)`.
+Usa: `spc_core:GetState/SetState/GetEntityState/SetEntityState/Charge`, `spc_events:IsJoined(src)`,
+`spc_police:Deliver(src, {articles, reason})` → `'custody'` | `'jailed'` | `false` (falso = solto fora da base),
+`spc_police:GetStation()`, `spc_ems:Down(src, 'zancudo')`.
+Oferece: `spc_xeno:GetLeaderWeaponCount()`, `GetCommonWeaponCount()`, `MarkSeized(serial)`, `MarkRecovered(serial, src)`,
+`OnItemDestroyed(serial)` (comum → destruída e libera vaga; do líder → volta ao trono), `GetWeapon(serial)`, `IsXeno(nome)`;
+`spc_zancudo:OnLethalXeno(src)` (usado pela `spc_xeno`). Cliente: `spc_zancudo:KnownEntities()`.
 
 ## 17. Validação no jogo e desempenho
 Lista numerada por local (portão, área restrita, céu, hangar, torre, cada pista, escotilha, cada sala do subsolo, sala do
 trono, delegacia, sala de interrogatório) para o dono andar com `/pos`; nada vira "pronto" sem esse teste.
 Orçamento: cliente ≤ 0,15 ms perto da base e 0 longe; servidor ≤ 0,5 ms; entidades de rede só para segurança, perseguidores e líderes.
+- **Como o orçamento é cumprido:** o cliente só processa entidades com o state bag `spcz` (lista mantida pelo
+  `AddStateBagChangeHandler`, sem varrer todos os peds); laços dormem 1–1,5 s quando não há nada; objetos das pistas só
+  existem a até 80 m (somem a 120 m); o subsolo só monta objetos para quem está dentro. No servidor, o laço da superfície
+  pula jogadores a mais de 5 km da base sem visita, aviso ou sobrevoo pendente; os NPCs de rede só existem enquanto há
+  jogador perto (superfície) ou dentro (subsolo).
+- **Medição:** `resmon` no jogo, perto da base, no subsolo, durante perseguição e longe (feita pelo Claude do PC).
+- **Roteiros de teste no jogo:** `../PLANO-ZANCUDO.md` (R3.1–R10.6 no servidor, T3.1–T10.6 e T8.x de tela).
+
+## 18. Modelos e ferramentas
+- `tools/xeno-pistol` → `w_pi_xeno` e `w_pi_xeno_leader` (Gen9, com esqueleto `gun_root`/`gun_muzzle`/empunhadura).
+- `tools/zancudo-props` → `spc_z_throne`, `spc_z_crown`, `spc_z_cape`, `spc_z_flyer`, `spc_z_page`, `spc_z_chalkboard`,
+  `spc_z_footprints` + `spc_zancudo_props.ytyp` (Gen9; trono e lousa com colisão; textos legíveis nas texturas).
+- `tools/cwconvert` (CodeWalker): `ydr`, `ytd`, `ytyp` e `info` (relê o binário; `--gen9` para Enhanced).
+- `tools/torture-audio` → sons do interrogatório. Todas as gerações são reproduzíveis.

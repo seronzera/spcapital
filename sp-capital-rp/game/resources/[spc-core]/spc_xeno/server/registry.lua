@@ -140,6 +140,15 @@ function Reg.applyOutcome(row, outcome)
     end
 end
 
+--- O item deixou de existir (staff apagou, personagem apagado, item destruído): comum some, a do líder volta ao trono (E1).
+function Reg.onItemDestroyed(serial)
+    local row = Reg.get(serial)
+    if not row or row.state == 'destroyed' or row.state == 'with_npc' then return false end
+    Reg.applyOutcome(row, row.kind == 'leader' and 'return_leader' or 'destroyed')
+    log('item_destroyed', { serial = serial, kind = row.kind }, 'warn')
+    return true
+end
+
 --- Wipe (fim da season, E2): nova season, as 3 do líder voltam aos tronos.
 function Reg.wipe(newSeason)
     db(MySQL.update.await, "INSERT INTO zancudo_state (k, v) VALUES ('season', ?) ON DUPLICATE KEY UPDATE v = VALUES(v)", { tostring(newSeason) })

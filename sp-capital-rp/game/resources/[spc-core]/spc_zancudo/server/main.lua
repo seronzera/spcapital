@@ -84,6 +84,12 @@ function S.players()
 end
 
 --- Cria um NPC de rede pelo servidor (OneSync) e marca o estado confiável dele.
+--- Ferido (vida baixa, mas vivo): a perseguição não letal termina em captura (spec §5.2 e §12).
+function S.lowHealth(src)
+    local h = GetEntityHealth(GetPlayerPed(src)) or 200
+    return h > 0 and h <= Cfg.Chase.CaptureHealth
+end
+
 function S.spawnPed(model, c, data)
     local ped = CreatePed(4, GetHashKey(model), c.x, c.y, c.z, c.h or 0.0, true, true)
     if not ped or ped == 0 then return nil end

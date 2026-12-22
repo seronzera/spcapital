@@ -64,6 +64,7 @@ SPCZ.Config = {
         DeskModel = 's_m_m_marine_01',
     },
     Intruder = { WarnMs = 10 * 1000, SeeDistance = 60.0 },
+    FarSkipDistance = 5000.0, -- jogadores mais longe que isso da base (e sem visita/aviso/sobrevoo) não são conferidos no laço
     Overflight = { WarnMs = 20 * 1000, Jets = 2, JetSpawnDistance = 1500.0, GraceMs = 15 * 1000, MinZ = 60.0 }, -- MinZ: abaixo disso a aeronave está pousada
     Army = {
         Squad = 4, CaptureDistance = 4.0, RestrainMs = 3000, SurrenderMs = 3000,

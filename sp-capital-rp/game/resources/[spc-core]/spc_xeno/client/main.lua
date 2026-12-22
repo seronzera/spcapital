@@ -102,13 +102,14 @@ CreateThread(function()
     end
 end)
 
--- NPCs: quem está perto e segura uma Xeno entra na lista (sem depender de quem criou o ped)
+-- NPCs com Xeno só existem no Projeto ET: a lista vem do spc_zancudo (só entidades dele; custo zero longe da base)
 exports('Track', function(ped) tracked[ped] = true end)
 CreateThread(function()
     while true do
         local me = GetEntityCoords(PlayerPedId())
-        for _, ped in ipairs(GetGamePool('CPed')) do
-            if not IsPedAPlayer(ped) and not tracked[ped] and #(GetEntityCoords(ped) - me) <= Cfg.RelayRadius
+        local list = GetResourceState('spc_zancudo') == 'started' and exports.spc_zancudo:KnownEntities() or {}
+        for _, ped in ipairs(list) do
+            if IsEntityAPed(ped) and not IsPedAPlayer(ped) and not tracked[ped] and #(GetEntityCoords(ped) - me) <= Cfg.RelayRadius
                 and HASHES[GetSelectedPedWeapon(ped)] then
                 tracked[ped] = true
             end
