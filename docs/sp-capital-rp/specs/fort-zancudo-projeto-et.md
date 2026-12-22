@@ -1,190 +1,157 @@
-# Spec: `spc_zancudo` — Fort Zancudo e o Projeto ET
+# Spec: `spc_zancudo` + `spc_xeno` — Fort Zancudo e o Projeto ET (v2)
 
-**Status:** EM REVISÃO · **Versão:** 2.0 (decisões do dono de 2026-12-22) · **Dono:** Lead Dev + Diretoria (lore) · **Fase:** F2 (conteúdo especial) · **Prioridade:** P1
+**Status:** APROVADO · **Versão:** 2.0 · **Dono do código:** Claude da nuvem (branch `nuvem/zancudo-completo`)
+**Fonte das decisões:** `decisoes-dono-zancudo.md` (rodadas O, P, A–E, com as palavras do dono). Onde esta spec e aquele
+arquivo divergirem, vale o arquivo de decisões. **Plano de execução:** `../PLANO-ZANCUDO.md`.
+**Regra do dono:** nada simplificado, nada meia-boca. O que depende do jogo só é "pronto" depois de validado no jogo (§17).
 
-
-## 0. Decisões do dono (v2.0) — prevalecem sobre o resto deste documento
-
-### 0.1 Entrada na base (superfície)
-- **Visita paga:** NPC no portão principal cobra **R$ 1.000** (ledger, `SINK_FEE`, motivo `zancudo.visit`) e libera circular pela base por **1 hora** ou até
-  sair da área da base (o que vier primeiro). Depois, precisa pagar de novo.
-- **Invasão sem visita:** soldados da superfície que avistarem o invasor (dentro da área restrita) o **perseguem**
-  (só exército, **sem alienígenas**). Capturado nessa perseguição → **cadeia de 10 meses (10 min) + multa de R$ 10.000**
-  por invasão, aplicadas por `exports.spc_police:Arrest(src, { articles = {606}, reason })` (artigo 606 "Invasão de
-  área militar": 10 meses, R$ 10.000, sem atenuantes; não chamar `IssueFine` junto). **Não há tortura** nesse caso.
-- **Tortura/interrogatório (§7)** só para quem invadiu o **subsolo** (descobriu o segredo dos alienígenas).
-
-### 0.2 Sala do trono (subsolo)
-- Sala com **3 alienígenas LÍDERES** em tronos (coroa e roupa de rei) e vários alienígenas em **reverência**.
-- Se o jogador **sacar uma arma** na sala: **todos os alienígenas** partem para cima dele (e o alarme dispara).
-  Os 3 líderes **ficam sentados no trono** e atacam de lá com a arma dos líderes.
-- Estratégia esperada: atrair os alienígenas para fora e voltar para enfrentar os líderes.
-
-### 0.3 Armas alienígenas
-| Arma | Na mão do alienígena | Na mão do jogador |
-|------|----------------------|-------------------|
-| **Pistola Xeno** (alienígenas comuns) | Joga o alvo longe e tira ~1/5 da vida (5 tiros matam) | Igual (5 tiros matam) |
-| **Pistola Xeno do Líder** (só os 3 líderes) | Mata em 2,5 tiros | **Mata com 1 tiro** (a arma mais forte da cidade) |
-- O jogador **pode pegar as duas** ao matar o dono: a arma cai no chão.
-- **Sem limite de uso.** Usar para matar sem motivo de RP é anti-RP → ban (regulamento). Para reparar abusos, existe o
-  sistema de recuperação de loot no painel de admin (spec própria, em debate entre as sessões).
-
-### 0.4 Resistência dos alienígenas
-| Alvo | Na cabeça | No corpo |
-|------|-----------|----------|
-| Alienígena comum | 2 tiros | ~8 tiros |
-| Líder | 5 tiros | ~20 tiros |
-
-### 0.5 Mantido
-- Aviso discreto do resgate por 10 s a cada noite (desenhado com natives, segurar E por 2 s para confirmar).
-- 3 noites de 4 minutos reais. Resgate R$ 100.000.
-
-### 0.6 Fim das simplificações (compromisso v2)
-Escotilha e panfletos com objeto visível; bilhar com taco e bolas que se movem; várias naves com alienígenas;
-caças com ataques de rasante não letais; soldados com fuzis (captura por vida baixa continua sem matar);
-interrogatório sem NUI no essencial (natives) e áudio com plano B; Pistola Xeno com esqueleto, tamanho real e Gen9;
-os 7 pontos de robustez combinados com o Claude do PC (bucket 40000, morte via `spc_ems:Down`, bloqueios por
-`spc_core:GetState`, anti-abuso, limpeza da perseguição, natives, Gen9).
+---
 
 ## 1. Lore
-O Exército mantém em Fort Zancudo um programa secreto: **criar "super alienígenas" que sirvam aos humanos**.
-Na superfície, a base é um quartel comum, com treino físico, pilotagem de caças e funerais militares.
-No subsolo, numa instalação escondida, alienígenas são treinados por instrutores humanos e fabricam
-armas com tecnologia própria. Pistas espalhadas pela cidade e pela base levam os jogadores até a escotilha.
+O Exército mantém em Fort Zancudo um programa secreto: **criar "super alienígenas" que sirvam aos humanos**. Na
+superfície, um quartel aberto a visitas pagas. No subsolo, escondido por uma escotilha, alienígenas são treinados por
+humanos, fabricam armas e munição com tecnologia própria e são governados por **3 líderes** num trono. Quem descobre o
+segredo é caçado, capturado e interrogado até pagar ou morrer.
 
-## 2. Superfície (NPCs ambientes)
-| Atividade | Implementação |
-|-----------|---------------|
-| Treino físico: flexões, abdominais, corrida parada, musculação; instrutor com prancheta | Cenários `WORLD_HUMAN_PUSH_UPS`, `WORLD_HUMAN_SIT_UPS`, `WORLD_HUMAN_JOG_STANDING`, `WORLD_HUMAN_MUSCLE_FREE_WEIGHTS`, `WORLD_HUMAN_CLIPBOARD` |
-| Pelotão marchando em circuito | Sequência de `TaskGoStraightToCoord` em fila, em loop |
-| Guardas no portão e torre; vigia com binóculo | `WORLD_HUMAN_GUARD_STAND`, `WORLD_HUMAN_BINOCULARS` |
-| Estande de tiro | Soldados mirando alvos (`TaskAimGunAtCoord`) |
-| Mecânicos no hangar | `WORLD_HUMAN_WELDING`, `WORLD_HUMAN_VEHICLE_MECHANIC` |
-| **Treino de pilotagem**: 2 caças fazendo circuito sobre a base | Lazer com piloto NPC, `TaskPlaneMission` em pontos de circuito |
-| **Funeral**: se um soldado morre, a tropa faz cerimônia | Ver §2.1 |
+## 2. Áreas e quem pode estar nelas
+| Área | Quem entra livre | Visitante pagante | Sem visita |
+|------|------------------|-------------------|------------|
+| Superfície da base (área restrita) | Polícia (`pmc`/`pciv`/`prc`), SAMU (`ems`), bombeiro (`fire`) **em serviço** (`spc_core:GetState(src,'duty')`) | Circula livre por **1 h** ou até sair da área | Invasor: perseguido pelo exército se for visto (§5) |
+| Espaço aéreo da base | Os mesmos em serviço | Não se aplica | Sobrevoo (§6) |
+| Subsolo (pela escotilha) | **Ninguém** | **Também é invasor do subsolo** | Invasor do subsolo: perseguido por alienígenas e exército se for visto (§10) |
 
-**Desempenho:** NPCs ambientes são **locais de cada cliente** (não sincronizados). Só nascem a ≤ 450 m da base
-e somem a > 550 m. Todos os clientes geram os mesmos soldados (lista fixa na config, com índice), então o servidor
-consegue anunciar "o soldado #7 morreu" e cada cliente reproduz o mesmo efeito. Orçamento: ≤ 0,15 ms perto da base, 0 longe.
+## 3. Visita paga (portão principal)
+- NPC "Recepção do Exército" no portão (interação por ox_target ou tecla com aviso desenhado por natives).
+- Cobra **R$ 1.000** pelo ledger: `Charge(src, 100000, 'SINK_FEE', 'zancudo.visit', {type='zancudo_visit', id})`.
+- Vale **1 hora** ou até o jogador **sair da área da base** (o que vier primeiro). Fica salva por personagem no banco
+  (`zancudo_visits`), então **sobrevive a cair e voltar**.
+- Aviso ao pagar e ao expirar. Visitante que **ataca um soldado** é tratado no §5.3 (perde a visita).
 
-### 2.1 Funeral
-- O cliente que matou um soldado informa o índice → o servidor valida (jogador a ≤ 600 m da base, limite de 1 aviso
-  a cada 10 s) e anuncia a morte a todos os clientes próximos.
-- Cada cliente remove o soldado e inicia a cerimônia: caixão com bandeira, 6 soldados em formação, capelão,
-  continência, **3 salvas de tiros para o alto**, cerca de 2 minutos. Depois, o soldado volta no "próximo turno" (10 min).
-- Cooldown: no máximo 1 funeral a cada 5 min. Mortes durante um funeral entram na fila.
+## 4. Superfície viva
+- **Treino físico** (flexões, abdominais, corrida parada, musculação) com instrutor; **pelotão marchando**; guardas;
+  vigia na torre; **estande de tiro**; mecânicos no hangar; **2 caças em treino de pilotagem**.
+- **Funeral de soldado:** soldado morto → cerimônia (caixão com bandeira, capelão, guarda de honra, continência,
+  3 salvas). Soldado volta no turno seguinte (10 min).
+- **NPCs decorativos são locais** de cada cliente (lista com índice estável); **NPCs que fazem segurança** (guardas e
+  patrulhas que detectam/perseguem) **são de rede**, com estado no servidor.
+- **Objetos visíveis** em todas as pistas: panfletos (papel colado), lousa, página, rádio, pegadas; e a **escotilha**
+  (tampa metálica no chão, discreta).
 
-## 3. Escotilha e subsolo
-- **Escotilha** escondida num ponto discreto da base (sem blip e sem marcador), com interação `ox_target` a ≤ 1,5 m.
-  O servidor valida a distância e teleporta o jogador para a instalação subterrânea, que usa o interior do *bunker*
-  do jogo base (IPL do bunker carregado no cliente). Uma escada interna leva de volta à escotilha.
-- **Alienígenas** (modelo `s_m_m_movalien_01`):
-  - treinando com instrutor humano: flexões, abdominais, corrida e continência;
-  - **jogando bilhar**: mesa e taco, alternando tacadas;
-  - **fabricando armas** nas bancadas: soldagem e martelo, com o Desintegrador Xeno na mesa;
-  - **vagando** pela instalação (`TaskWanderInArea`);
-  - **guardas** armados com o Desintegrador Xeno.
-- Os NPCs do subsolo só existem para quem está lá dentro.
+## 5. Invasão da superfície (sem visita)
+### 5.1 Detecção
+Soldados de segurança com linha de visão até um jogador **sem visita e sem isenção** dentro da área restrita: aviso
+("Área militar. Saia imediatamente."), **10 s** para sair; se ficar ou entrar mais fundo → alarme da superfície e perseguição.
+### 5.2 Perseguição do exército (sem alienígenas)
+Soldados a pé e em viaturas militares, helicóptero. **Não letal:** captura por vida baixa, imobilização (soldado colado
+por 3 s) ou rendição (mãos para cima por 3 s). Fuga: 60 s seguidos a mais de 2,5 km, ou 8 min.
+### 5.3 Captura → condução → prisão
+1. Encerra a perseguição; o jogador é **algemado** (estado `handcuffed` pelo `spc_core:SetState`).
+2. **Condução** por NPCs: viatura **ou** helicóptero (alterna), até a delegacia mais próxima (cena com o jogador no banco
+   de trás; tela não fica presa: há tempo limite).
+3. Na delegacia: **se houver policial jogador em serviço**, entrega a ele (export do `spc_police`) com os artigos;
+   **se não houver**, prisão automática por **15 meses**.
+4. Artigos: **invasão** = 606 "Invasão de área militar" (10 meses + R$ 10.000; 15 meses se automática);
+   **visitante que agrediu soldado** = desacato (401) + agressão (104) (15 meses se automática).
+5. Se o `Arrest` falhar por qualquer motivo, o jogador é **solto fora da base** com algemas retiradas — nunca fica no limbo.
+- **Não há tortura** para quem só invadiu a superfície.
 
-## 4. Arma alienígena: Pistola Xeno (v1.1)
-![Pistola Xeno](../assets/pistola-xeno-34.png)
+## 6. Sobrevoo
+- Aeronave sem isenção entrando no espaço aéreo da base: **som de alerta na aeronave** e legenda
+  **"Você está sobrevoando uma área restrita. Saia imediatamente."**
+- **20 s** para sair; depois **caças perseguem e lançam mísseis**. Queda/destruição → estado normal de caído (`spc_ems:Down`).
+- Isentos: polícia, SAMU e bombeiro em serviço.
 
-- **Modelo 3D próprio, gerado por código** (`sp-capital-rp/tools/xeno-pistol/`). Formato de pistola com estética
-  alienígena: corpo orgânico segmentado de grafite azulado, crista dorsal, empunhadura com sulcos, **"olho" de energia azul**,
-  veias azuis brilhantes nas laterais, anel emissor e **coroa de 3 garras** na boca, com pontas que brilham.
-  - O gerador cria a malha e as texturas; o CodeWalker.Core (`tools/cwconvert`) produz os binários do GTA
-    `w_pi_xeno.ydr` e `w_pi_xeno.ytd`.
-  - Partes azuis usam o shader `emissivestrong` (brilham no escuro); o corpo usa `spec` (metal com reflexo).
-  - `build.sh` refaz tudo e é reprodutível (mesma saída byte a byte).
-- **Arma add-on** `WEAPON_XENOPISTOL` (recurso `spc_xeno`): `weapons.meta`, `weaponarchetypes.meta`, `weaponanimations.meta`
-  (animações de pistola em 3ª e 1ª pessoa). Nome exibido: "Pistola Xeno". Munição no inventário: `ammo-plasma`.
-- **Disparo:** em vez da bala comum, um **raio azul** (núcleo claro + brilho azul, efeitos alienígenas do jogo base
-  `scr_rcbarry1`: carga, impacto). Quem leva o tiro **levita** (sobe ~2,6 m, flutua envolto numa **aura azul**) por
-  2,5 s e **sofre dano**: 16 do tiro, mais 3 a cada 0,5 s flutuando e a queda. Acertos seguidos renovam a levitação.
-  - O raio é retransmitido pelo servidor (validado: origem perto do atirador, alcance de 80 m, até 3 disparos por segundo)
-    para quem estiver a até 200 m.
-- **Uso:** arma dos alienígenas (guardas, vagantes, perseguidores) e da bancada da fábrica. Não é vendida nem fabricável
-  por jogadores; só entra na cidade por evento da staff.
-- **Validar no staging:** orientação e posição na mão (o modelo usa +X para o cano e a origem na empunhadura), som
-  (`AUDIO_ITEM_STUNGUN`), força da levitação em ragdoll.
+## 7. Escotilha e subsolo
+- Escotilha com objeto visível, sem blip; interação a ≤ 1,5 m; o servidor valida e teleporta ao subsolo (interior do bunker).
+- **Salas do subsolo:** treino (instrutor humano e alienígenas), **bilhar** (mesa, taco na mão, **bolas que se movem**),
+  **fábrica de armas**, **laboratório de munição**, **sala do trono**, áreas de circulação (alienígenas vagando), escada de volta.
+- **Minimapa (C2):** enquanto o jogador estiver no subsolo, ele vê **todos os NPCs do subsolo** (alienígenas e humanos) no
+  minimapa; ao sair, para de ver. **Outros jogadores não aparecem.** Quem está fora não vê nada.
 
-## 5. Pistas (caça aos jogadores)
-| Pista | Onde | Texto (resumo) |
-|-------|------|----------------|
-| 6 panfletos | Postes e muros pela cidade | "ALIENÍGENAS NO FORT ZANCUDO" (variações) |
-| Lousa | Sala de briefing na base | "PLANEJAMENTO PROS ETs": fases do programa |
-| Página rasgada | Hangar | Lista de "recrutas" com códigos estranhos |
-| Transmissão de rádio | Torre de controle | "...unidade X... escotilha... setor 4..." |
-| Pegadas estranhas | Perto da escotilha | Marcas com 3 dedos |
+## 8. Sala do trono
+- **3 alienígenas líderes** sentados em tronos, com **coroa e roupa de rei** (props anexados), e **vários alienígenas em
+  reverência** (animação de ajoelhar/curvar).
+- Se um jogador **sacar uma arma** na sala: alarme do subsolo + **todos os alienígenas** (inclusive os da reverência) partem
+  para cima dele; os **3 líderes continuam sentados** e atacam do trono com a **Xeno do Líder**.
 
-- Interação via `ox_target`; o servidor valida a distância até a pista e grava a descoberta por personagem.
-- Conforme o número de pistas achadas, o jogador recebe **dicas progressivas** sobre a escotilha (3 níveis).
-  As pistas não são obrigatórias: a escotilha pode ser achada explorando.
+## 9. Armas
+| | **Pistola Xeno** (comum) | **Pistola Xeno do Líder** |
+|--|--------------------------|---------------------------|
+| Quem carrega | Alienígenas comuns armados | Só os 3 líderes |
+| Na mão do alienígena | Joga o alvo longe, ~1/5 da vida por tiro (5 tiros matam) | Mata em 2,5 tiros |
+| Na mão do jogador | Igual (5 tiros matam, joga longe) | **Mata com 1 tiro**, inclusive com colete |
+| Colete | Conta | Conta só na mão do líder alienígena |
+| Munição | 30 células de plasma ao cair; mais só no **laboratório de munição** do subsolo | **Infinita** |
+| Limite | **Máximo 10 na cidade** | **Só 3 na season inteira, sem reposição** |
+| Visual | Modelo próprio (pistola alienígena azul) | Modelo próprio distinto (dourado/real, coroa no emissor) |
+- O **dano é calculado no servidor** a partir do evento de dano do jogo (não confia em número do cliente). Morte = caído (`spc_ems`).
+- **Arma cai no chão uma única vez** quando o alienígena/líder morre (drop criado pelo servidor), se houver vaga no limite.
+- A arma é do jogador: pode vender, passar, perder ao morrer (B1). Abuso = anti-RP → ban (regulamento).
+- **Registro global** (`xeno_weapons`) com número de série e estado: `com_npc`, `com_jogador`, `no_chao`, `em_veiculo`,
+  `em_bau`, `apreendida`, `destruida`.
+- **Apreensão (A5/C1):** polícia apreende → estado `apreendida` → cofre do Banco Central até o wipe (a apreensão e o
+  assalto ao cofre são do Claude do PC; este recurso expõe `MarkSeized(serial)` e `MarkRecovered(serial, src)`).
+- **Arma de líder perdida (E1):** se **deixou de existir** (item apagado sem destino: personagem apagado, drop sumiu sem
+  ninguém pegar, destruída pela staff) → **volta para um líder vivo** (se não houver, espera a nomeação). Se **existe mas
+  ficou largada** (no chão sem dono por **30 min**, ou em veículo/baú apreendido ou destruído) → **cofre** (como apreendida).
+- **Wipe (E2):** fim da season; tudo volta ao zero; as 3 armas voltam para os líderes.
 
-## 6. Alarme e perseguição
-1. **Avistamento:** um alienígena com linha de visão até o jogador a ≤ 25 m por 2 s **pega o rádio**.
-   A animação dura 4 s. **Se o alienígena morrer antes de terminar, não há alarme.**
-2. **Alarme:** o rádio avisa as **duas seguranças**, superfície e subsolo. Toca a **sirene** da base nos dois lugares
-   por 90 s, para todos que estiverem perto. Cooldown global do alarme: 5 min.
-3. **Perseguição (5 estrelas):** o jogador recebe 5 estrelas visuais (*fake wanted level*, sem acionar a polícia NPC
-   do GTA). Perseguidores:
-   - **no subsolo:** 4 alienígenas armados;
-   - **na superfície:** 2 veículos militares com soldados, **2 caças** e **1 nave alienígena** sobrevoando.
-   - Os perseguidores são entidades de rede criadas pelo cliente do perseguido, para que todos vejam.
-     O servidor limita a **3 perseguições simultâneas** na cidade.
-4. **Fuga:** ficar a mais de 2,5 km da base por 60 s seguidos, ou sobreviver 8 min. O servidor confere a posição.
-5. **Captura (não letal):** os perseguidores não matam.
-   - Se a vida do jogador cair abaixo do limite durante a perseguição, ele é **capturado** em vez de morrer.
-   - Se a nave ficar 5 s sobre o jogador, ele é **abduzido** pelo raio.
+## 10. Alienígenas: resistência, alarme e perseguição no subsolo
+- Resistência: **comum** morre com **2 tiros na cabeça** ou **~8 no corpo**; **líder** com **5 na cabeça** ou **~20 no corpo**.
+- **Avistamento:** alienígena com linha de visão por 2 s pega o **rádio** (4 s); matar antes cancela. Rádio → **sirene nas
+  duas bases** (superfície e subsolo) → **perseguição 5 estrelas**: alienígenas armados no subsolo; na superfície, exército,
+  **caças** (rasantes e disparos não letais perto do alvo) e **várias naves com alienígenas** (cada nave com alienígenas
+  visíveis, raio de abdução).
+- **Laboratório de munição:** pegar células de plasma é furto; **se for visto, alarme**.
+- **Renascimento (B3):** alienígenas comuns mortos só renascem quando **não houver nenhuma perseguição ativa** do subsolo.
 
-## 7. Captura e interrogatório
-| Capturado por | Transporte |
-|---------------|------------|
-| Alienígena / nave | Raio de luz suga o jogador para a nave → tela branca → **saco na cabeça** (tela preta, respiração) |
-| Exército | Algemado → saco na cabeça → som de caminhão |
+## 11. Líderes: morte, funeral e nomeação (A4)
+- Líderes **não renascem**. Ao fim da perseguição, os alienígenas fazem o **funeral do(s) líder(es) morto(s)** (1, 2 ou 3,
+  conforme quantos morreram) e, logo depois, a **cerimônia de nomeação** do(s) novo(s) líder(es).
+- Novo líder só recebe arma se alguma das 3 voltou (E1); **nunca existe uma 4ª**.
 
-O destino é o mesmo: **sala de interrogatório**, numa instância (*routing bucket*) exclusiva.
+## 12. Captura do invasor do subsolo
+- **Não letal**: vida baixa, imobilização ou **abdução pela nave** (raio por 5 s).
+- Captura por alienígena/nave → **sugado para a nave**; pelo exército → algemado e caminhão. Nos dois: **saco na cabeça**.
+- Bloqueios: não captura quem está caído, algemado, preso, carregado/no porta-malas, em instância diferente de 0 ou em
+  evento (`spc_events:IsJoined`). Em veículo: é tirado do veículo antes.
 
-- **3 noites** de interrogatório. Cada noite dura `NightMinutes` (padrão 4 min reais), com o relógio forçado para noite.
-- **Tela 100% preta o tempo todo. Só áudio.** A única legenda é **"(tortura)"**, durante os atos.
-  - **Transporte:** zumbido do raio da nave ou motor do caminhão, com a respiração abafada sob o saco.
-  - **Ambiente da noite:** "gota" (zumbido baixo, gotas caindo, coração) ou "sala" (zumbido alto, portas de metal batendo
-    e correntes, sem deixar dormir).
-  - **Atos a cada 35–55 s:** porta abrindo e correntes; **braço quebrando** (estalo + grito); **perna quebrando**
-    (dois estalos pesados + gritos); **socos** (baques + gemidos); depois respiração ofegante.
-  - Sons **sintetizados por código** (`tools/torture-audio`, sem gravações de terceiros). Os gritos são as vozes de dor do
-    próprio personagem (`PlayPain`).
-  - O aviso "[E] pagar R$ 100.000 para ser solto" aparece discreto por 10 s no início de cada noite. A tecla E funciona
-    a qualquer momento.
-- **Resgate:** a qualquer momento, o jogador pode **pagar R$ 100.000** (saldo bancário, via ledger:
-  `SINK_FEE`, motivo `zancudo.ransom`) para ser liberado. É solto na estrada fora da base, sem lembrar do que viu
-  (regra de esquecimento).
-- **Sem pagamento, depois de 3 noites:** "você não resistiu". O personagem **morre**: integração com o `spc_ems`
-  quando ele existir; até lá, acorda no Hospital Central com pouca vida. **Não é morte permanente.**
-- **Persistência:** captura ativa e noite atual ficam no banco (`zancudo_captures`). Quem desconecta volta para a sala
-  na noite em que parou (a noite recomeça). Não dá para fugir saindo do jogo.
+## 13. Interrogatório e tortura (C3, B4)
+- **Individual** (cada um numa instância `40000 + source`), mesmo que o grupo tenha sido pego junto.
+- **3 noites de 4 minutos reais.** Em cada noite:
+  1. **Cena visível (cutscene):** o jogador sentado e amarrado; o **interrogador** é **alienígena** se o captor foi alienígena,
+     **humano** se foi o exército. Ele faz as perguntas genéricas **em legenda** ("Quem te mandou aqui?", "Como você
+     descobriu?", "Para quem você trabalha?", "Quem é o seu líder?", "Qual era o plano?"). **O jogador não responde.**
+  2. **Tortura:** tela **100% preta, só áudio**; legenda única **"(tortura)"**: braço e perna quebrando, socos, gota na
+     testa, sala sem dormir, portas e correntes; gritos do personagem.
+- **Resgate de R$ 100.000** a qualquer momento: aviso discreto por 10 s no início de cada noite; confirmação **segurando
+  E por 2 s** com o valor na tela; tudo desenhado com **natives** (sem NUI no essencial). Paga pelo ledger
+  (`SINK_FEE`, `zancudo.ransom`) → solto na estrada fora da base.
+- **Sem pagar, ao fim da 3ª noite: morre** (não é morte permanente). Ordem: fechar a captura no banco → bucket 0 →
+  coordenada fora da base → **limpar tela, áudio e controles** → `spc_ems:Down(src, 'zancudo')`. A limpeza não depende do Down.
+- **Desconectar não escapa:** ao voltar, retoma na noite em que parou.
+- **Áudio:** sons sintetizados tocados pela NUI; **plano B** sem NUI: gritos (`PlayPain`) e sons do jogo, e a tortura
+  continua funcionando sem a NUI.
 
-## 8. Regras e segurança
-- Todo evento do cliente é validado: distância (pistas, escotilha), estar no subsolo ou perto da base
-  (avistamento), perseguição ativa (captura), posição real (fuga). Cada um tem rate limit.
-- Pagamento só pelo ledger, conferido no servidor. Nada de dinheiro decidido pelo cliente.
-- Logs `zancudo.*`: pista, entrada, alarme, captura, resgate, morte, fuga.
-- A staff pode encerrar uma captura (`/zancudo soltar <id>`, permissão `players.revive`).
+## 14. Segurança
+- Servidor é a verdade: estados por `spc_core:GetState/SetState`, nunca lidos de state bag.
+- Validações: escotilha/pistas por distância; avistamento só com o jogador registrado no subsolo (ou na área restrita para
+  o exército); captor `alien` só no subsolo ou com nave ativa; morte de NPC só de NPC de rede vivo; dano das armas no servidor;
+  drop de arma só pelo servidor e dentro dos limites; rate limit em todas as chamadas.
+- Instâncias: interrogatório `40000 + source`.
 
-## 9. Banco de dados (migração 0004)
-- `zancudo_captures (id, character_id, captured_by ENUM('alien','army'), night TINYINT, status ENUM('active','paid','died','released','escaped_staff'), created_at, ended_at)`
-- `zancudo_clues (character_id, clue_id, found_at)`, PK `(character_id, clue_id)`
+## 15. Dados (migrações)
+- `0015_zancudo` (já existe): `zancudo_captures`, `zancudo_clues`.
+- `0016_zancudo_v2`: `zancudo_visits` (personagem, fim, status), `xeno_weapons` (serial, tipo, estado, dono atual,
+  inventário/posição, atualizado em), `zancudo_leaders` (slot 1–3, vivo/morto, serial da arma, nomeado em),
+  `zancudo_state` (chave/valor: season, último alarme, etc.); `zancudo_captures.reason` (`subsolo`).
 
-## 10. Pendências de validação no staging
-- Coordenadas da base, escotilha, pistas, sala de interrogatório e interior do bunker vêm de referências do mapa
-  e **precisam ser conferidas no jogo** com `/coords`.
-- Nomes de animações (bilhar, continência), prop da nave, som da sirene e IDs de grito (`PlayPain`): validar no FXServer.
-- Escolher o objeto visível da escotilha e dos panfletos (hoje só existe a área de interação do `ox_target`).
+## 16. Interfaces com o Claude do PC
+Usa: `spc_core:GetState/SetState`, `spc_events:IsJoined`, `spc_police:Arrest` (artigos, 15 meses), entrega a policial
+jogador, `spc_ems:Down`. Oferece: `spc_xeno:GetLeaderWeaponCount()`, `GetCommonWeaponCount()`, `MarkSeized(serial)`,
+`MarkRecovered(serial, src)`, `OnItemDestroyed(serial)`.
 
-## 11. Critérios de aceite
-1. Perto da base os soldados treinam e os caças voam; longe, nada é criado.
-2. Matar um soldado gera um funeral visível para todos por perto.
-3. Achar pistas é registrado uma vez por personagem e libera as dicas.
-4. Ser avistado dispara rádio, sirene e perseguição; matar o alienígena antes do rádio evita o alarme.
-5. Captura leva ao interrogatório; desconectar não escapa; pagar R$ 100.000 libera; 3 noites sem pagar matam (sem morte permanente).
-6. Testes unitários das regras e de integração dos fluxos do servidor contra o MariaDB.
+## 17. Validação no jogo e desempenho
+Lista numerada por local (portão, área restrita, céu, hangar, torre, cada pista, escotilha, cada sala do subsolo, sala do
+trono, delegacia, sala de interrogatório) para o dono andar com `/pos`; nada vira "pronto" sem esse teste.
+Orçamento: cliente ≤ 0,15 ms perto da base e 0 longe; servidor ≤ 0,5 ms; entidades de rede só para segurança, perseguidores e líderes.
