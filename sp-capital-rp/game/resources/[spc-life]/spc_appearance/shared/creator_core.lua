@@ -23,7 +23,7 @@ C.OPTIONS = {
     { id = 'legsTex', label = 'Cor da calça', kind = 'tex', comp = 4, min = 0 },
     { id = 'shoes', label = 'Sapato', kind = 'comp', comp = 6, min = 0 },
     { id = 'shoesTex', label = 'Cor do sapato', kind = 'tex', comp = 6, min = 0 },
-    { id = 'done', label = '✔ Pronto — salvar visual', kind = 'done' },
+    { id = 'done', label = 'Pronto: salvar visual', kind = 'done' },
 }
 
 --- opções que valem para o gênero ('m' | 'f')

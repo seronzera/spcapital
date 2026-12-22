@@ -8,8 +8,8 @@
 - `tools/autotest/tela.mjs`: lê, clica e escreve nas telas (NUI) pela porta de depuração do FiveM (`127.0.0.1:13172`).
 
 ## 2. Servidor de teste separado
-- Pasta `C:\SPCapital\server\data-teste`: mesmos recursos (junção), **banco copiado** `spcapital_teste`. A cidade de verdade não muda.
-- Ligar: em `data-teste`, `cfx-server.exe +exec server.cfg`. Não liga junto com o servidor normal (mesma porta).
+- Pasta `C:\SPCapital\server\data-teste`: cópia dos recursos (feita pelo `ligar.ps1`), **banco copiado** `spcapital_teste`. A cidade de verdade não muda.
+- Ligar: `powershell -File tools/autotest/ligar.ps1`. Não liga junto com o servidor normal (mesma porta).
 - Abrir o jogo: `explorer.exe "cfx://connect/localhost:30120"` (pelo Explorer; direto pelo app do Claude o FiveM fecha com código 2).
 - O Discord precisa estar aberto. Se alguém estiver usando o PC, o teste avisa e espera.
 
@@ -25,6 +25,7 @@ python tools/autotest/jogo.py servidor @roteiro.lua
 python tools/autotest/jogo.py foto nome
 node tools/autotest/tela.mjs lista
 node tools/autotest/tela.mjs clicar spc_multichar "texto=criar personagem"
+python tools/autotest/teclado.py "DOWN*3,ENTER"      # tecla de verdade; só com o PC parado há 20 s
 ```
 No cliente existem `Ir(x, y, z, h)`, `Segurar(controle, ms)` e `Esperar(função, ms)`; no servidor, `jogador`.
 

@@ -32,6 +32,8 @@ set spc_whitelist_channel "#liberação"
 setr spc_dev 0
 
 # Inventário: ponte própria (instalar com infra/scripts/install-overlays.sh)
+# textos do ox_lib, inventário e "olho" em português
+setr ox:locale "pt-br"
 setr inventory:framework "spc"
 setr inventory:police ["pmc", "pciv", "prc"]
 setr inventory:slots 40

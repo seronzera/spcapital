@@ -81,6 +81,12 @@ servidor sem confiar em state bag, dinheiro vivo e estornos corretos no ledger. 
 
 ### Etapa 2 — Testar no jogo o que já existe (PC + DONO)
 Problema achado é consertado antes da próxima rodada.
+**Regras do dono (22/12):** só mudar de etapa com a atual perfeita; ninguém fica parado; testamos nós mesmos, sem depender dele.
+- [x] Sistema de teste automático: os Claudes controlam o jogo do PC (`specs/teste-automatico.md`)
+- [ ] 🧪 Defeitos achados e corrigidos na rodada 1 (22/12): motivo da recusa ao entrar, lista de personagens vazia, valores
+  invisíveis e símbolos quebrados no criador, HUD do GTA por cima da nossa, inventário em inglês, CPF antigo no RG
+- [ ] Rodada 1 já conferida no jogo: criar personagem pela tela, kit inicial e R$ 5.000 no banco, beber, comer, TAB, F9, F1 e F3.
+  Falta: criador até salvar com o teclado, fazer um emote, estamina e escolher onde aparecer
 - [ ] Rodada 1 — Entrar: criar personagem, onde aparecer, HUD (vida, fome, sede, estamina), TAB, comer e beber, F9, F1, emotes
 - [ ] Rodada 2 — Telas: celular, banco e PIX, menus, em qualquer PC
 - [ ] Rodada 3 — Carros: locadora, concessionária, garagem, posto, pátio, mecânica, cinto e ejeção

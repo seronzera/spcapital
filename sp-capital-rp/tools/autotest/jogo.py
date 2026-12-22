@@ -7,7 +7,7 @@ Spec: docs/sp-capital-rp/specs/teste-automatico.md
 """
 import importlib.util, json, os, pathlib, sys, time, uuid
 
-FILA = pathlib.Path(os.environ.get('SPC_FILA', r'C:\SPCapital\server\data\resources\[spc-dev]\spc_autotest\fila'))
+FILA = pathlib.Path(os.environ.get('SPC_FILA', r'C:\SPCapital\server\data-teste\resources\[spc-dev]\spc_autotest\fila'))
 
 
 def executar(lado, codigo, prazo=60):
