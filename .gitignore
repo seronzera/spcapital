@@ -12,3 +12,5 @@ sp-capital-rp/game/server.cfg
 sp-capital-rp/tools/xeno-pistol/build/
 sp-capital-rp/tools/cwconvert/bin/
 sp-capital-rp/tools/cwconvert/obj/
+__pycache__/
+*.pyc
