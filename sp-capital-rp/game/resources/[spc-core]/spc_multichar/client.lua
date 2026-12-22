@@ -3,6 +3,11 @@ local CAM_POS = vector3(-1338.0, -1283.0, 30.0) -- vista da orla (provisório at
 local CAM_LOOK = vector3(-1000.0, -900.0, 60.0)
 local cam, open = nil, false
 
+-- A página avisa quando carregou. Mensagem enviada antes disso se perde e o jogador fica com o mouse preso
+-- numa tela sem nada (visto no jogo em 2026-12-22).
+local pageReady = false
+RegisterNUICallback('ready', function(_, cb) pageReady = true cb({ ok = true }) end)
+
 local function setHud(visible)
     if GetResourceState('spc_hud') == 'started' then exports.spc_hud:SetVisible(visible) end
 end
@@ -49,6 +54,8 @@ local function openSelector()
         open = false
         return lib.notify({ title = 'SP Capital', description = 'Não foi possível carregar seus personagens. Reconecte.', type = 'error' })
     end
+    local limit = GetGameTimer() + 60000
+    while not pageReady and GetGameTimer() < limit do Wait(50) end
     SetNuiFocus(true, true)
     SendNUIMessage({ t = 'open', characters = data.characters, slots = data.slots, nationalities = data.nationalities })
 end

@@ -8,7 +8,6 @@ Só Python + Pillow (sem instalar nada). Só lê a janela do jogo; não clica ne
 import ctypes, ctypes.wintypes as W, os, sys, time
 from PIL import Image
 
-SHOTS = sys.argv[1] if len(sys.argv) > 1 else '.'; TIMEOUT = float(sys.argv[2]) if len(sys.argv) > 2 else 600
 u32, g32 = ctypes.windll.user32, ctypes.windll.gdi32
 try: ctypes.windll.shcore.SetProcessDpiAwareness(2)
 except Exception: pass
@@ -50,6 +49,8 @@ def grab(h):
 
 
 def main():
+    SHOTS = sys.argv[1] if len(sys.argv) > 1 else '.'
+    TIMEOUT = float(sys.argv[2]) if len(sys.argv) > 2 else 600
     agora = os.path.join(SHOTS, 'agora.txt')
     last, t_end, n = None, time.time() + TIMEOUT, 0
     win = find_window()

@@ -47,6 +47,7 @@ function Characters.validate(data)
 end
 
 function Characters.create(session, data)
+    if session.character then return false, 'already_loaded' end   -- só na tela de personagens
     local input, err = Characters.validate(data)
     if not input then return false, err end
 

@@ -122,6 +122,11 @@ spc_crime v1: erva (colher, processar, vender), roubo a loja, doleiro e alerta �
 
 ## [spc-dev]
 
+### `spc_autotest`
+
+spc_autotest — FERRAMENTA DE DESENVOLVIMENTO: executa roteiros de teste no jogo de verdade, sem ninguém jogando. Só funciona com `set spc_autotest true`, com o jogador conectado deste mesmo PC (127.0.0.1). NUNCA instalar em servidor público: quem escreve na pasta fila/ executa código. Spec: docs/sp-capital-rp/specs/teste-automatico.md
+
+
 ### `spc_devcam`
 
 spc_devcam — FERRAMENTA DE DESENVOLVIMENTO (só no servidor local). Passeia a câmera do jogo por pontos fixos do prédio da locadora e salva uma foto de cada um em shots/, para conferir o mapa com a luz real do GTA sem ninguém tirar print. Liga só com `set spc_devcam true`. NÃO subir em servidor público.

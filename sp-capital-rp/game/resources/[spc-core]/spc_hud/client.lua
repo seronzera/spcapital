@@ -2,6 +2,12 @@
 local visible = false
 local last = {}
 
+-- Esconde o que o GTA desenha por conta própria e a nossa HUD já mostra (ou não usa): dinheiro (3, 4, 13),
+-- nome do veículo (6), bairro (7), classe (8) e rua (9). Mandar para fora da tela não custa nada por quadro.
+CreateThread(function()
+    for _, id in ipairs({ 3, 4, 6, 7, 8, 9, 13 }) do SetHudComponentPosition(id, 5.0, 5.0) end
+end)
+
 local function send(key, value)
     if last[key] == value then return end
     last[key] = value
@@ -28,6 +34,14 @@ end)
 AddEventHandler('spc_core:client:spawned', function()
     pushStatus(LocalPlayer.state.status)
     setVisible(true)
+end)
+
+-- A página carregou: reenvia tudo, porque o que foi enviado antes disso se perdeu
+RegisterNUICallback('ready', function(_, cb)
+    cb({ ok = true })
+    last = {}
+    SendNUIMessage({ t = 'visible', v = visible })
+    pushStatus(LocalPlayer.state.status)
 end)
 
 -- Reinício do spc_hud com o personagem já em jogo: o evento de spawn não vem de novo

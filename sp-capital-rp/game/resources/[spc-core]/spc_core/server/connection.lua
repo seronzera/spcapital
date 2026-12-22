@@ -5,6 +5,9 @@ local DB = SPC.DB
 -- license → { account, expiresAt } aguardando o playerJoining (troca do source temporário)
 local pending = {}
 local PENDING_TTL_MS = 120000
+-- O FiveM Enhanced perde a mensagem se a recusa chega logo após o update: o jogador vê só "Websocket closed"
+-- (visto no jogo em 2026-12-22). Com esta espera a mensagem aparece.
+local REFUSE_DELAY_MS = 1500
 
 local MESSAGES = {
     no_license = 'Não foi possível identificar sua licença Rockstar. Reinicie o FiveM.',
@@ -99,24 +102,28 @@ AddEventHandler('playerConnecting', function(_, _, deferrals)
     deferrals.defer()
     Wait(0)
     deferrals.update('Verificando sua conta na SP Capital...')
+    local function refuse(message)
+        Wait(REFUSE_DELAY_MS)
+        deferrals.done(message)
+    end
 
     local ids = identifiersOf(src)
-    if not ids.license then return deferrals.done(MESSAGES.no_license) end
-    if not ids.discord then return deferrals.done(MESSAGES.no_discord) end
+    if not ids.license then return refuse(MESSAGES.no_license) end
+    if not ids.discord then return refuse(MESSAGES.no_discord) end
 
     local ok, acc, reason, ban, info = pcall(SPC.checkAccount, ids, SPC.tokensOf(src))
     if not ok then
         SPC.Log('connection', 'error', { license = ids.license, error = tostring(acc) }, 'warn')
-        return deferrals.done(MESSAGES.error)
+        return refuse(MESSAGES.error)
     end
     if not acc then
         SPC.Log('connection', 'refused', { license = ids.license, discord = ids.discord, reason = reason,
             banId = ban and DB.int(ban.id) or nil })
-        if reason == 'ban' then return deferrals.done(banMessage(ban)) end
+        if reason == 'ban' then return refuse(banMessage(ban)) end
         if (reason == 'pending' or reason == 'rejected') and info then
-            return deferrals.done(MESSAGES[reason]:format(DB.int(info.id), WHITELIST_CHANNEL))
+            return refuse(MESSAGES[reason]:format(DB.int(info.id), WHITELIST_CHANNEL))
         end
-        return deferrals.done(MESSAGES[reason] or MESSAGES.error)
+        return refuse(MESSAGES[reason] or MESSAGES.error)
     end
 
     local accountId = DB.int(acc.id)

@@ -37,6 +37,11 @@ local function asStaff(fn) Fake.exportsTable.HasPermission = function() return t
 -- ===== CPF = ID da cidade =====
 it('CPF mostrado é o ID da conta', function() eq(X:GetPlayer(A).character.cpf, tostring(X:GetPlayer(A).accountId)) end)
 
+it('não cria personagem com outro já em jogo', function()
+    SPC.Limiter:clear(A .. ':')
+    eq(cb('spc_core:characters:create', A, { firstName = 'Outra', lastName = 'Lima', birthdate = '1990-05-05', gender = 'f' }).error, 'already_loaded')
+end)
+
 -- ===== partições do ledger =====
 it('partições: cria as que faltam uma vez só e o dinheiro continua lá', function()
     local before = DB.int(DB.scalar('SELECT COUNT(*) FROM ledger_entries'))
