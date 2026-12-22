@@ -1,3 +1,4 @@
+-- spc_phone: celular (contatos, mensagens, chamadas, PIX, garagem e consultas). Spec: specs/celular.md
 fx_version 'cerulean'
 game 'gta5'
 lua54 'yes'

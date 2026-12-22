@@ -75,7 +75,7 @@ servidor sem confiar em state bag, dinheiro vivo e estornos corretos no ledger. 
 - [x] Tarefa mensal que cria as partições do ledger (**prazo: antes de 2027-03**)
 - [ ] 🧪 CPF = ID da cidade em **todo lugar**: o F9 já mostra assim, mas o `spc_core` ainda gera outro CPF (conferir RG do inventário e MDT)
 - [ ] 🧪 `spc_phone` parar de ler o canal da chamada do state bag
-- [ ] Atualizar `GUIA-COMPLETO.md` e as pendências velhas do `ESTADO-ATUAL.md`
+- [x] Atualizar `GUIA-COMPLETO.md` e as pendências velhas do `ESTADO-ATUAL.md`
 - [ ] 🧪 Licença de empresa: hoje, se a conta não abre depois do pagamento, o dono paga e fica sem. Abrir a conta antes de cobrar
 - [ ] 🧪 Achado nos testes: comprar casa à vista e multar sem placa gravavam dados na coluna errada (corrigido)
 
