@@ -84,7 +84,7 @@ Convenções:
 | R7.6 | Renascer | Depois de matar alienígenas | Terminar a perseguição (`/zancudo parar P`) | Em ≤ 1 s, todos os mortos voltam vivos e o estoque do laboratório volta a 4 |
 | R8.1 | Resistência | Alienígena comum parado | 7 tiros no tronco, depois o 8º | Vivo após 7 e morto no 8º; o dano do jogo é cancelado (a vida do ped não muda até a morte) |
 | R8.2 | Tiro da Xeno | Dois jogadores, um com `WEAPON_XENOPISTOL` registrada | Atirar no outro | Evento `spc_xeno:client:hit` com `hp` −40 (1/5) e `push` |
-| R8.3 | Xeno sem registro | Dar a arma pelo txAdmin (sem metadata `serial`) | Tentar equipar ou mover | Bloqueado pelo gancho; log `xeno_unregistered` |
+| R8.3 | Xeno sem registro | Dar a arma pelo txAdmin (sem metadata `serial`) | Tentar equipar ou mover | Bloqueado pelo gancho; log `unregistered_blocked` (mover) ou `unregistered_use` (equipar) |
 | R8.4 | Limite de 10 | `SELECT COUNT(*) FROM xeno_weapons WHERE kind='common' AND state NOT IN ('destroyed','with_npc')` = 10 | Matar mais um alienígena | Nenhum drop; contagem continua 10 |
 | R9.1 | Líder | Na sala do trono, perseguição ativa | 5 tiros na cabeça do `leader_1` | Morre; `zancudo_leaders.status='dead'` (slot 1); arma `XL-…` no chão |
 | R9.2 | Cerimônias | Continuar | Encerrar a perseguição e ficar no subsolo | Evento `ceremony` 'funeral' → 'appoint' → 'done'; `generation` +1; o novo líder fica sem arma enquanto a XL estiver no chão |
