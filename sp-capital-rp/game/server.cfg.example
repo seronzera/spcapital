@@ -50,10 +50,12 @@ ensure spc_bridge
 ensure spc_logs
 ensure spc_core
 ensure ox_target
+# ensure spc_xeno     # desligado: modelo ainda em Gen8, converter para Gen9
 ensure ox_inventory
 ensure spc_admin
 ensure spc_needs
 ensure spc_bank
+# ensure spc_zancudo  # desligado: adaptar e testar antes (PLANO-MESTRE, Fase 3)
 ensure spc_hud
 ensure spc_multichar
 ensure spc_loadscreen

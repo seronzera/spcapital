@@ -1,7 +1,8 @@
 # SP Capital RP — instruções para o Claude Code
 
 Cidade GTA RP (FiveM) em português, para 500+ jogadores. **Antes de qualquer tarefa, leia
-`docs/sp-capital-rp/ESTADO-ATUAL.md`** — ele diz o que existe, o que falta, como testar e as pendências.
+`docs/sp-capital-rp/ESTADO-ATUAL.md`** (o que existe, o que falta, pendências) **e
+`docs/sp-capital-rp/GUIA-COMPLETO.md`** (cada arquivo, função, tabela, configuração e armadilha explicados).
 
 ## Regras do projeto
 - **Documentar antes de programar:** todo sistema tem spec em `docs/sp-capital-rp/specs/`. Sem spec aprovada, sem código.

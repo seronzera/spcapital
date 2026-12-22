@@ -103,7 +103,10 @@ function Fake.run(src, line)
 end
 function GetPlayerName(src) return Fake.identifiers[src] and 'Jogador' or nil end
 function GetPlayerEndpoint() return '127.0.0.1' end
-function SetEntityCoords() end
+function SetEntityCoords(ped, x, y, z) Fake.coords[ped] = { x = x, y = y, z = z } end
+function SetEntityHeading() end
+Fake.buckets = {}
+function SetPlayerRoutingBucket(src, b) Fake.buckets[src] = b end
 function Fake.notices(src)
     local out = {}
     for _, e in ipairs(Fake.clientEvents) do

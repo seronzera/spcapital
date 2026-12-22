@@ -1,6 +1,6 @@
 # SP Capital RP — Estado Atual do Projeto
 
-**Atualizado em:** 2026-12-05 · **Branch de trabalho:** `ccr-ba2247e0-kzpupq`
+**Atualizado em:** 2026-12-22 · **Branch de trabalho:** `ccr-ba2247e0-kzpupq`
 **Repositório:** https://github.com/seronzera/FCLegacykjl (antigo `dseronn-code/FCLegacykjl` — mesma conta, renomeada)
 
 > Documento de passagem de bastão: quem abrir uma sessão nova (pessoa ou Claude) deve ler isto primeiro.
@@ -33,7 +33,7 @@ sp-capital-rp/
   game/server.cfg.example          configuração de referência do servidor
   services/api/                    API Fastify + TypeScript
   apps/discord-bot/                bot discord.js v14
-  packages/db/migrations/          SQL versionado (0001–0003)
+  packages/db/migrations/          SQL versionado (0001–0004)
   packages/shared/                 penal-code.json e permissions.json (GERADOS — não editar à mão)
   infra/                           docker-compose de dev, config MariaDB, scripts
   tests/lua/                       testes unitários (Lua 5.4 puro)
@@ -117,12 +117,15 @@ sp-capital-rp/
 | `spc_events` v1 — eventos da staff: `/evento criar|encerrar|trazer|lista|premiar`, jogador `/participar`; blip para todos; trazer só inscritos; prêmio até R$ 10 mil por jogador e R$ 50 mil por evento (`MINT_EVENT`), tudo na auditoria | ✅ código + testes · ⏳ testar no jogo |
 | `spc_justice` v1 — Tribunal de Justiça (grupo `court`, posto na Prefeitura): juiz em serviço usa `/fianca <id> <R$>` (preso aceita e paga do banco), `/soltar <id> <motivo>` (alvará) e `/oab <id>` (carteira da OAB); polícia ganhou exports `GetJailMinutes`/`Release` | ✅ código + testes · ⏳ testar no jogo |
 | `spc_mechanic` v1 — kit de reparo usável (motor até 600, a pé, 15 s), oficina (empresa tipo `oficina`: funcionário em serviço faz reparo completo com 1 peça e lava), Autopeças em Burton (peça R$ 400) | ✅ código + testes · ⏳ testar no jogo |
+| `spc_zancudo` — **Fort Zancudo e Projeto ET**: soldados treinando (flexões, abdominais, corrida, marcha, tiro, hangar), 2 caças em treino, funeral com salvas quando um soldado morre; escotilha escondida → subsolo (interior do bunker) com alienígenas treinando com instrutor humano, jogando bilhar, fabricando armas e vagando; 10 pistas (panfletos na cidade, lousa "PLANEJAMENTO PROS ETs", página, rádio, pegadas) com dicas progressivas; alienígena avista → rádio → sirene nas 2 bases → perseguição 5 estrelas (soldados, caças, alienígenas, nave); captura não letal → saco na cabeça → interrogatório de 3 noites (efeitos, sem gráfico) com resgate de R$ 100.000 pelo ledger ou morte (não permanente) | 🔌 **desligado no server.cfg até ser adaptado**; servidor + testes; cliente escrito, **coordenadas e animações a validar no boot** |
+| **Pistola Xeno** (`spc_xeno`): modelo 3D próprio gerado por código (`tools/xeno-pistol` + `tools/cwconvert` com CodeWalker.Core), arma add-on `WEAPON_XENOPISTOL`, raio azul que faz o alvo levitar com aura azul e sofrer dano; usada pelos alienígenas | ✅ binários gerados e validados (recarregados pelo CodeWalker); **no jogo: validar posição na mão e efeitos** |
+| Interrogatório só com áudio (tela preta, legenda única "(tortura)"): braço/perna quebrando, socos, gota, porta, correntes; sons sintetizados (`tools/torture-audio`) | ✅ NUI testada em navegador |
 
-### Testes (todos passando em 2026-12-05)
+### Testes (todos passando em 2026-12-22)
 | Suíte | Resultado | Comando (a partir de `sp-capital-rp/`) |
 |-------|-----------|----------------------------------------|
-| Unitários Lua | 90 | `lua5.4 tests/lua/run.lua` |
-| Integração (Lua real + MariaDB) | 53 | `cd tests/integration && npm ci && npm test` (precisa MariaDB; `DB_HOST/DB_USER/DB_PASSWORD` ou socket) |
+| Unitários Lua | 247 | `lua5.4 tests/lua/run.lua` |
+| Integração (Lua real + MariaDB) | 69 | `cd tests/integration && npm ci && npm test` (precisa MariaDB; `DB_HOST/DB_USER/DB_PASSWORD` ou socket) |
 | API (MariaDB + Redis reais) | 24 | `cd services/api && npm ci && npm test` (`REDIS_URL`) |
 | Bot | 37 | `cd apps/discord-bot && npm ci && npm test` |
 | Protocolo da ponte | 7 | `node 'game/resources/[spc-core]/spc_bridge/protocol.test.js'` (não usar `node --test` com o caminho: `[spc-core]` vira glob) |
@@ -141,7 +144,11 @@ sp-capital-rp/
    ox_inventory 2.48.2, ox_target 1.18.1, pma-voice 6.6.2.
 6. Caixas eletrônicos: servidor confia na posição do caixa informada pelo cliente (limitação documentada em `specs/banco.md`).
 7. Partições do ledger criadas até 2027-03; worker que cria partições mensais ainda não existe.
-8. Comida/bebida só têm efeito com a sobreposição do `ox_inventory` instalada.
+8. Comida/bebida e a arma alienígena só existem com a sobreposição do `ox_inventory` instalada (`install-overlays.sh`).
+9. `spc_zancudo`: coordenadas (base, escotilha, pistas, sala), animação do bilhar/continência, prop da nave, som da
+   sirene e IDs de grito são aproximações — validar no primeiro boot com `/coords`. A escotilha ainda não tem objeto visível.
+10. `spc_xeno`: posição da pistola na mão, som e força da levitação precisam de ajuste fino no jogo; para regerar o modelo:
+   `sp-capital-rp/tools/xeno-pistol/build.sh` (precisa de .NET 8 e de um clone do CodeWalker).
 
 ## 6. Como montar um servidor de teste local (Windows)
 

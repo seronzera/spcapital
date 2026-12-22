@@ -6,9 +6,11 @@ TARGET="${1:?informe o caminho do ox_inventory}"
 SRC="$(cd "$(dirname "$0")/../../game/overlays/ox_inventory" && pwd)"
 [ -f "$TARGET/fxmanifest.lua" ] || { echo "ox_inventory não encontrado em $TARGET"; exit 1; }
 
-if [ ! -f "$TARGET/data/items_upstream.lua" ]; then
-  mv "$TARGET/data/items.lua" "$TARGET/data/items_upstream.lua"
-  echo "items.lua original preservado como items_upstream.lua"
-fi
+for f in items weapons; do
+  if [ ! -f "$TARGET/data/${f}_upstream.lua" ]; then
+    mv "$TARGET/data/${f}.lua" "$TARGET/data/${f}_upstream.lua"
+    echo "${f}.lua original preservado como ${f}_upstream.lua"
+  fi
+done
 cp -r "$SRC/." "$TARGET/"
 echo "Sobreposições instaladas. Defina no server.cfg: setr inventory:framework \"spc\""
