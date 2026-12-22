@@ -16,11 +16,133 @@
 
 ---
 
-## 0. Onde estamos agora
+## 0. Onde estamos agora (plano de organização, 2026-12-22)
 
-- **Etapa atual:** 0 — fazer funcionar no jogo o que já existe.
-- **Próximo passo:** testar no jogo com o F8 aberto (console) e me mandar os erros vermelhos: HUD, TAB, comer/beber.
-- **Já pronto fora do jogo:** Discord completo (layout, whitelist, tickets, status), API, banco de dados, ledger.
+**Situação:** as etapas 1 a 10 têm a v1 em código, mas quase nada foi testado em jogo.
+**Regra:** uma fase por vez. **Sistema novo só depois da Fase 2.** Problema achado no teste entra na fila da Fase 2.
+**Estado:** pausado pelo dono; a Fase 1 começa quando ele liberar.
+
+### Fase 1 — Fechar o que ficou aberto
+- [ ] Ligar banco (Docker), API, bot e servidor
+- [ ] Espelho da locadora: copiar o prédio já gerado para o servidor, ver no jogo, commit
+- [ ] Parede invisível ao lado da locadora — **dono:** encostar e digitar `/pos`
+- [ ] Foto da passarela — **dono:** dizer qual era o problema
+- [ ] **Juntar com o GitHub** (antes do push): o GitHub ganhou o Fort Zancudo, a Pistola Xeno e o `GUIA-COMPLETO.md`
+      (commit `5ba6ae9`) enquanto o PC seguiu outro caminho. Detalhes em "Fort Zancudo" logo abaixo das fases
+- [ ] Push dos commits locais — **dono:** autorizar. Nunca com `--force` (apagaria o Zancudo do GitHub)
+
+**Pronto quando:** não sobrar nada pela metade e o código estiver no GitHub.
+
+### Fase 1B — Segurança e dinheiro (antes dos testes; achado na conversa com o outro chat, 2026-12-22)
+- [ ] **Trapaceiro pode virar policial ou médico, se soltar das algemas ou zerar a fome.** O servidor lê de volta state bags que o cliente
+      consegue alterar (`sv_stateBagStrictMode` está desligado por causa do pma-voice, que escreve state bags no cliente).
+      Correção: a verdade fica em memória no servidor; o state bag só é escrito para os clientes verem
+  - `duty`: polícia, hospital, bombeiros, justiça, crime, celular, imóveis → usar `spc_groups:GetDuty`
+  - `handcuffed`, `downed`, `jailed`: polícia, celular, eventos, spawn, admin → exports de `spc_police`/`spc_ems`
+  - `status`, `drunk`, `staffMode`, `jailMinutes`: `spc_core/persistence.lua` e `spc_needs`
+  - Conferir também os state bags de veículo (`fuel`, `spc_vid`)
+- [ ] **Compra em loja com dinheiro vivo falha sempre** (visto no código, falta confirmar no jogo): `spc_economy` lança
+      `CASH_VAULT` → `SINK_SHOP`, que o ledger recusa. O dinheiro é devolvido e a compra não sai. Mesma correção do item abaixo;
+      o estorno (`SINK_SHOP` → `CASH_VAULT`) também precisa ser aceito
+- [ ] **Dinheiro vivo que sai sem lançamento:** lockpick e espécie perdida ao morrer. O ledger hoje recusa conta de sistema →
+      conta de sistema; liberar **só** `CASH_VAULT` → `SINK_*`, com teste e spec, e lançar os dois casos
+  - **Regra combinada com o outro chat:** permitido `CASH_VAULT` → `SINK_*`; permitido `SINK_*` → `CASH_VAULT` só como estorno,
+    com `ref` da transação original; qualquer outro sistema → sistema continua proibido
+  - Estorno conta como sink **negativo** em `flows()` (hoje não é descontado nem no cartão)
+  - Motivo do estorno com um ponto só (`shop.refund`): o ledger recusa dois pontos
+  - Já existe estorno em uso (loja e locadora): conferir desde já que ele, **somado aos estornos anteriores da mesma
+    transação**, não passa do valor original. O da loja precisa apontar para a transação (hoje aponta para a loja)
+  - Corrida: devolver a inscrição como estorno de `SINK_FEE` (hoje sai de `MINT_EVENT` e infla os dois lados)
+  - Relatórios: tirar `CASH_VAULT` do `mint_sink_daily.sql` e criar `cash_in_circulation.sql`
+  - Mudar junto: `test_ledger_core.lua` e `specs/ledger.md` (§2, §3 e §6)
+- [ ] Regerar `packages/shared/permissions.json` (faltam 4 permissões) e corrigir a contagem de testes no `ESTADO-ATUAL.md`
+- [ ] Testes de integração (53) e da API (24) com o banco ligado, antes do push
+
+### Fase 2 — Testar no jogo (uma rodada por vez; conserta antes de passar para a próxima)
+- [ ] Rodada 1 — Entrar: criar personagem, HUD, TAB, comer/beber, F9, emotes
+- [ ] Rodada 2 — Telas: celular, banco/PIX, menus (conferir se abrem em qualquer PC)
+- [ ] Rodada 3 — Carros: locadora, concessionária, garagem, posto, pátio, mecânica
+- [ ] Rodada 4 — Trabalho: agência, entregador, gari, empresas, imóveis
+- [ ] Rodada 5 — Serviços: hospital, polícia, DETRAN, justiça, bombeiros (2 jogadores)
+- [ ] Rodada 6 — Ilegal e lazer: erva, roubo a loja, doleiro, pesca, caça, academia, cassino, corridas
+- [ ] Rodada 7 — Staff: painel F5, /report F7, eventos
+
+**Pronto quando:** cada etapa testada virar ✅ na tabela abaixo.
+
+### Fase 3 — Completar a cidade (uma spec por vez, nesta ordem)
+0. **Fort Zancudo / Projeto ET + Pistola Xeno** (código já existe: adaptar, testar e ligar — ver abaixo)
+1. Mais empregos e salário de governo
+2. Porte de arma
+3. Facções, armas e desmanche
+4. Portas trancadas (ox_doorlock — pedir confirmação antes de instalar)
+5. Barbearia e tatuagem
+6. Impostos e economia E2–E4
+7. Espelho com reflexo de verdade (banheiro vira interior/MLO)
+8. Lista de carros — **dono:** enviar
+9. Chave do carro como item + chaveiro (por último, pedido do dono)
+
+### Fase 4 — Preparar para abrir
+- [ ] Hospedagem 24 h — **dono:** decidir (§17)
+- [ ] txAdmin, backup e reinício automático
+- [ ] Anticheat e fila de entrada
+- [ ] /report no Discord
+- [ ] Limpeza: remover `spc_devcam` e `/pos`, trocar o token do bot, corrigir `sv_mumble`
+- [ ] Beta fechado com poucas pessoas
+
+### Fase 5 — Lançamento
+- [ ] Abrir ao público; depois, loja do site
+
+### Fort Zancudo / Projeto ET (`spc_zancudo` + `spc_xeno`)
+Veio do GitHub (zip conferido em 2026-12-22). Spec aprovada: `specs/fort-zancudo-projeto-et.md` (chega junto com a junção).
+**O que é:** base militar viva, 10 pistas pela cidade, escotilha secreta, subsolo com alienígenas, alarme e perseguição
+5 estrelas, captura e interrogatório de 3 noites (12 min, só áudio) com resgate de R$ 100.000.
+
+**A. Juntar o código (Fase 1)** — os dois recursos entram **desligados** (sem `ensure`)
+- [ ] Resolver conflitos: `ESTADO-ATUAL.md` (3) e `tests/lua/run.lua` (1); os outros arquivos juntam sozinhos
+- [ ] Renomear a migração `0004_zancudo.sql` → `0015_zancudo.sql` (já temos uma 0004)
+- [ ] Atualizar o `GUIA-COMPLETO.md`, que não conhece os sistemas feitos no PC
+- [ ] Rodar todos os testes dos dois lados
+
+**Respostas do outro chat (2026-12-22):** tudo dele já está no GitHub e ele não mexe na branch até o dono avisar.
+Nada rodou num FiveM de verdade; só testes automáticos.
+
+**Divisão proposta (falta o dono confirmar):** PC = junção, `game/resources`, mapas, migrações e testes no jogo.
+Nuvem, em branch própria depois da junção = testes de integração (começando por dinheiro), worker das partições do ledger
+(prazo: 2027-03), `GUIA-COMPLETO.md` e `--gen9` no `cwconvert`. Próxima migração livre: 0016.
+
+**B. Adaptar aos sistemas atuais (Fase 3)**
+
+*Primeiro — decide se o resto vale:*
+- [ ] **Arma no formato certo:** `w_pi_xeno.ydr/.ytd` estão em Legacy (Gen8) e nosso servidor é Enhanced. Gerar em Gen9
+      (opção `--gen9` no `cwconvert`, nunca testada, ou pelo Blender/Sollumz, que já usamos na locadora)
+- [ ] Conferir se existem: nave (`p_spinning_anus_s`), caixão, bancada, capelão, continência, bilhar, sirene, `PlayPain`,
+      sets do bunker, som da arma e o hash da marcha (`0x7D8F4411`, de memória). Trocar o que não existir
+
+*Ninguém pode ficar preso:*
+- [ ] **Tela preta para sempre:** o `spc_ems:Kill` foi palpite e não existe aqui. O fim do interrogatório passa a **sempre**
+      devolver tela e controle; o `spc_ems` cuida só do estado (caído → socorro ou hospital)
+- [ ] **Resgate sem NUI:** aviso e confirmação desenhados pelo jogo. Sons continuam em NUI: se falhar, só fica sem som
+- [ ] Bloquear a captura de quem está caído, preso, algemado, na autoescola, em corrida ou em evento
+      (instância diferente de 0 cobre autoescola, corrida e imóvel; evento precisa de flag). Em veículo: tirar do carro antes
+- [ ] Encerrar nave, guardas e perseguidores se o jogador morrer ou cair do servidor
+
+*Segurança e desempenho:*
+- [ ] Servidor conferir mais: avistamento só no subsolo; captor `alien` só no subsolo ou com a nave ativa; morte de soldado
+      confere a distância até aquele soldado (hoje um trapaceiro dispara alarme e funeral para todos)
+- [ ] Instâncias: 5000 + ID → 40000 + ID (só `BucketBase` no config)
+- [ ] Caças recebem ordem a cada segundo: medir e espaçar
+- [ ] Instalar a sobreposição `weapons.lua` do ox_inventory e aplicar a migração 0015
+
+**C. Testar no jogo e só então ligar**
+- [ ] **Todas as coordenadas** foram postas de memória. Mais confiáveis: portão, soltura, hospital e interior do bunker.
+      Chute: centro da base, escotilha, 10 pistas, estande, hangar, torre, funeral, sala, bilhar e bancada
+- [ ] Escotilha e panfletos ainda não têm objeto visível
+- [ ] Pistola Xeno: tamanho (~36 cm, grande), posição na mão, boca do cano, recarga, raio, levitação e som
+- [ ] Perseguição com 2 jogadores; peso no cliente
+
+**D. Decisões do dono**
+- [ ] A Pistola Xeno é só dos alienígenas (como está hoje) ou jogador também pode ter?
+- [ ] Manter o aviso "[E] pagar R$ 100.000" por 10 s em cada noite? (o pedido original era só tela preta e "(tortura)")
 
 ## 1. Ordem das etapas
 
@@ -36,7 +158,7 @@
 | 7 | **Polícia, DETRAN e justiça** | Algemas, revista, MDT, prisão, multas, CNH, porte | 🧪 grupos/serviço/salário + polícia v1 + DETRAN v1 (testar no jogo); justiça v1 (fiança, alvará, OAB) (testar no jogo); porte e julgamento depois |
 | 8 | **Ilegal** | Facções, drogas, armas, roubos, desmanche, lavagem | 🧪 v1: erva, roubo a loja, doleiro, alerta à polícia (testar no jogo); facções/armas/desmanche na v2 |
 | 9 | **Casas e empresas** | Imóveis, baús, empresas de jogador | 🧪 imóveis v1 + empresas v1 (testar no jogo); produção/cardápio e NPC cliente na v2 |
-| 10 | **Lazer e extremos** | Academia, pesca, caça, corrida, cassino, eventos, bombeiros… | 🧪 v1: pesca, academia, cassino, bombeiros, corridas, caça, eventos da staff (testar no jogo) |
+| 10 | **Lazer e extremos** | Academia, pesca, caça, corrida, cassino, eventos, bombeiros… | 🧪 v1: pesca, academia, cassino, bombeiros, corridas, caça, eventos da staff (testar no jogo); Fort Zancudo / Projeto ET: código no GitHub, falta juntar e adaptar (§0) |
 | H | **Hospedagem 24 h** (em paralelo) | Ver §17 | ❌ decidir |
 | L | **Loja do site** (depois do lançamento interno) | Login Discord, Tebex, entrega instantânea por ID | ❌ |
 
@@ -240,6 +362,7 @@ Spec: `specs/veiculos.md`.
 | Bares e boates com bebida | ❌ |
 | Cassino com fichas (sem dinheiro real) | 🧪 roleta, caça-níquel, vinte-e-um |
 | Eventos da staff (shows, Carnaval, futebol) | 🧪 v1 anunciar, inscrever, trazer, premiar |
+| Fort Zancudo / Projeto ET e Pistola Xeno | 🔧 código no GitHub; juntar e adaptar (§0) |
 
 ## 14. Staff e painel admin
 
