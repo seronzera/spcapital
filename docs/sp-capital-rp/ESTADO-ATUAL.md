@@ -1,6 +1,6 @@
 # SP Capital RP — Estado Atual do Projeto
 
-**Atualizado em:** 2026-12-05 · **Branch de trabalho:** `ccr-ba2247e0-kzpupq`
+**Atualizado em:** 2026-12-22 · **Branch de trabalho:** `ccr-ba2247e0-kzpupq`
 **Repositório:** https://github.com/seronzera/FCLegacykjl (antigo `dseronn-code/FCLegacykjl` — mesma conta, renomeada)
 
 > Documento de passagem de bastão: quem abrir uma sessão nova (pessoa ou Claude) deve ler isto primeiro.
@@ -32,7 +32,7 @@ sp-capital-rp/
   game/server.cfg.example          configuração de referência do servidor
   services/api/                    API Fastify + TypeScript
   apps/discord-bot/                bot discord.js v14
-  packages/db/migrations/          SQL versionado (0001–0003)
+  packages/db/migrations/          SQL versionado (0001–0004)
   packages/shared/                 penal-code.json e permissions.json (GERADOS — não editar à mão)
   infra/                           docker-compose de dev, config MariaDB, scripts
   tests/lua/                       testes unitários (Lua 5.4 puro)
@@ -78,14 +78,16 @@ sp-capital-rp/
 | Specs: necessidades, banco, veículos, DETRAN, hospital, polícia/MDT, celular | ✅ escritas e aprovadas |
 | `spc_needs` — fome/sede/estresse no servidor (ciclo 60 s), comida/bebida pelo evento `ox_inventory:usedItem`, dano ao zerar, tremor por estresse | ✅ código + testes |
 | `spc_bank` — 8 agências, caixas (ox_target), saque/depósito via `CASH_VAULT` com desfazimento seguro, limites (caixa R$ 2.000/op e R$ 10.000/dia), PIX pelo telefone com 1% acima de R$ 50.000, extrato | ✅ código + testes |
+| `spc_zancudo` — **Fort Zancudo e Projeto ET**: soldados treinando (flexões, abdominais, corrida, marcha, tiro, hangar), 2 caças em treino, funeral com salvas quando um soldado morre; escotilha escondida → subsolo (interior do bunker) com alienígenas treinando com instrutor humano, jogando bilhar, fabricando armas e vagando; 10 pistas (panfletos na cidade, lousa "PLANEJAMENTO PROS ETs", página, rádio, pegadas) com dicas progressivas; alienígena avista → rádio → sirene nas 2 bases → perseguição 5 estrelas (soldados, caças, alienígenas, nave); captura não letal → saco na cabeça → interrogatório de 3 noites (efeitos, sem gráfico) com resgate de R$ 100.000 pelo ledger ou morte (não permanente) | ✅ servidor + testes; cliente escrito, **coordenadas e animações a validar no boot** |
+| Desintegrador Xeno XR-9 (arma alienígena, modelo do fuzil alienígena do jogo, munição `ammo-plasma`; só NPC) | ✅ sobreposição `data/weapons.lua` do ox_inventory |
 | Veículos, garagens, combustível, concessionária | ⏳ **próximo** (spec `specs/veiculos.md`) |
 | Hospital, polícia/MDT/prisão, DETRAN, celular | ⏳ especificado, a implementar |
 
-### Testes (todos passando em 2026-12-05)
+### Testes (todos passando em 2026-12-22)
 | Suíte | Resultado | Comando (a partir de `sp-capital-rp/`) |
 |-------|-----------|----------------------------------------|
-| Unitários Lua | 61 | `lua5.4 tests/lua/run.lua` |
-| Integração (Lua real + MariaDB) | 53 | `cd tests/integration && npm ci && npm test` (precisa MariaDB; `DB_HOST/DB_USER/DB_PASSWORD` ou socket) |
+| Unitários Lua | 70 | `lua5.4 tests/lua/run.lua` |
+| Integração (Lua real + MariaDB) | 69 | `cd tests/integration && npm ci && npm test` (precisa MariaDB; `DB_HOST/DB_USER/DB_PASSWORD` ou socket) |
 | API (MariaDB + Redis reais) | 16 | `cd services/api && npm ci && npm test` (`REDIS_URL`) |
 | Bot | 10 | `cd apps/discord-bot && npm ci && npm test` |
 | Protocolo da ponte | 7 | `node 'game/resources/[spc-core]/spc_bridge/protocol.test.js'` (não usar `node --test` com o caminho: `[spc-core]` vira glob) |
@@ -100,14 +102,16 @@ sp-capital-rp/
 5. Versões de `oxmysql`, `ox_lib`, `ox_inventory`, `ox_target`, `pma-voice` **ainda não fixadas** — registrar no primeiro boot.
 6. Caixas eletrônicos: servidor confia na posição do caixa informada pelo cliente (limitação documentada em `specs/banco.md`).
 7. Partições do ledger criadas até 2027-03; worker que cria partições mensais ainda não existe.
-8. Comida/bebida só têm efeito com a sobreposição do `ox_inventory` instalada.
+8. Comida/bebida e a arma alienígena só existem com a sobreposição do `ox_inventory` instalada (`install-overlays.sh`).
+9. `spc_zancudo`: coordenadas (base, escotilha, pistas, sala), animação do bilhar/continência, prop da nave e som da
+   sirene são aproximações — validar no primeiro boot com `/coords`. A escotilha ainda não tem objeto visível (escolher prop).
 
 ## 6. Como montar um servidor de teste local (Windows)
 
 1. Instalar: Git, Node.js 22 LTS, MariaDB 11, Redis (Memurai ou via WSL).
 2. Criar banco `spcapital` e aplicar `sp-capital-rp/packages/db/migrations/*.sql` em ordem.
 3. Baixar FXServer (Windows) e `oxmysql`, `ox_lib`, `ox_inventory`, `ox_target`, `pma-voice`.
-4. No `ox_inventory`: renomear `data/items.lua` → `data/items_upstream.lua` e copiar `sp-capital-rp/game/overlays/ox_inventory/*` para dentro.
+4. No `ox_inventory`: rodar `infra/scripts/install-overlays.sh` (renomeia `items.lua`/`weapons.lua` para `*_upstream.lua` e copia as sobreposições).
 5. Copiar `sp-capital-rp/game/resources/[spc-core]` para `resources/`; `npm ci --omit=dev` em `spc_bridge`.
 6. `server.cfg` a partir de `server.cfg.example`; `secrets.cfg` (fora do git) com `sv_licenseKey`, `mysql_connection_string`,
    `spc_redis_url`, `spc_bridge_secret`.

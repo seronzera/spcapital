@@ -43,6 +43,7 @@ ensure ox_inventory
 ensure spc_admin
 ensure spc_needs
 ensure spc_bank
+ensure spc_zancudo
 ensure spc_hud
 ensure spc_multichar
 ensure pma-voice
