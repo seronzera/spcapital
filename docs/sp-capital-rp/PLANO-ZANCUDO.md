@@ -47,3 +47,51 @@ persistência ao desconectar (10) · Gen9 e arma na mão (11) · desempenho (12)
 ## Fica com o Claude do PC
 Worker de partições do ledger (prazo 2027-03), atualização do GUIA-COMPLETO, assalto ao cofre do Banco Central
 (investigação/mídia), backup de loot (última coisa do projeto).
+
+## Roteiros de teste no jogo (para o `spc_autotest` do Claude do PC)
+
+**Situação em 22/12:** o servidor dos passos 2–5 e 7–10 está pronto e passa nos testes puros (270) e de integração (108).
+Os clientes ainda não foram reescritos. Por isso, os roteiros abaixo usam só o servidor: teleporte, callbacks `lib.callback`
+e consultas ao banco. Os passos com tela (UI, cenas, NPCs atacando, minimapa, áudio) ganham roteiro quando o cliente de cada um ficar pronto.
+
+Convenções:
+- `P` = jogador de teste com personagem carregado e saldo conhecido.
+- `cb(nome, ...)` = `lib.callback.await('spc_zancudo:' .. nome, false, ...)` no cliente.
+- "state" é `exports.spc_core:GetState(src, k)`; "bag" é `Player(src).state[k]`.
+- Coordenadas em `spc_zancudo/shared/config.lua`.
+
+| # | Passo | Preparação | Ações | Resultado esperado |
+|---|---|---|---|---|
+| R3.1 | Visita sem saldo | P com R$ 0, teleporte para `Visit.Desk` (-1585.6, 2791.4, 16.9) | `cb('buyVisit')` | `{ok=false, error='insufficient_funds'}`; linha em `zancudo_visits` com `status='revoked'` |
+| R3.2 | Visita paga | Dar R$ 2.000 pelo ledger; mesma posição | `cb('buyVisit')` e depois `cb('buyVisit')` de novo | 1ª: `ok=true`, saldo −R$ 1.000, 1 lançamento `zancudo.visit`/`SINK_FEE`; 2ª: `error='already'`; `zancudo_visits.status='active'` |
+| R3.3 | Visitante livre | Com a visita ativa, teleporte para `Base` (-2160, 3100, 32.8) | Esperar 15 s perto de um guarda de rede (entity state `spcz.role='guard'`) | Nenhum evento `spc_zancudo:client:restricted`; bag `zancudoChased` falsa |
+| R3.4 | Visita volta ao relogar | Visita ativa | Desconectar e entrar de novo | `zancudo_visits` continua `active`; dentro da base, sem aviso |
+| R3.5 | Sair encerra | Visita ativa | Teleporte para (0, 0, 72) e esperar 2 s | `zancudo_visits.status='left'` |
+| R3.6 | Invasor visto | Sem visita, teleporte para `Base`; anotar o id do NPC de rede mais próximo | `cb('seen', '<id>')`, esperar 11 s | Evento `restricted` 'warn'; após 10 s, bag `zancudoChased=true`; 4 soldados e 1 `crusader` com entity state `spcz.role='army'` |
+| R3.7 | Isenção | `SetState(P,'duty','ems')`, dentro da base | `cb('seen', '<id>')` | Retorna `ignored=true`; sem perseguição |
+| R4.1 | Captura e condução | Continuar de R3.6 | Ficar parado perto de um soldado (≤ 4 m) por 3 s | state `handcuffed=true`; `zancudo_state` com chave `arrest:<charId>`='intrusion'; evento `conduct` com viatura ou helicóptero (alternando a cada captura) |
+| R4.2 | Entrega | Continuar | Esperar a chegada (ou 4 min) | `spc_police:Deliver` chamado com artigo 606; a chave `arrest:` é apagada; com policial em serviço → `custody`, sem policial → 15 meses |
+| R4.3 | Deliver falhou | Parar o `spc_police` antes da captura | Repetir R3.6 e R4.1 | Sem algema; P na `ReleasePoint` (-1560, 2770, 17.8) |
+| R4.4 | Cair na condução | Durante R4.1 | Desconectar antes de chegar, depois voltar | Ao carregar o personagem, o Deliver acontece e a chave `arrest:` some |
+| R4.5 | Agressão do visitante | Visita ativa, dentro da base | Atirar num soldado de rede com pistola comum | Visita `revoked`; perseguição `kind='assault'`; na entrega, artigos 401 e 104 |
+| R5.1 | Sobrevoo | P pilotando um helicóptero a 300 m sobre a `Base` | Ficar 21 s | Evento `airspace` 'warn' no 1º s; 'engage' aos 20 s com 2 `lazer` com piloto; sair da área → 'clear' e os caças somem |
+| R5.2 | Sobrevoo isento | `duty='pmc'` | Repetir R5.1 | Nenhum evento `airspace` |
+| R7.1 | Escotilha | Teleporte para `Hatch` (-2023.5, 3385.0, 31.2) | `cb('enterHatch')`; algemado antes: `cb('enterHatch')` | Algemado: `error='blocked'`; livre: P em `Underground.Arrival` (893, -3245, -98.27), bag `zancudoUnder=true`, evento `minimap` com mais de 20 netIds |
+| R7.2 | Rádio | No subsolo, perto de `guard_0` | `cb('spotted','guard_0')`, esperar 6 s | `radioMs` retornado; entity state `spcz.radio=P`; ao fim, perseguição `area='under'` |
+| R7.3 | Rádio cancelado | Igual a R7.2 | Matar `guard_0` antes do fim do rádio (2 tiros na cabeça) | Sem perseguição; a arma cai: 1 linha `xeno_weapons` `state='on_ground'` com serial `XC-…` |
+| R7.4 | Sala do trono | No subsolo, sem perseguição | Teleporte para `ThroneRoom.center`, sacar qualquer arma | Em ≤ 1 s, todos os alienígenas com `spcz.mode='attack'` e os 3 líderes com `spcz.mode='throne'` |
+| R7.5 | Laboratório | No subsolo, em `SPCZ.Lab.coords` | `cb('labGrab')` | +30 `ammo-plasma`; estoque 4→3; se um alienígena estiver a ≤ 12 m, começa o rádio |
+| R7.6 | Renascer | Depois de matar alienígenas | Terminar a perseguição (`/zancudo parar P`) | Em ≤ 1 s, todos os mortos voltam vivos e o estoque do laboratório volta a 4 |
+| R8.1 | Resistência | Alienígena comum parado | 7 tiros no tronco, depois o 8º | Vivo após 7 e morto no 8º; o dano do jogo é cancelado (a vida do ped não muda até a morte) |
+| R8.2 | Tiro da Xeno | Dois jogadores, um com `WEAPON_XENOPISTOL` registrada | Atirar no outro | Evento `spc_xeno:client:hit` com `hp` −40 (1/5) e `push` |
+| R8.3 | Xeno sem registro | Dar a arma pelo txAdmin (sem metadata `serial`) | Tentar equipar ou mover | Bloqueado pelo gancho; log `xeno_unregistered` |
+| R8.4 | Limite de 10 | `SELECT COUNT(*) FROM xeno_weapons WHERE kind='common' AND state NOT IN ('destroyed','with_npc')` = 10 | Matar mais um alienígena | Nenhum drop; contagem continua 10 |
+| R9.1 | Líder | Na sala do trono, perseguição ativa | 5 tiros na cabeça do `leader_1` | Morre; `zancudo_leaders.status='dead'` (slot 1); arma `XL-…` no chão |
+| R9.2 | Cerimônias | Continuar | Encerrar a perseguição e ficar no subsolo | Evento `ceremony` 'funeral' → 'appoint' → 'done'; `generation` +1; o novo líder fica sem arma enquanto a XL estiver no chão |
+| R9.3 | Arma volta ao trono | Arma XL no chão | Apagar o drop (reinício do ox_inventory) e esperar 60 s | `xeno_weapons.state='with_npc'` e um líder vivo volta a ter `weapon_serial` |
+| R10.1 | Captura | Perseguição no subsolo | Ficar parado colado num alienígena por 3 s | Bucket 40000+src; P em `Interrogation.Room`; `zancudo_captures` `active`, `captured_by='alien'`, `phase='scene'` |
+| R10.2 | Tortura | Continuar | Esperar 45 s | `phase='torture'`; evento `torture` |
+| R10.3 | Retomada | Continuar | Desconectar e voltar | Mesma noite, `phase='scene'`, evento `interrogation` com `fresh=false` |
+| R10.4 | Resgate | Saldo ≥ R$ 100.000 | `cb('payRansom')` | Saldo −R$ 100.000 (`zancudo.ransom`/`SINK_FEE`); `status='paid'`; bucket 0; P na `ReleasePoint` |
+| R10.5 | Morte | Capturado sem saldo | Avançar as 3 noites (12 min) | `status='died'`; evento `interrogationEnd` 'died'; bucket 0; `spc_ems:Down(P,'zancudo')` chamado |
+| R10.6 | Bloqueios | P caído (`downed=true`) com perseguição ativa | Encostar num alienígena | Sem captura; a perseguição termina com o motivo `blocked_downed` |
