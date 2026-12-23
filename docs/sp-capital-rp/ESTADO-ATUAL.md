@@ -1,6 +1,6 @@
 # SP Capital RP — Estado Atual do Projeto
 
-**Atualizado em:** 2026-12-22 · **Branch de trabalho:** `ccr-ba2247e0-kzpupq`
+**Atualizado em:** 2026-12-23 · **Branch de trabalho:** `ccr-ba2247e0-kzpupq`
 **Repositório:** https://github.com/seronzera/FCLegacykjl (antigo `dseronn-code/FCLegacykjl` — mesma conta, renomeada)
 
 > Documento de passagem de bastão: quem abrir uma sessão nova (pessoa ou Claude) deve ler isto primeiro.

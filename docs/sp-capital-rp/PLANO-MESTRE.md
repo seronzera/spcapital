@@ -90,7 +90,7 @@ Problema achado é consertado antes da próxima rodada.
 - [x] Rodada 1 — Entrar: criar personagem, onde aparecer, HUD (vida, fome, sede, estamina), TAB, comer e beber, F9, F1, emotes
 - [x] Rodada 2 — Telas: celular, banco e PIX, menus, em qualquer PC (23/12; ligação atendida e Desapega entre 2 pessoas ficam para a rodada 5)
 - [x] Rodada 3 — Carros: locadora, concessionária, garagem, posto, pátio, mecânica, cinto e ejeção (23/12; piscas vistos por outro ficam para a rodada 5)
-- [ ] Rodada 4 — Trabalho: agência, entregador, gari, empresas, imóveis, lojas no cartão e em dinheiro
+- [x] Rodada 4 — Trabalho: agência, entregador, gari, empresas, imóveis, lojas no cartão e em dinheiro (23/12; o que precisa de 2 pessoas fica para a rodada 5)
 - [ ] Rodada 5 — Serviços, com 2 jogadores: hospital e ferimento em cada parte do corpo, polícia, DETRAN, justiça, bombeiros
 - [ ] Rodada 6 — Ilegal e lazer: erva, roubo a loja, doleiro, pesca, caça, academia, cassino, corridas
 - [ ] Rodada 7 — Staff: F5, /report, eventos

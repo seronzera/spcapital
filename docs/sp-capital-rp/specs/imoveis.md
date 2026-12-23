@@ -31,8 +31,8 @@ Fica para a v2: garagem da casa, guarda-roupa, móveis, IPTU de quem comprou, in
 
 ## 4. Dentro do imóvel
 - Porta de saída no ponto onde se chega. Menu do imóvel (**/casa** ou pelo F1): **Baú**, **Chaves**, **Sair**.
-- O baú é um stash do ox_inventory (`spc_house_<id>`) aberto **pelo servidor** só para quem está dentro daquela instância.
-- Quem sair do jogo dentro de um imóvel volta na porta de entrada ao logar.
+- O baú é um stash do ox_inventory (`spc_house_<id>`) aberto **pelo servidor** só para quem está dentro daquela instância. Ao sair do imóvel, o inventário aberto é fechado.
+- Quem sair do jogo dentro de um imóvel volta na porta de entrada ao logar. Enquanto a pessoa está dentro, a posição gravada é a da porta (`SetSavePosition` do `spc_core`), então isso vale até se o servidor cair.
 
 ## 5. Staff
 - `/imovel criar <low|medium> [rótulo]` (permissão `properties.manage`, head): cria um imóvel com a porta na posição atual.

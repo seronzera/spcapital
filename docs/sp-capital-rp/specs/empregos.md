@@ -21,7 +21,7 @@
   da Agência), sai com tanque cheio, só quem pediu tem acesso, e some ao sair do emprego (1 por jogador).
 
 ## 3. Pagamento, nível e anti-farm
-- Pago na hora, no banco, pelo ledger: `Pay(src, valor, 'MINT_SALARY', 'job.<emprego>.task')`.
+- Pago na hora, no banco, pelo ledger: `Pay(src, valor, 'MINT_SALARY', 'job.<emprego>')` (o ledger só aceita motivo com um ponto).
 - **Nível** 1–10 por emprego: +10 XP por tarefa; nível = 1 + XP ÷ 200 (máx. 10). Cada nível acima do 1 soma 8 %
   (nível 10 = +72 %). Salvo em `job_progress`.
 - **Intervalo mínimo** entre tarefas: entregador 40 s, gari 20 s (mais rápido = recusado e logado como suspeito).

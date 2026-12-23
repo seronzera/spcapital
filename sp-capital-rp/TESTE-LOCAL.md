@@ -485,3 +485,22 @@ A outra sessão do Claude leu o código e achou 23 defeitos (`ROTEIROS-ETAPA-2.m
   funcionar: piscas (`pisca`), cinto (`cinto`), mãos para cima (`handsUp`) e telas da locadora (`spc_telas`).
   Precisa passar pelo servidor antes de religar a proteção.
 - Fica para a rodada 5 (2 pessoas): ver os piscas de outro jogador.
+
+## Rodada 4 da etapa 2: trabalho, empresas, imóveis e lojas (2026-12-23) — Claude testou sozinho
+- ✅ Agência: entregador (moto de trabalho com chave; segundo veículo recusado; entrega montado recusada; "Rápido
+  demais"); gari (caminhão longe recusa); XP e nível 2 com 200 XP; parar e sair do jogo recolhem o veículo.
+- ✅ Empresa: criada e com licença paga (rodada 3); depositar R$ 1.000 e sacar R$ 500; salário fora da faixa recusado;
+  `/empresa fechar` fecha, devolve o saldo ao dono e tira os funcionários de serviço.
+- ✅ Imóveis: alugar (7 dias), comprar, terceiro imóvel recusado ("Máximo de 2"); entrar (instância própria), baú,
+  campainha sem ninguém ("Ninguém atendeu"), renovar; vender com baú cheio recusa e vazio paga 60%; sair do jogo dentro
+  volta na porta; aluguel vencido há mais de 3 dias volta a ficar livre, sem chaves e com o baú vazio.
+- ✅ Lojas: cartão (ICMS para o Governo), dinheiro vivo (arredonda para cima), dinheiro insuficiente, mochila cheia (nada
+  cobrado), item que a loja não vende, estoque esgotado, duas compras em menos de 1,5 s; `/imposto` e `/economia`.
+- **Corrigido:** os empregos nunca pagavam — o motivo `job.delivery.task` tinha dois pontos e o ledger só aceita um
+  (`invalid_reason`). Agora é `job.<emprego>`, com teste que valida o motivo de cada emprego no ledger.
+- **Corrigido:** o baú da casa continuava aberto do lado de fora depois de sair.
+- **Corrigido:** quem estava dentro de um imóvel tinha o interior gravado como posição. Se o servidor caísse antes do
+  próximo salvamento (5 min), a pessoa nascia presa no interior, sem "Sair". Agora, enquanto está dentro, a posição
+  gravada é a porta (`SetSavePosition` no `spc_core`). Testado derrubando o servidor com o personagem dentro de casa.
+- Fica para a rodada 5 (2 pessoas): contratar/demitir/promover, salário pago a outro, tocar a campainha com gente dentro,
+  dar e tirar chave, arrombamento pela polícia.

@@ -30,6 +30,9 @@ J.POINTS = {
     { x = 620.0, y = 270.0, z = 103.0, area = 'Vinewood Leste' }, { x = -720.0, y = -935.0, z = 19.0, area = 'Koreatown' },
 }
 
+--- motivo no ledger: só um ponto ('job.delivery'); o ledger recusa 'job.delivery.task' (achado no teste de 23/12)
+function J.reason(job) return 'job.' .. tostring(job) end
+
 function J.level(xp) return math.min(J.MAX_LEVEL, 1 + (xp or 0) // J.XP_PER_LEVEL) end
 
 function J.fatiguePct(sessionSeconds)

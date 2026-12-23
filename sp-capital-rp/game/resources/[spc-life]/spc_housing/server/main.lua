@@ -73,6 +73,8 @@ local function enter(src, p)
     inside[src] = p.id
     local c = char(src)
     if c then SetResourceKvp('inside:' .. c.citizenid, tostring(p.id)) end
+    -- se o servidor cair com a pessoa aqui dentro, ela volta na porta (não no interior)
+    exports.spc_core:SetSavePosition(src, { x = p.x, y = p.y, z = p.z, h = p.h or 0.0 })
     SetPlayerRoutingBucket(src, H.bucket(p.id))
     SetEntityCoords(GetPlayerPed(src), e.x, e.y, e.z, false, false, false, false)
     SetEntityHeading(GetPlayerPed(src), e.h)
@@ -84,6 +86,9 @@ local function leave(src)
     local p = id and props[id]
     local c = char(src)
     if c then DeleteResourceKvp('inside:' .. c.citizenid) end
+    -- o baú (aberto lá dentro) não pode continuar aberto do lado de fora (achado no teste de 23/12)
+    TriggerClientEvent('ox_inventory:closeInventory', src)
+    exports.spc_core:SetSavePosition(src, nil)
     SetPlayerRoutingBucket(src, 0)
     -- imóvel removido com a pessoa dentro: sai no saguão do aeroporto em vez de ficar presa no interior
     local out = p or { x = -1037.74, y = -2738.04, z = 20.17 }
@@ -338,6 +343,10 @@ AddEventHandler('spc_core:server:characterLoaded', function(src, citizenid)
         if GetPlayerPing(src) > 0 and not inside[src] then
             SetPlayerRoutingBucket(src, 0)
             SetEntityCoords(GetPlayerPed(src), p.x, p.y, p.z, false, false, false, false)
+            -- grava a porta já (não espera o próximo salvamento de 5 min): a marca acima já foi apagada
+            exports.spc_core:SetSavePosition(src, { x = p.x, y = p.y, z = p.z, h = p.h or 0.0 })
+            exports.spc_core:SaveCharacterNow(src)
+            exports.spc_core:SetSavePosition(src, nil)
         end
     end)
 end)
