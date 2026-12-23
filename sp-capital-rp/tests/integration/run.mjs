@@ -116,11 +116,14 @@ lua.global.set('penalCode', readFileSync(life('spc_police', 'data', 'penal-code.
 await lua.doString("Fake.files['data/penal-code.json'] = penalCode");
 for (const [name, core] of [['spc_events', 'events'], ['spc_ems', 'ems'], ['spc_police', 'police'], ['spc_business', 'business'],
   ['spc_housing', 'housing'], ['spc_crime', 'crime'], ['spc_casino', 'casino']]) {
+  // cada arquivo roda como o próprio recurso (exports por recurso e GetResourceState, como no FiveM)
+  await lua.doString(`Fake.currentResource = '${name}'; Fake.resourceStates['${name}'] = 'started'; Fake.resExports['${name}'] = nil`);
   await lua.doString(readFileSync(life(name, 'shared', `${core}_core.lua`), 'utf8'));
   if (name === 'spc_business') await lua.doString('Fake.mark = #Fake.threads');
   await lua.doString(readFileSync(life(name, 'server', 'main.lua'), 'utf8'));
   if (name === 'spc_business') await lua.doString('Fake.bizPayroll = Fake.threads[Fake.mark + 1]');
 }
+await lua.doString("Fake.currentResource = 'spc_core'");
 {
   const r = await lua.doString(readFileSync(join(here, 'test_city.lua'), 'utf8'));
   for (const f of Object.values(r.failures ?? {})) console.log(`FALHOU  [test_city.lua] ${f}`);

@@ -15,7 +15,7 @@ local function lastClient(name, src)
     end
 end
 local function stateOf(serial) return DB.scalar('SELECT state FROM xeno_weapons WHERE serial = ?', { serial }) end
-local P = 60
+local P = 70 -- 60–62 são da suíte da cidade (test_city.lua)
 local charId = SPC.Players.get(P).character.id
 
 it('dano em jogador: comum tira 1/5 e joga longe; colete absorve', function()

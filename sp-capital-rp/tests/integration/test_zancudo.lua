@@ -54,7 +54,7 @@ local function newPlayer(src, name)
     assert(Fake.callbacks['spc_core:characters:select'](src, cid).ok)
     return SPC.Players.get(src).character
 end
-local P = 60
+local P = 70 -- 60–62 são da suíte da cidade (test_city.lua)
 local char = newPlayer(P, 'Dante')
 local acc = char.bankAccountId
 local function bal() return DB.int(DB.scalar('SELECT balance FROM bank_accounts WHERE id = ?', { acc })) end

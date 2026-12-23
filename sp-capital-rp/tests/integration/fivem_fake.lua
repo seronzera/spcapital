@@ -180,7 +180,8 @@ end
 -- exports(name, fn) registra no recurso atual (e na tabela plana, por compatibilidade);
 -- exports.recurso:Nome(...) procura primeiro no recurso, depois na tabela plana (o self é descartado, como no FiveM).
 -- Fake.setExport('spc_police', 'Arrest', fn) simula o export de um recurso que não foi carregado.
-Fake.resExports = {}
+-- Teste que troca Fake.exportsTable[nome] na hora (ex.: HasPermission no test_city) vence o registrado pelo recurso.
+Fake.resExports, Fake.registered = {}, {}
 function Fake.setExport(res, name, fn)
     Fake.resExports[res] = Fake.resExports[res] or {}
     Fake.resExports[res][name] = fn
@@ -188,11 +189,14 @@ end
 exports = setmetatable({}, {
     __call = function(_, name, fn)
         Fake.exportsTable[name] = fn
+        Fake.registered[name] = fn
         Fake.setExport(Fake.currentResource, name, fn)
     end,
     __index = function(_, res)
         return setmetatable({}, { __index = function(_, name)
-            local fn = (Fake.resExports[res] or {})[name] or Fake.exportsTable[name]
+            local flat = Fake.exportsTable[name]
+            local fn = (flat ~= nil and flat ~= Fake.registered[name]) and flat
+                or (Fake.resExports[res] or {})[name] or flat
             if not fn then error(('No such export %s in resource %s'):format(name, res), 2) end
             return function(_, ...) return fn(...) end
         end })

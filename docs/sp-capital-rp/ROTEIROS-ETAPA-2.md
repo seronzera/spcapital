@@ -1,6 +1,7 @@
 # Roteiros de teste no jogo — Etapa 2, rodadas 3 a 7
 
 **Escrito por:** Claude da nuvem, a pedido do Claude do PC · **Data:** 2026-12-23
+**Situação (2026-12-23):** o PC corrigiu 21 defeitos (`c6e94fd`) e aplicou as decisões do dono nos 2 restantes (`c78cc2a`).
 **Base lida:** código do `origin/main` (commit `adee761`) em `game/resources/[spc-life]`, `[spc-crime]` e `[spc-core]`.
 A versão local do PC pode estar à frente: descarte o que já tiver sido corrigido aí.
 
@@ -314,8 +315,8 @@ A transação precisa existir uma vez só, com o motivo indicado na linha.
 | D19 | BAIXA | `spc_phone/client/main.lua:92-102`, `spc_documents/client/main.lua:9`, `spc_rental/client/main.lua:21` | `SendNUIMessage` sem aviso de "pronta" da página. Só arrisca logo depois de (re)iniciar o recurso (ex.: ligação chegando antes da página carregar) | Mesmo padrão do HUD/multichar: guardar até a página avisar |
 | D20 | BAIXA | `[spc-life]/spc_crime/server/main.lua:158-167` | Roubo concluído com a mochila cheia: as recargas de 20/10 min já contaram e nada é entregue | Conferir `CanCarry` antes de começar a esvaziar o caixa |
 | D21 | BAIXA | `[spc-life]/spc_housing/server/main.lua:293` | Texto com `<id>` numa notificação do ox_lib (Markdown): o `<…>` pode sumir | Conferir no jogo; trocar por `[id]` |
-| D22 | CONFERIR NA SPEC | `[spc-core]/spc_admin/server/main.lua:281-292` | `/dardinheiro` não impede a staff de dar dinheiro a si mesma | Decidir na spec (só auditoria basta?) |
-| D23 | CONFERIR NA SPEC | `[spc-life]/spc_business/server/main.lua:320-330` | Fechar empresa pela staff deixa o saldo parado na conta da empresa | Decidir para onde vai o saldo |
+| D22 | DECIDIDO | `[spc-core]/spc_admin/server/main.lua:281-292` | `/dardinheiro` não impede a staff de dar dinheiro a si mesma | **Dono (2026-12-23):** a staff pode dar dinheiro a qualquer um, inclusive a si mesma; tudo fica na auditoria |
+| D23 | DECIDIDO | `[spc-life]/spc_business/server/main.lua:320-330` | Fechar empresa pela staff deixa o saldo parado na conta da empresa | **Dono (2026-12-23):** o saldo inteiro vai para a conta do dono; se a transferência falhar, a empresa não fecha (feito pelo PC em `c78cc2a`) |
 
 **Observação:** os exports novos da etapa 1 (`spc_events:IsJoined`, `spc_police:Deliver/GetStation`, `spc_ems:Down`) ainda não
 estão no GitHub. O Zancudo v2 (branch `nuvem/zancudo-completo`) depende deles.
