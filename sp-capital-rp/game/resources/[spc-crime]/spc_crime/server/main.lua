@@ -163,7 +163,10 @@ lib.callback.register('spc_crime:robDone', function(src)
     local c = char(src)
     local reais = C.robPayout(math.random)
     if not giveDirty(src, reais, 'robbery_done', { src = src, citizenid = c and c.citizenid, store = r.store.id }) then
-        return { ok = false, error = 'Mochila cheia.' }
+        -- o caixa já foi esvaziado (as esperas já contaram): o dinheiro cai no chão, não some
+        inv:CustomDrop('Dinheiro', { { 'dirty_money', reais } }, GetEntityCoords(GetPlayerPed(src)), nil, nil, GetPlayerRoutingBucket(src))
+        log('robbery_done', { src = src, citizenid = c and c.citizenid, store = r.store.id, amount = reais, dropped = true })
+        return { ok = true, reais = reais, dropped = true }
     end
     return { ok = true, reais = reais }
 end)

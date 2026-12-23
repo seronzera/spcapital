@@ -50,3 +50,13 @@ describe('spc_race', function()
         eq(R.slug('x'), nil)
     end)
 end)
+
+describe('spc_race: lugar do clube', function()
+    it('o organizador fica longe dos pontos de chegada (ninguém nasce dentro dele)', function()
+        dofile('game/resources/[spc-life]/spc_spawn/shared/spawn_core.lua')
+        for key, p in pairs(SPCSpawn.POINTS) do
+            local d = math.sqrt((p.x - R.CLUB.x) ^ 2 + (p.y - R.CLUB.y) ^ 2)
+            truthy(d >= 6.0, 'clube a ' .. d .. ' m do ponto ' .. key)
+        end
+    end)
+end)

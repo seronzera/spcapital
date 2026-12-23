@@ -142,7 +142,7 @@ lib.callback.register('spc_detran:practicalStart', function(src, cat, spot)
         local ok, err = core:Charge(src, D.retryFee(cat), 'SINK_FEE', 'detran.exam', { type = 'license', id = cat })
         if not ok then return { ok = false, error = moneyErr(err) } end
     end
-    local bucket = 5000 + src
+    local bucket = SPC.Buckets.detran(src)
     SetPlayerRoutingBucket(src, bucket)
     SetRoutingBucketPopulationEnabled(bucket, false)
     local veh = CreateVehicleServerSetter(joaat(def.vehicle), def.vtype, pos.x, pos.y, pos.z, tonumber(spot.h) or 0.0)

@@ -13,6 +13,17 @@ try: ctypes.windll.shcore.SetProcessDpiAwareness(2)
 except Exception: pass
 
 
+def game_process(h):
+    """Só janelas do próprio jogo: o título de outros programas (até desta conversa) pode conter "FiveM"."""
+    pid = W.DWORD(); u32.GetWindowThreadProcessId(h, ctypes.byref(pid))
+    k = ctypes.windll.kernel32.OpenProcess(0x1000, False, pid.value)
+    if not k: return False
+    buf = ctypes.create_unicode_buffer(520); n = W.DWORD(520)
+    ok = ctypes.windll.kernel32.QueryFullProcessImageNameW(k, 0, buf, ctypes.byref(n)); ctypes.windll.kernel32.CloseHandle(k)
+    nome = buf.value.lower().rsplit('\\', 1)[-1] if ok else ''
+    return nome.startswith('fivem') or nome.startswith('gta5')
+
+
 def find_window():
     found = []
     @ctypes.WINFUNCTYPE(ctypes.c_bool, W.HWND, W.LPARAM)
@@ -21,7 +32,7 @@ def find_window():
         if n and u32.IsWindowVisible(h):
             b = ctypes.create_unicode_buffer(n + 1); u32.GetWindowTextW(h, b, n + 1)
             t = b.value
-            if 'FiveM' in t or 'Grand Theft Auto' in t:
+            if ('FiveM' in t or 'Grand Theft Auto' in t) and game_process(h):
                 r = W.RECT(); u32.GetClientRect(h, ctypes.byref(r))
                 found.append(('Grand Theft Auto' in t, r.right * r.bottom, h, t))
         return True

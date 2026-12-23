@@ -92,6 +92,14 @@ it('empresa: folha sai da conta da empresa; sem saldo ninguém recebe', function
     local b1 = bal(acc(B)); payday(); eq(bal(acc(B)), b1); eq(bal(bizAcc), 0)
 end)
 it('empresa: funcionário não saca', function() eq(cb('spc_business:move', B, bizId, 'withdraw', 1).ok, false) end)
+it('empresa: fechar pela staff passa o saldo inteiro ao dono', function()
+    truthy(cb('spc_business:move', A, bizId, 'deposit', 300).ok)
+    local a0, e0 = bal(acc(A)), bal(bizAcc)
+    truthy(e0 > 0)
+    asStaff(function() Fake.cmds.empresa(A, { acao = 'fechar', a = tostring(bizId), b = 'teste', resto = 'de fechamento' }) end)
+    eq(bal(bizAcc), 0); eq(bal(acc(A)) - a0, e0)
+    eq(DB.scalar('SELECT status FROM businesses WHERE id = ?', { bizId }), 'closed')
+end)
 
 -- ===== imóveis =====
 local H = SPCHousing

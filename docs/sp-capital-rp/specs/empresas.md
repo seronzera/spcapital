@@ -30,7 +30,8 @@ irregularidade/fechamento automático, lavagem pela fachada, venda de CNPJ, pain
 | Dono | 3 | tudo: sacar, salários, promover |
 
 - Contratar: a pessoa precisa estar a ≤ 5 m. Máximo **15 membros**.
-- Staff `/empresa fechar <id>` (motivo obrigatório) fecha a empresa; o saldo fica na conta (congelada para a v2).
+- Staff `/empresa fechar <id>` (motivo obrigatório) fecha a empresa; o saldo inteiro vai para a conta pessoal do dono
+  (`business.close`, mesmo offline). Se a transferência falhar, a empresa não fecha.
 
 ## 3. Ponto e folha
 - **Bater ponto** no ponto da empresa (≤ 30 m). Em serviço, a cada **30 min** a folha paga o salário do cargo

@@ -47,5 +47,16 @@ window.addEventListener('message', ev => {
   set('foot', d.other ? 'Documento mostrado por outra pessoa' : 'Seu documento — quem está perto também vê');
   card.classList.add('on'); clearTimeout(t); t = setTimeout(() => card.classList.remove('on'), 8000);
 });
+
+// Avisa o Lua que a página carregou; insiste até ele responder
+(async function avisarPronto() {
+  for (;;) {
+    try {
+      const r = await fetch('https://spc_documents/ready', { method: 'POST', body: '{}' });
+      if (r.ok && (await r.json()).ok) return;
+    } catch { /* tenta de novo */ }
+    await new Promise((ok) => setTimeout(ok, 250));
+  }
+}());
 </script>
 </body></html>

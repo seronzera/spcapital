@@ -105,11 +105,12 @@ lib.addCommand('evento', {
         if not cid then return notify(src, 'Esse jogador não está inscrito no evento.', 'error') end
         local ok, why = E.canPrize(event, cid, cents)
         if not ok then return notify(src, why, 'error') end
-        local paid = core:Pay(target, cents, 'MINT_EVENT', 'event.prize', { type = 'event', id = tostring(event.id) })
+        local ev = event   -- o evento pode ser encerrado enquanto o pagamento espera
+        local paid = core:Pay(target, cents, 'MINT_EVENT', 'event.prize', { type = 'event', id = tostring(ev.id) })
         if not paid then return notify(src, 'Pagamento não concluído.', 'error') end
-        E.addPrize(event, cid, cents)
-        notify(target, ('Você ganhou R$ %d no evento "%s"! Está no banco.'):format(cents // 100, event.name), 'success')
-        notify(src, ('Prêmio pago a %s: R$ %d (total do evento R$ %d).'):format(event.names[target], cents // 100, event.total // 100), 'success')
+        E.addPrize(ev, cid, cents)
+        notify(target, ('Você ganhou R$ %d no evento "%s"! Está no banco.'):format(cents // 100, ev.name), 'success')
+        notify(src, ('Prêmio pago a %s: R$ %d (total do evento R$ %d).'):format(ev.names[target], cents // 100, ev.total // 100), 'success')
         log('prize', { id = event.id, by = src, to = target, citizenid = cid, cents = cents })
         audit(src, 'event_prize', cid, { cents = cents, event = event.id })
     else

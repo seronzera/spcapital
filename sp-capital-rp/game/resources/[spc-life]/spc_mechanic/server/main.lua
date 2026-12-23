@@ -76,7 +76,11 @@ lib.callback.register('spc_mechanic:buyParts', function(src, n)
     if not inv:CanCarryItem(src, 'car_parts', n) then return { ok = false, error = 'Mochila cheia.' } end
     local ok, err = core:Charge(src, n * M.PARTS_PRICE, 'SINK_SHOP', 'mechanic.parts', { type = 'item', id = 'car_parts' })
     if not ok then return { ok = false, error = moneyErr(err) } end
-    inv:AddItem(src, 'car_parts', n)
+    if not inv:AddItem(src, 'car_parts', n) then
+        -- a mochila mudou entre a conferência e a entrega: o dinheiro volta
+        core:Pay(src, n * M.PARTS_PRICE, 'SINK_SHOP', 'mechanic.refund', { type = 'tx', id = err and err.txId })
+        return { ok = false, error = 'Mochila cheia. O dinheiro voltou.' }
+    end
     log('parts_buy', { src = src, citizenid = c.citizenid, n = n })
     return { ok = true }
 end)

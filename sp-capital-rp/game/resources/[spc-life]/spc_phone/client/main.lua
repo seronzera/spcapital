@@ -1,4 +1,14 @@
 -- Cliente do celular: só mostra a tela e repassa pedidos ao servidor. Spec: specs/celular.md
+-- A página avisa quando carregou; até lá as mensagens ficam guardadas (senão se perdem logo depois de iniciar)
+local pageReady, pending = false, {}
+RegisterNUICallback('ready', function(_, cb)
+    pageReady = true
+    cb({ ok = true })
+    for _, m in ipairs(pending) do SendNUIMessage(m) end
+    pending = {}
+end)
+local function nui(m) if pageReady then SendNUIMessage(m) else pending[#pending + 1] = m end end
+
 local P = SPCPhone
 local open = false
 local call = nil            -- { state = 'ringing_in'|'ringing_out'|'active', number = }
@@ -26,7 +36,7 @@ local function close()
     if not open then return end
     open = false
     SetNuiFocus(false, false)
-    SendNUIMessage({ action = 'close' })
+    nui({ action = 'close' })
     if not (call and call.state == 'active') then anim(false) end
 end
 
@@ -39,7 +49,7 @@ local function openPhone()
     r.call = call
     r.gps = P.GPS
     r.adFee = P.AD_FEE
-    SendNUIMessage({ action = 'open', data = r })
+    nui({ action = 'open', data = r })
     SetNuiFocus(true, true)
     anim(true)
 end
@@ -89,24 +99,24 @@ end)
 
 RegisterNetEvent('spc_phone:incoming', function(number)
     call = { state = 'ringing_in', number = number }
-    SendNUIMessage({ action = 'call', data = call })
+    nui({ action = 'call', data = call })
     if not open then lib.notify({ title = 'Celular', description = ('Ligação de %s — aperte K para atender.'):format(number), type = 'inform', duration = 8000 }) end
 end)
 RegisterNetEvent('spc_phone:callActive', function(number)
     call = { state = 'active', number = number, since = GetGameTimer() }
-    SendNUIMessage({ action = 'call', data = call })
+    nui({ action = 'call', data = call })
     anim(true)
 end)
 RegisterNetEvent('spc_phone:callEnded', function(reason)
     call = nil
-    SendNUIMessage({ action = 'call', data = false, reason = reason })
+    nui({ action = 'call', data = false, reason = reason })
     if not open then anim(false); lib.notify({ title = 'Celular', description = reason or 'Chamada encerrada.', type = 'inform' }) end
 end)
 
 -- mensagens
 RegisterNetEvent('spc_phone:message', function(from, body)
     PlaySoundFrontend(-1, 'Text_Arrive_Tone', 'Phone_SoundSet_Default', true)
-    SendNUIMessage({ action = 'message', from = from, body = body })
+    nui({ action = 'message', from = from, body = body })
     if not open then lib.notify({ title = 'Zap', description = ('%s: %s'):format(from, body:sub(1, 80)), type = 'inform' }) end
 end)
 

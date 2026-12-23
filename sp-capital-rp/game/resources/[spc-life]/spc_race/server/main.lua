@@ -134,7 +134,7 @@ local function startRace(r)
         local paid = {}
         for _, src in ipairs(list) do
             local ok, res = core:Charge(src, R.ENTRY_FEE, 'SINK_FEE', 'race.entry', { type = 'race', id = tostring(r.id) })
-            if ok then paid[#paid + 1] = { src = src, txId = res.txId } else
+            if ok then paid[#paid + 1] = { src = src, txId = res.txId } r.players[src].txId = res.txId else
                 r.players[src] = nil playerRace[src] = nil
                 notify(src, 'Inscrição não paga: ' .. moneyErr(res), 'error')
             end
@@ -153,7 +153,7 @@ local function startRace(r)
         list = paid
     end
     r.starters = #list
-    local bucket = 6000 + r.id
+    local bucket = SPC.Buckets.race(r.id)
     SetRoutingBucketPopulationEnabled(bucket, false)
     for i, src in ipairs(list) do
         local slot = R.gridSlot(r.t.start, i)
@@ -164,7 +164,11 @@ local function startRace(r)
         local p = r.players[src]
         if not veh then
             p.dnf = true release(r, src)
-            notify(src, 'Não foi possível criar o carro. Tente de novo.', 'error')
+            -- sem carro não houve corrida: a inscrição (ou o treino) volta
+            local fee = r.mode == 'paid' and R.ENTRY_FEE or R.PRACTICE_FEE
+            local back = p.txId and core:Pay(src, fee, 'SINK_FEE', 'race.refund', { type = 'tx', id = p.txId })
+            if not back then log('refund_failed', { id = r.id, src = src, txId = p.txId }, 'error') end
+            notify(src, back and 'Não foi possível criar o carro. O valor pago voltou para sua conta.' or 'Não foi possível criar o carro. Chame a staff.', 'error')
         else
             SetEntityRoutingBucket(veh, bucket)
             SetVehicleNumberPlateText(veh, ('CLUBE%02d'):format(i))
@@ -220,6 +224,7 @@ lib.callback.register('spc_race:practice', function(src, key)
     if not ok then return { ok = false, error = moneyErr(err) } end
     local r = newRace(key, 'practice')
     addPlayer(r, src, c)
+    r.players[src].txId = err and err.txId
     CreateThread(function() startRace(r) end)
     return { ok = true }
 end)

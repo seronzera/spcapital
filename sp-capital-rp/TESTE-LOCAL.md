@@ -426,3 +426,23 @@ Coordenadas de memória — **conferir**: Peixaria do Píer (-1820, -1200), Peix
   para perto das vagas da garagem (-977.5, -2711.2 — **conferir**), olhando para elas.
 - **Parede invisível** ao lado da locadora (indo para a janela): ainda sem causa. Ferramenta nova: `/pos` (F8 ou chat)
   mostra a posição e grava no log do servidor — encostar na parede e usar `/pos` para o Claude achar o que bloqueia.
+
+## Teste automático, rodada 1 da etapa 2 (2026-12-23) — Claude testou sozinho no jogo
+Feito com o `spc_autotest` no servidor de teste (`data-teste`, banco `spcapital_teste`). O dono não precisou fazer nada.
+- ✅ Entrar sem o Discord aberto: aparece "Abra o Discord (aplicativo) antes do FiveM" (antes era um erro sem sentido).
+- ✅ Personagem novo, kit inicial, água/lanche, RG (F9 e `/documentos`) com CPF = ID, menus F1/F3, inventário em português, celular.
+- ✅ **Achado e corrigido:** o organizador das corridas (NPC de macacão) ficava **em cima** de quem chega pelo aeroporto.
+  Agora fica ao lado da escada rolante (-1029.9, -2741.6), a 8,6 m da chegada. Tem teste.
+- ✅ Hospital: aviso falso de "caído" com vida cheia é recusado; morrer de verdade derruba; **algemado não acorda no hospital**
+  (fica esperando o SAMU); sem algemas, o respawn leva ao Pillbox.
+- ✅ Banco: PIX/saldo "pelo celular" sem o aparelho é recusado.
+- O script de ligar o teste agora abre o Docker (banco de dados) e o Discord sozinho.
+
+## Correções da revisão da nuvem (2026-12-23)
+A outra sessão do Claude leu o código e achou 23 defeitos (`ROTEIROS-ETAPA-2.md`). 21 corrigidos; 2 são decisões do dono.
+- Dinheiro: concessionária, multa, corrida, lojas (mecânica, pesca, caça, cassino) devolvem o valor se a entrega falhar.
+  Fichas do cassino e dinheiro de roubo com a mochila cheia **caem no chão**, não somem.
+- Pátio (`/guinchar`) grava certo. Bombeiro só apaga foco com o extintor na mão.
+- Instâncias (imóvel, DETRAN, corrida, Zancudo) com faixas separadas: não se misturam mais com muitos jogadores.
+- Celular, documento e locadora não perdem mensagens logo depois de ligar.
+- Textos do GTA sem `·` e `—` (viravam quadrado): presídio, GPS dos empregos, placar da corrida.

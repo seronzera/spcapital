@@ -265,3 +265,14 @@ window.addEventListener('message', (e) => {
 });
 
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') post('close'); });
+
+// Avisa o Lua que a página carregou; insiste até ele responder
+(async function avisarPronto() {
+  for (;;) {
+    try {
+      const r = await fetch('https://spc_phone/ready', { method: 'POST', body: '{}' });
+      if (r.ok && (await r.json()).ok) return;
+    } catch { /* tenta de novo */ }
+    await new Promise((ok) => setTimeout(ok, 250));
+  }
+}());

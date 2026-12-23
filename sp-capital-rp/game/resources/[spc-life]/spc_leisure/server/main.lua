@@ -23,7 +23,11 @@ lib.callback.register('spc_leisure:shopBuy', function(src, what, packs)
     if not inv:CanCarryItem(src, item, count) then return { ok = false, error = 'Mochila cheia.' } end
     local ok, err = core:Charge(src, cost, 'SINK_SHOP', 'leisure.fish_shop', { type = 'item', id = item })
     if not ok then return { ok = false, error = moneyErr(err) } end
-    inv:AddItem(src, item, count)
+    if not inv:AddItem(src, item, count) then
+        -- a mochila mudou entre a conferência e a entrega: o dinheiro volta
+        core:Pay(src, cost, 'SINK_SHOP', 'leisure.refund', { type = 'tx', id = err and err.txId })
+        return { ok = false, error = 'Mochila cheia. O dinheiro voltou.' }
+    end
     log('shop_buy', { src = src, item = item, count = count, cost = cost })
     return { ok = true }
 end)
@@ -160,7 +164,11 @@ lib.callback.register('spc_leisure:lodgeBuy', function(src, what)
     if not inv:CanCarryItem(src, item, count) then return { ok = false, error = 'Mochila cheia.' } end
     local ok, err = core:Charge(src, cost, 'SINK_SHOP', 'leisure.hunt_shop', { type = 'item', id = item })
     if not ok then return { ok = false, error = moneyErr(err) } end
-    inv:AddItem(src, item, count, meta)
+    if not inv:AddItem(src, item, count, meta) then
+        -- a mochila mudou entre a conferência e a entrega: o dinheiro volta
+        core:Pay(src, cost, 'SINK_SHOP', 'leisure.refund', { type = 'tx', id = err and err.txId })
+        return { ok = false, error = 'Mochila cheia. O dinheiro voltou.' }
+    end
     log('hunt_buy', { src = src, citizenid = c.citizenid, item = item, count = count, cost = cost })
     return { ok = true }
 end)

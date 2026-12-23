@@ -191,7 +191,7 @@ CreateThread(function()
     while true do
         if jailLeft > 0 then
             SetTextFont(4); SetTextScale(0.45, 0.45); SetTextColour(255, 200, 80, 230); SetTextOutline()
-            BeginTextCommandDisplayText('STRING'); AddTextComponentSubstringPlayerName(('Presídio · faltam %d min (só conta online)'):format(jailLeft))
+            BeginTextCommandDisplayText('STRING'); AddTextComponentSubstringPlayerName(('Presídio - faltam %d min (só conta online)'):format(jailLeft))
             EndTextCommandDisplayText(0.015, 0.75)
             Wait(0)
         else Wait(1000) end

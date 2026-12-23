@@ -21,7 +21,7 @@ RegisterNetEvent('spc_jobs:point', function(job, _, p)
     local def = J.JOBS[job]
     blip = AddBlipForCoord(target.x, target.y, target.z)
     SetBlipSprite(blip, job == 'delivery' and 501 or 318); SetBlipColour(blip, 5); SetBlipRoute(blip, true); SetBlipRouteColour(blip, 5)
-    BeginTextCommandSetBlipName('STRING'); AddTextComponentSubstringPlayerName(('%s — %s'):format(def.blip, p.area)); EndTextCommandSetBlipName(blip)
+    BeginTextCommandSetBlipName('STRING'); AddTextComponentSubstringPlayerName(('%s - %s'):format(def.blip, p.area)); EndTextCommandSetBlipName(blip)
     notify(('Próximo destino: %s (marcado no GPS).'):format(p.area))
 end)
 

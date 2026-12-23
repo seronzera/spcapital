@@ -7,5 +7,5 @@ name 'spc_vehicles'
 version '0.2.0'
 dependencies { 'spc_core', 'ox_lib', 'ox_target', 'oxmysql' }
 shared_scripts { '@ox_lib/init.lua', 'shared/vehicles_core.lua', 'shared/vehicles_data.lua' }
-server_scripts { '@oxmysql/lib/MySQL.lua', 'server/main.lua', 'server/owned.lua' }
+server_scripts { '@oxmysql/lib/MySQL.lua', '@spc_core/shared/util.lua', 'server/main.lua', 'server/owned.lua' }
 client_scripts { 'client/main.lua', 'client/owned.lua' }

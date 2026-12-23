@@ -63,10 +63,13 @@ end)
 -- ===== multa =====
 local function issueFine(target, amount, reason, issuerCid, plate)
     local c = char(target)
-    local ok = core:Charge(target, amount, 'SINK_FINE', 'fine.pay', { type = 'fine', id = issuerCid or 'system' })
+    -- grava a multa primeiro (em aberto) e só então cobra: nunca há cobrança sem multa registrada.
     -- placa e autor podem ser nil: sem o bindNulls os valores seguintes trocam de coluna
-    MySQL.insert.await(SPC.Util.bindNulls('INSERT INTO fines (citizenid, plate, reason, amount, issuer_cid, paid_at) VALUES (?, ?, ?, ?, ?, IF(?, NOW(), NULL))',
-        { c.citizenid, plate, reason, amount, issuerCid, ok and 1 or 0 }))
+    local id = MySQL.insert.await(SPC.Util.bindNulls('INSERT INTO fines (citizenid, plate, reason, amount, issuer_cid) VALUES (?, ?, ?, ?, ?)',
+        { c.citizenid, plate, reason, amount, issuerCid }))
+    if not id then log('fine_failed', { citizenid = c.citizenid, amount = amount }, 'error') return false end
+    local ok = core:Charge(target, amount, 'SINK_FINE', 'fine.pay', { type = 'fine', id = tostring(id) })
+    if ok then MySQL.update.await('UPDATE fines SET paid_at = NOW() WHERE id = ?', { id }) end
     return ok
 end
 exports('IssueFine', issueFine)
@@ -397,5 +400,5 @@ lib.callback.register('spc_police:mdtPlate', function(src, plate)
     if not onDuty(src) or type(plate) ~= 'string' or #plate < 3 or #plate > 8 then return nil end
     log('mdt_plate', { actor = src, plate = plate })
     return MySQL.single.await([[SELECT v.plate, v.model, v.state, v.stolen, c.first_name, c.last_name, c.rg FROM vehicles v
-        LEFT JOIN characters c ON v.owner_type = 'character' AND v.owner_id = c.id WHERE v.plate = ?]], { plate:upper():gsub('%s', '') })
+        LEFT JOIN characters c ON v.owner_type = 'character' AND v.owner_id = c.id WHERE v.plate = ?]], { (plate:upper():gsub('%s', '')) })
 end)

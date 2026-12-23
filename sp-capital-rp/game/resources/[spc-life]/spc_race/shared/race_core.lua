@@ -2,7 +2,7 @@
 SPCRace = {}
 local R = SPCRace
 
-R.CLUB = { x = -1037.0, y = -2737.0, z = 20.2, h = 330.0 }   -- estacionamento do aeroporto (conferir)
+R.CLUB = { x = -1029.9, y = -2741.6, z = 20.17, h = 65.0 }   -- ao lado da escada rolante do aeroporto, fora do ponto de chegada (visto no jogo em 23/12)
 R.CLUB_RADIUS = 4.0
 R.PRACTICE_FEE, R.ENTRY_FEE = 10000, 50000       -- centavos
 R.LOBBY_S, R.MAX_PLAYERS, R.MIN_PLAYERS = 60, 8, 2

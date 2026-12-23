@@ -85,7 +85,9 @@ local function leave(src)
     local c = char(src)
     if c then DeleteResourceKvp('inside:' .. c.citizenid) end
     SetPlayerRoutingBucket(src, 0)
-    if p then SetEntityCoords(GetPlayerPed(src), p.x, p.y, p.z, false, false, false, false) end
+    -- imóvel removido com a pessoa dentro: sai no saguão do aeroporto em vez de ficar presa no interior
+    local out = p or { x = -1037.74, y = -2738.04, z = 20.17 }
+    SetEntityCoords(GetPlayerPed(src), out.x, out.y, out.z, false, false, false, false)
     TriggerClientEvent('spc_housing:left', src)
 end
 
@@ -209,6 +211,7 @@ end)
 lib.callback.register('spc_housing:exit', function(src)
     if not inside[src] then return false end
     local p = props[inside[src]]
+    if not p then leave(src) return true end
     local e = H.TIERS[p.tier].entry
     if #(pos(src) - vector3(e.x, e.y, e.z)) > 3.0 then return false end
     leave(src)
@@ -296,7 +299,7 @@ function(src, args)
         log('remove', { src = src, id = id })
         notify(src, ('Imóvel #%d removido.'):format(id), 'success')
     else
-        notify(src, 'Use: /imovel criar low|medium [rótulo] ou /imovel remover <id>', 'error')
+        notify(src, 'Use: /imovel criar low|medium [rótulo] ou /imovel remover [id]', 'error')
     end
 end)
 

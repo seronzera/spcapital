@@ -6,5 +6,5 @@ name 'spc_race'
 version '1.0.0'
 dependencies { 'spc_core', 'ox_lib', 'ox_target' }
 shared_scripts { '@ox_lib/init.lua', 'shared/race_core.lua' }
-server_scripts { 'server/main.lua' }
+server_scripts { '@spc_core/shared/util.lua', 'server/main.lua' }
 client_scripts { 'client/main.lua' }

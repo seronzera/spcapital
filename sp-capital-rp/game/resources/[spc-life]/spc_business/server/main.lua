@@ -327,13 +327,25 @@ local function close(src, args)
     local id = tonumber(args.a); local b = id and biz[id]
     local reason = ((args.b or '') .. ' ' .. (args.resto or '')):gsub('^%s+', ''):gsub('%s+$', '')
     if not b or #reason < 3 then return notify(src, 'Use: /empresa fechar <id> <motivo>', 'error') end
+    -- o saldo da empresa vai para a conta pessoal do dono (decisão do dono, 23/12), mesmo com ele offline
+    local moved, txId = 0, nil
+    local bal = b.account and core:GetBalance(b.account) or 0
+    if bal > 0 then
+        local ownerAcc = MySQL.scalar.await([[SELECT b.id FROM characters c JOIN bank_accounts b
+            ON b.owner_type = 'character' AND b.owner_id = c.id AND b.kind = 'checking' WHERE c.citizenid = ?]], { b.owner })
+        if not ownerAcc then return notify(src, 'Conta do dono não encontrada; a empresa não foi fechada.', 'error') end
+        local okTx, res = core:Execute({ legs = { { from = { id = b.account }, to = { id = tonumber(ownerAcc) }, amount = bal,
+            reason = 'business.close', ref = ref(b) } } }, 'staff:' .. tostring(src))
+        if not okTx then return notify(src, 'Não deu para passar o saldo ao dono; a empresa não foi fechada.', 'error') end
+        moved, txId = bal, res and res.txId
+    end
     MySQL.update.await("UPDATE businesses SET status = 'closed' WHERE id = ?", { id })
     for s, st in pairs(duty) do if st.id == id then duty[s] = nil setDuty(s, false) end end
     biz[id] = nil
     push()
     pcall(function() exports.spc_admin:Audit(src, 'business_close', b.owner, { id = id, name = b.name }, { reason = reason }) end)
-    log('close', { src = src, id = id, reason = reason }, 'warn')
-    notify(src, ('Empresa #%d fechada.'):format(id), 'success')
+    log('close', { src = src, id = id, reason = reason, moved = moved, txId = txId }, 'warn')
+    notify(src, ('Empresa #%d fechada. Saldo passado ao dono: %s.'):format(id, brl(moved)), 'success')
 end
 
 lib.addCommand('empresa', { help = 'Empresas: criar <tipo> <id do dono> <nome> | fechar <id> <motivo>', params = {

@@ -31,7 +31,7 @@
 | `/curar <id>` | `players.revive` | Vida e colete cheios, tira ferimentos (não levanta caído: use `/reviver`) |
 | `/inventario <id>` | `inventory.read` (admin) | Abre o inventário do jogador (ox_inventory) |
 | `/daritem <id> <item> <qtd> <motivo>` | `items.give` (head) | Cria item; nunca `money`/`dirty_money` (dinheiro só pelo ledger) |
-| `/dardinheiro <id> <reais> <motivo>` | `economy.manage` (head) | Deposita no banco do jogador via ledger (`MINT_STAFF`), até R$ 1.000.000 por vez |
+| `/dardinheiro <id> <reais> <motivo>` | `economy.manage` (head) | Deposita no banco do jogador via ledger (`MINT_STAFF`), até R$ 1.000.000 por vez. Pode ser para qualquer um, inclusive a própria staff (decisão do dono, 23/12); tudo fica na auditoria |
 | `/anuncio <texto>` | `server.announce` (admin) | Aviso para toda a cidade (10 s na tela) |
 | `/report <texto>` (**F7**) | todos | Pede ajuda à staff (§5) |
 | `/reports` | `tickets.handle` | Lista os reports abertos |
