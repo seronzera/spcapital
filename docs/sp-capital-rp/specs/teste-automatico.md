@@ -18,6 +18,15 @@
 - Só usa jogador conectado do próprio PC (`127.0.0.1`). O código vem de arquivo na pasta `fila/`, nunca da rede.
 - **Nunca** instalar em servidor público: quem escreve na pasta executa código.
 
+### 3.1 Atalhos de teste nos recursos
+Alguns testes precisam adiantar o relógio (fim de aluguel, prazos). O recurso pode expor um export `Test*` **só quando
+`spc_autotest` é `true`** (`GetConvar`); no servidor de verdade ele nem existe. Lista atual:
+- `spc_rental:TestSetSecondsLeft(src, segundos)` — faz o aluguel do jogador acabar em N segundos.
+
+Regra do teste: mudança em recurso = religar o servidor de teste inteiro (`ligar.ps1`). Trocar a pasta de um recurso com
+o jogo ligado derruba os que dependem dele (ex.: o prédio `spc_locadora` depende do `spc_rental`) e o jogo fecha ao
+chegar perto (crash visto em 23/12).
+
 ## 4. Uso
 ```
 python tools/autotest/jogo.py cliente "return GetEntityCoords(PlayerPedId())"

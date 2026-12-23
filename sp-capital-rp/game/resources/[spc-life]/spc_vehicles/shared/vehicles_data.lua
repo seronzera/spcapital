@@ -38,8 +38,11 @@ D.GARAGES = {
     praca = { label = 'Garagem da Praça', point = { x = 215.9, y = -809.7, z = 30.73 },
         spots = { { x = 229.7, y = -800.1, z = 30.57, h = 157.8 }, { x = 233.2, y = -801.6, z = 30.52, h = 157.8 },
                   { x = 236.7, y = -803.0, z = 30.45, h = 157.8 }, { x = 226.2, y = -798.6, z = 30.62, h = 157.8 } } },
-    aeroporto = { label = 'Garagem do Aeroporto', point = { x = -977.5, y = -2711.2, z = 13.4, h = 270.0 },   -- ao lado das vagas (conferir)
-        spots = { { x = -973.5, y = -2711.2, z = 13.4, h = 358.0 }, { x = -970.2, y = -2711.5, z = 13.4, h = 2.0 } } },
+    -- fileira de cima do estacionamento da locadora (a de baixo é da locadora); vagas medidas por foto aérea em 23/12
+    aeroporto = { label = 'Garagem do Aeroporto', point = { x = -977.2, y = -2688.9, z = 13.9, h = 150.0 },
+        spots = { { x = -975.87, y = -2692.45, z = 13.6, h = 150.0 }, { x = -973.08, y = -2694.03, z = 13.6, h = 150.0 },
+                  { x = -970.25, y = -2695.66, z = 13.6, h = 150.0 }, { x = -967.48, y = -2697.26, z = 13.6, h = 150.0 },
+                  { x = -964.69, y = -2698.86, z = 13.6, h = 150.0 }, { x = -961.86, y = -2700.43, z = 13.6, h = 150.0 } } },
     sandy = { label = 'Garagem de Sandy Shores', point = { x = 1737.6, y = 3710.2, z = 34.14 },
         spots = { { x = 1725.4, y = 3713.9, z = 34.2, h = 20.0 }, { x = 1721.6, y = 3712.4, z = 34.2, h = 20.0 } } },
     paleto = { label = 'Garagem de Paleto Bay', point = { x = 107.3, y = 6611.6, z = 31.98 },

@@ -25,8 +25,21 @@ function Esperar(fn, ms)
 end
 
 --- leva o personagem a um lugar e espera o chão carregar
+-- Teleporte em etapas de no máximo 300 m, esperando o mapa carregar em cada uma: pular o mapa inteiro de uma vez
+-- derrubou o jogo com ERR_GFX_STATE (placa de vídeo) duas vezes em 23/12.
 function Ir(x, y, z, h)
     local ped = PlayerPedId()
+    local from = GetEntityCoords(ped)
+    local dist = #(vector3(x, y, z) - from)
+    local passos = math.floor(dist / 300)
+    for i = 1, passos do
+        local f = i / (passos + 1)
+        local px, py = from.x + (x - from.x) * f, from.y + (y - from.y) * f
+        SetFocusPosAndVel(px, py, 100.0, 0.0, 0.0, 0.0)
+        FreezeEntityPosition(ped, true)
+        SetEntityCoordsNoOffset(ped, px, py, 300.0, false, false, false)
+        Wait(4000)
+    end
     SetFocusPosAndVel(x, y, z, 0.0, 0.0, 0.0)
     FreezeEntityPosition(ped, true)
     SetEntityCoordsNoOffset(ped, x, y, z, false, false, false)

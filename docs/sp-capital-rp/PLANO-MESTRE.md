@@ -89,7 +89,7 @@ Problema achado é consertado antes da próxima rodada.
   Falta: criador até salvar com o teclado, fazer um emote, estamina e escolher onde aparecer
 - [x] Rodada 1 — Entrar: criar personagem, onde aparecer, HUD (vida, fome, sede, estamina), TAB, comer e beber, F9, F1, emotes
 - [x] Rodada 2 — Telas: celular, banco e PIX, menus, em qualquer PC (23/12; ligação atendida e Desapega entre 2 pessoas ficam para a rodada 5)
-- [ ] Rodada 3 — Carros: locadora, concessionária, garagem, posto, pátio, mecânica, cinto e ejeção
+- [x] Rodada 3 — Carros: locadora, concessionária, garagem, posto, pátio, mecânica, cinto e ejeção (23/12; piscas vistos por outro ficam para a rodada 5)
 - [ ] Rodada 4 — Trabalho: agência, entregador, gari, empresas, imóveis, lojas no cartão e em dinheiro
 - [ ] Rodada 5 — Serviços, com 2 jogadores: hospital e ferimento em cada parte do corpo, polícia, DETRAN, justiça, bombeiros
 - [ ] Rodada 6 — Ilegal e lazer: erva, roubo a loja, doleiro, pesca, caça, academia, cassino, corridas
@@ -337,6 +337,7 @@ Pedido do dono: "BACKUP DE LOOT É A ULTIMA COISA A SER FEITA". Migração 0017.
 - [ ] **DONO:** hospedagem 24 h (§17)
 - [ ] txAdmin, reinício programado, backup testado (restaurar de verdade)
 - [ ] Anticheat com alertas; strict mode ligado; voz sem escuta indevida
+  (antes de ligar o strict mode: piscas, cinto, mãos para cima e telas da locadora passam a ser gravados pelo servidor)
 - [ ] Revisão de segurança e das permissões
 - [ ] Teste de carga e de peso no PC do jogador
 - [ ] Remover `spc_devcam` e `/pos`; trocar marcas reais por fictícias

@@ -165,6 +165,28 @@ AddStateBagChangeHandler('fuel', nil, function(bagName, _, value)
     if veh == GetVehiclePedIsIn(PlayerPedId(), false) and (localFuel == nil or value > localFuel + 0.5) then localFuel = value; warned = false end
 end)
 
+-- aplica o dano salvo (motor/lataria) e avisa o servidor, que só então passa a gravar a vida do carro
+local function applyDamage(veh)
+    local dmg = Entity(veh).state.spc_dmg
+    if not dmg or applied[veh] or not NetworkHasControlOfEntity(veh) then return end
+    applied[veh] = true
+    SetVehicleEngineHealth(veh, dmg.engine + 0.0); SetVehicleBodyHealth(veh, dmg.body + 0.0)
+    TriggerServerEvent('spc_vehicles:dmgApplied', VehToNet(veh))
+end
+
+-- quem fica dono do carro ao ele aparecer (normalmente quem o retirou) aplica o dano na hora
+AddStateBagChangeHandler('spc_dmg', nil, function(bagName, _, value)
+    if not value then return end
+    CreateThread(function()
+        local t = GetGameTimer() + 5000
+        local veh = GetEntityFromStateBagName(bagName)
+        while (veh == 0 or not NetworkHasControlOfEntity(veh)) and GetGameTimer() < t do
+            Wait(250); veh = GetEntityFromStateBagName(bagName)
+        end
+        if veh ~= 0 then applyDamage(veh) end
+    end)
+end)
+
 CreateThread(function()
     local lastVeh = 0
     while true do
@@ -175,11 +197,7 @@ CreateThread(function()
             local st = Entity(veh).state
             if veh ~= lastVeh then
                 lastVeh, localFuel, warned = veh, st.fuel, false
-                local dmg = st.spc_dmg
-                if dmg and not applied[veh] then
-                    applied[veh] = true
-                    SetVehicleEngineHealth(veh, dmg.engine + 0.0); SetVehicleBodyHealth(veh, dmg.body + 0.0)
-                end
+                applyDamage(veh)
             end
             if GetIsVehicleEngineRunning(veh) and localFuel > 0 then
                 localFuel = math.max(0, localFuel - V.fuelUse(GetVehicleCurrentRpm(veh), D.CLASS_FUEL[GetVehicleClass(veh)] or 1.0, 1.0))
@@ -207,4 +225,19 @@ end)
 AddEventHandler('onResourceStop', function(res)
     if res ~= GetCurrentResourceName() then return end
     for _, p in ipairs(peds) do DeleteEntity(p) end
+end)
+
+-- Interior da concessionária (o showroom original do GTA). Sem carregar, o prédio fica oco: o vendedor e quem entra
+-- caem para baixo do mapa (visto no teste de 23/12).
+CreateThread(function()
+    RemoveIpl('fakeint')
+    RequestIpl('shr_int')
+    local t = GetGameTimer() + 10000
+    local id = GetInteriorAtCoords(-44.0, -1097.0, 26.4)
+    while id == 0 and GetGameTimer() < t do Wait(200) id = GetInteriorAtCoords(-44.0, -1097.0, 26.4) end
+    if id ~= 0 then
+        ActivateInteriorEntitySet(id, 'csr_beforeMission')
+        ActivateInteriorEntitySet(id, 'shutter_closed')
+        RefreshInterior(id)
+    end
 end)
