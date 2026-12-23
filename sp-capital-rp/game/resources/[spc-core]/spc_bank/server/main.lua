@@ -116,10 +116,12 @@ end
 
 SPCBank.withdraw, SPCBank.deposit, SPCBank.pix, SPCBank.info = withdraw, deposit, pix, info
 
-lib.callback.register('spc_bank:info', function(src, where, atm) return info(src, where, atm) end)
-lib.callback.register('spc_bank:withdraw', function(src, amount, where, atm) return withdraw(src, amount, where, atm) end)
-lib.callback.register('spc_bank:deposit', function(src, amount, where, atm) return deposit(src, amount, where, atm) end)
-lib.callback.register('spc_bank:pix', function(src, phone, amount, where, atm) return pix(src, phone, amount, where, atm) end)
+-- 'phone' só pelos exports do celular, que conferem o aparelho; pelo callback seria PIX de qualquer lugar sem celular
+local function place(where) return where ~= 'phone' and where or nil end
+lib.callback.register('spc_bank:info', function(src, where, atm) return info(src, place(where), atm) end)
+lib.callback.register('spc_bank:withdraw', function(src, amount, where, atm) return withdraw(src, amount, place(where), atm) end)
+lib.callback.register('spc_bank:deposit', function(src, amount, where, atm) return deposit(src, amount, place(where), atm) end)
+lib.callback.register('spc_bank:pix', function(src, phone, amount, where, atm) return pix(src, phone, amount, place(where), atm) end)
 
 -- Exports para o app do celular (spec do celular)
 exports('Pix', function(src, phone, amount) return pix(src, phone, amount, 'phone') end)

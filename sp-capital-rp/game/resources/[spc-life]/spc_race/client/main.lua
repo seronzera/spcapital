@@ -38,7 +38,7 @@ local function raceLoop()
                 if race.frozen and veh ~= 0 then FreezeEntityPosition(veh, false) race.frozen = false end
                 local p = target()
                 local lap = math.min(race.laps, race.progress // #race.cps + 1)
-                drawText(('%s · volta %d/%d · ponto %d/%d · %s'):format(race.label, lap, race.laps, race.progress + 1, total(),
+                drawText(('%s - volta %d/%d - ponto %d/%d - %s'):format(race.label, lap, race.laps, race.progress + 1, total(),
                     R.fmt(now - race.startAt)), 0.5, 0.03, 0.5)
                 DrawMarker(4, p.x, p.y, p.z + 3.0, 0, 0, 0, 0, 0, 0, 4.0, 4.0, 4.0, 255, 200, 0, 160, false, true, 2, false, nil, nil, false)
                 DrawMarker(1, p.x, p.y, p.z - 1.0, 0, 0, 0, 0, 0, 0, 12.0, 12.0, 2.0, 255, 200, 0, 80, false, false, 2, false, nil, nil, false)

@@ -26,6 +26,7 @@
 - PIX para si mesmo é recusado; destino inexistente → `pix_key_not_found`.
 
 ## 3. Interface (alpha)
+O lugar "celular" só vale pelos exports chamados pelo app (que confere o aparelho); pelos callbacks do cliente ele é recusado.
 Menus `ox_lib` (contexto + diálogos). NUI própria do banco e app no celular vêm com a spec do celular.
 
 ## 4. Logs

@@ -59,3 +59,14 @@ window.addEventListener('message', ({ data: m }) => {
   if (m?.t === 'open') { data = m.v; car = 0; pkg = 0; busy = false; $('app').hidden = false; render(); }
   if (m?.t === 'close') { $('app').hidden = true; }
 });
+
+// Avisa o Lua que a página carregou; insiste até ele responder
+(async function avisarPronto() {
+  for (;;) {
+    try {
+      const r = await fetch('https://spc_rental/ready', { method: 'POST', body: '{}' });
+      if (r.ok && (await r.json()).ok) return;
+    } catch { /* tenta de novo */ }
+    await new Promise((ok) => setTimeout(ok, 250));
+  }
+}());

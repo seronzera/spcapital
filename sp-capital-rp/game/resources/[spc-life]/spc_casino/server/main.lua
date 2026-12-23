@@ -26,7 +26,11 @@ lib.callback.register('spc_casino:buy', function(src, n)
     if not inv:CanCarryItem(src, 'casino_chip', n) then return { ok = false, error = 'Mochila cheia.' } end
     local ok, err = core:Charge(src, n * 100, 'SINK_SHOP', 'casino.chips_buy', { type = 'character', id = c.citizenid })
     if not ok then return { ok = false, error = moneyErr(err) } end
-    inv:AddItem(src, 'casino_chip', n)
+    if not inv:AddItem(src, 'casino_chip', n) then
+        -- a mochila mudou entre a conferência e a entrega: o dinheiro volta
+        core:Pay(src, n * 100, 'SINK_SHOP', 'casino.refund', { type = 'tx', id = err and err.txId })
+        return { ok = false, error = 'Mochila cheia. O dinheiro voltou.' }
+    end
     log('buy', { src = src, citizenid = c.citizenid, chips = n })
     return { ok = true }
 end)
@@ -55,8 +59,14 @@ local function takeBet(src, amount)
     return true, n
 end
 
+-- prêmio em fichas: com a mochila cheia, as fichas caem no chão aos pés do jogador (nunca se perdem)
 local function pay(src, amount)
-    if amount > 0 then inv:AddItem(src, 'casino_chip', amount) end
+    if amount <= 0 then return end
+    if not inv:AddItem(src, 'casino_chip', amount) then
+        inv:CustomDrop('Fichas', { { 'casino_chip', amount } }, GetEntityCoords(GetPlayerPed(src)), nil, nil, GetPlayerRoutingBucket(src))
+        TriggerClientEvent('ox_lib:notify', src, { description = 'Mochila cheia: suas fichas estão no chão.', type = 'inform' })
+        log('chips_dropped', { src = src, amount = amount })
+    end
 end
 
 lib.callback.register('spc_casino:roulette', function(src, bet, amount)

@@ -72,7 +72,9 @@ sequenceDiagram
 
 Gerados pelo servidor (com até 5 tentativas em caso de colisão de chave única):
 - `citizenid`: `SPC` + 5 caracteres base36 maiúsculos.
-- `cpf`: formato `000.000.000-00` com **dígitos verificadores propositalmente inválidos pela regra real**
+- **CPF mostrado ao jogador = ID da cidade** (`accountId`, decisão do dono): é o que `GetPlayer` devolve e o que sai no RG.
+  A coluna `characters.cpf` abaixo é só um número interno único.
+- `cpf` (coluna): formato `000.000.000-00` com **dígitos verificadores propositalmente inválidos pela regra real**
   (o primeiro DV é deslocado em +1 mod 10). Isso garante que nenhum CPF do jogo coincida com um CPF real
   válido. O jogo valida com a sua própria regra (`Identity.isGameCpf`).
 - `rg`: `00.000.000-0`.
@@ -152,6 +154,27 @@ não pode ser ligado porque o `pma-voice` escreve *state bags* no cliente. Por i
 | Teleporte via posição salva | Posição lida só no servidor |
 | Chamar callbacks antes de carregar | Todos os callbacks verificam o estado da sessão |
 | Burlar ban trocando de conta Discord | Ban por todos os identificadores + revisão de contas Discord com < 30 dias (bot) |
+
+### 8.1 Faixas de instância (routing bucket)
+
+Cada sistema usa a sua faixa, de `SPC.Buckets` (`shared/util.lua`), para que duas instâncias nunca caiam no mesmo
+número (o ID do jogador passa de 1.000 em poucas horas com muita gente). Nenhum recurso escreve número solto.
+
+| Faixa | Função | Uso |
+|---|---|---|
+| 0 | — | mundo normal |
+| 100000 + id | `SPC.Buckets.housing(id)` | interior de imóvel |
+| 200000 + src | `SPC.Buckets.detran(src)` | prova prática do DETRAN |
+| 300000 + id | `SPC.Buckets.race(id)` | corrida |
+| 400000 + src | `SPC.Buckets.zancudo(src)` | interrogatório do Fort Zancudo |
+
+Eventos (`spc_events`) usam a instância onde a staff está. Faixa nova = linha nova nesta tabela e no `util.lua`.
+
+### 8.2 Cobrança e entrega
+
+Quem cobra e depois entrega algo (item, carro, registro) devolve o dinheiro pelo ledger (`<área>.refund`, apontando
+a transação original) se a entrega falhar. Prêmio ou dinheiro já ganho (fichas, roubo) que não cabe na mochila cai
+no chão aos pés do jogador (`ox_inventory:CustomDrop`), nunca some.
 
 ## 9. Performance
 

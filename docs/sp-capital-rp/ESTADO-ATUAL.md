@@ -124,8 +124,8 @@ sp-capital-rp/
 ### Testes (todos passando em 2026-12-22)
 | Suíte | Resultado | Comando (a partir de `sp-capital-rp/`) |
 |-------|-----------|----------------------------------------|
-| Unitários Lua | 250 | `lua5.4 tests/lua/run.lua` |
-| Integração (Lua real + MariaDB) | 71 | `cd tests/integration && npm ci && npm test` (precisa MariaDB; `DB_HOST/DB_USER/DB_PASSWORD` ou socket) |
+| Unitários Lua | 258 | `lua5.4 tests/lua/run.lua` |
+| Integração (Lua real + MariaDB) | 93 | `cd tests/integration && npm ci && npm test` (precisa MariaDB; `DB_HOST/DB_USER/DB_PASSWORD` ou socket) |
 | API (MariaDB + Redis reais) | 25 | `cd services/api && npm ci && npm test` (`REDIS_URL`) |
 | Bot | 37 | `cd apps/discord-bot && npm ci && npm test` |
 | Protocolo da ponte | 7 | `node 'game/resources/[spc-core]/spc_bridge/protocol.test.js'` (não usar `node --test` com o caminho: `[spc-core]` vira glob) |
@@ -143,7 +143,7 @@ sp-capital-rp/
 5. Versões fixadas no primeiro boot (ver `TESTE-LOCAL.md`): oxmysql 2.14.4, ox_lib 3.43.0 (+ `cfxlua-require` 1.0.2),
    ox_inventory 2.48.2, ox_target 1.18.1, pma-voice 6.6.2.
 6. Caixas eletrônicos: servidor confia na posição do caixa informada pelo cliente (limitação documentada em `specs/banco.md`).
-7. Partições do ledger criadas até 2027-03; worker que cria partições mensais ainda não existe.
+7. ~~Partições do ledger~~ Resolvido: o `spc_core` cria sozinho os próximos 3 meses.
 8. Comida/bebida e a arma alienígena só existem com a sobreposição do `ox_inventory` instalada (`install-overlays.sh`).
 9. `spc_zancudo`: coordenadas (base, escotilha, pistas, sala), animação do bilhar/continência, prop da nave, som da
    sirene e IDs de grito são aproximações — validar no primeiro boot com `/coords`. A escotilha ainda não tem objeto visível.

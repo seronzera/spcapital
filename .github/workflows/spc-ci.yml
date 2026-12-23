@@ -40,11 +40,12 @@ jobs:
       - name: Testes do protocolo da ponte
         # node --test trataria [spc-core] como glob; executar o arquivo diretamente roda os testes do node:test
         run: node 'game/resources/[spc-core]/spc_bridge/protocol.test.js'
-      - name: JSON gerados atualizados (Código Penal e permissões)
+      - name: JSON gerados atualizados (Código Penal e permissões) e mapa dos recursos
         run: |
           python3 infra/scripts/gen-penal-code.py
+          python3 infra/scripts/gen-resource-map.py
           lua5.4 infra/scripts/gen-permissions.lua
-          git diff --exit-code packages/shared/
+          git diff --exit-code packages/shared/ ../docs/sp-capital-rp/MAPA-RECURSOS.md
       - name: Migrações (aplicar duas vezes = idempotente)
         env:
           MYSQL: mariadb -h127.0.0.1 -uroot -pci

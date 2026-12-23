@@ -96,7 +96,8 @@ exports.ox_target:addModel({ 'prop_till_01', 'prop_till_02', 'prop_till_03' }, {
             end
             local done = timed('Esvaziando o caixa...', p.secs * 1000, { dict = 'oddjobs@shop_robbery@rob_till', clip = 'loop', flag = 1 })
             local d = lib.callback.await('spc_crime:robDone', false)
-            if done and d and d.ok then notify(('Pegou %s (sujo). Some daqui!'):format(brl(d.reais)), 'success')
+            if done and d and d.ok and d.dropped then notify(('Mochila cheia: %s (sujo) caiu no chão. Pegue e suma!'):format(brl(d.reais)), 'inform')
+            elseif done and d and d.ok then notify(('Pegou %s (sujo). Some daqui!'):format(brl(d.reais)), 'success')
             else notify(d and d.error or 'Você largou o caixa.', 'error') end
             working = false
         end,

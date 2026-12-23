@@ -26,3 +26,14 @@ const handlers = {
 };
 
 window.addEventListener('message', ({ data }) => handlers[data?.t]?.(data.v));
+
+// Avisa o Lua que a página carregou; insiste até ele responder (o Lua pode ligar depois da página)
+(async function avisarPronto() {
+  for (;;) {
+    try {
+      const r = await fetch(`https://spc_hud/ready`, { method: 'POST', body: '{}' });
+      if (r.ok && (await r.json()).ok) return;
+    } catch { /* tenta de novo */ }
+    await new Promise((ok) => setTimeout(ok, 250));
+  }
+}());

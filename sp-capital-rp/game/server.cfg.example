@@ -32,6 +32,8 @@ set spc_whitelist_channel "#liberação"
 setr spc_dev 0
 
 # Inventário: ponte própria (instalar com infra/scripts/install-overlays.sh)
+# textos do ox_lib, inventário e "olho" em português
+setr ox:locale "pt-br"
 setr inventory:framework "spc"
 setr inventory:police ["pmc", "pciv", "prc"]
 setr inventory:slots 40
@@ -63,9 +65,38 @@ ensure spc_rental
 ensure spc_locadora
 ensure spc_economy
 ensure spc_shops
+ensure spc_world
+ensure spc_vehicles
+ensure spc_interact
+ensure spc_emotes
+ensure spc_documents
+ensure spc_menu
+ensure spc_ems
+ensure spc_jobs
+ensure spc_groups
+ensure spc_police
+ensure spc_detran
+ensure spc_crime
+ensure spc_housing
+ensure spc_business
+ensure spc_leisure
+ensure spc_spawn
+ensure spc_casino
+ensure spc_fire
+ensure spc_race
+ensure spc_events
+ensure spc_justice
+ensure spc_mechanic
+setr illenium-appearance:locale "pt-BR"
+ensure illenium-appearance
+ensure spc_appearance
 # Voz do Enhanced (substitui o Mumble). pma-voice ainda usa natives do Mumble → modo compatibilidade.
 # ATENÇÃO: sv_mumble permite canais de voz controlados pelo cliente (escuta indevida). Só para teste;
 # produção precisa migrar para a API de voz do servidor (CreateVoiceChannel etc.).
 voice_internal
 setr sv_mumble true
+# rádio no Caps Lock (Alt é o "olho" do ox_target); alcance da voz no F11
+setr voice_defaultRadio CAPITAL
+setr voice_defaultCycle F11
 ensure pma-voice
+ensure spc_phone       # depois do pma-voice (chamadas)

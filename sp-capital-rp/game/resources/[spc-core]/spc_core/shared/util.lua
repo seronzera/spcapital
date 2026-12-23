@@ -82,5 +82,13 @@ local function bindNulls(sql, params)
 end
 
 SPC.RateLimit = RateLimit
+-- Faixas de instância (routing bucket), uma por sistema, sem cruzar: o ID do jogador (src) passa de 1.000 em
+-- poucas horas com muita gente, então cada faixa tem 100.000 números. 0 = mundo normal.
+SPC.Buckets = {
+    housing = function(id) return 100000 + id end,     -- interior de imóvel (id do imóvel)
+    detran = function(src) return 200000 + src end,    -- prova prática
+    race = function(id) return 300000 + id end,        -- corrida
+    zancudo = function(src) return 400000 + src end,   -- interrogatório do Fort Zancudo (spc_zancudo)
+}
 SPC.Util = { ulid = ulid, isUlid = isUlid, formatBRL = formatBRL, bindNulls = bindNulls }
 return SPC.Util

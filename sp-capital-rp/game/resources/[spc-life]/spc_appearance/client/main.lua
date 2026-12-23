@@ -5,9 +5,11 @@ local IA = 'illenium-appearance'
 local C = SPCCreator
 
 -- ===== desenho na tela (natives do jogo, não usa NUI) =====
+-- A fonte do jogo não tem setas nem ✔ (viram quadrados), e '<' começa uma tag: o texto inteiro some.
 local function text(s, x, y, scale, r, g, b, center)
     SetTextFont(4); SetTextScale(scale, scale); SetTextColour(r or 255, g or 255, b or 255, 255)
-    SetTextOutline(); SetTextCentre(center == true)
+    if (r or 255) > 60 then SetTextOutline() end          -- contorno preto em letra preta vira borrão
+    SetTextCentre(center == true)
     BeginTextCommandDisplayText('STRING'); AddTextComponentSubstringPlayerName(s); EndTextCommandDisplayText(x, y)
 end
 
@@ -101,11 +103,11 @@ local function runCreator()
             local c = on and 0 or 255
             text(it.label, x + 0.008, yy + 0.004, 0.34, c, c, c)
             if it.kind ~= 'done' then
-                text(('< %d / %d >'):format(v[it.id], maxOf(it)), x + w - 0.07, yy + 0.004, 0.34, c, c, c)
+                text(('%d / %d'):format(v[it.id], maxOf(it)), x + w - 0.07, yy + 0.004, 0.34, c, c, c)
             end
         end
         local hy = y + #opts * rowH + 0.012
-        text('↑↓ escolher · ←→ mudar · A/D girar · Q/E rosto/corpo', x + 0.008, hy, 0.3)
+        text('Setas: cima/baixo escolhe, esquerda/direita muda · A/D gira · Q/E rosto ou corpo', x + 0.008, hy, 0.3)
         if o.kind == 'done' then
             text(confirm and 'Aperte ENTER de novo para confirmar' or 'Aperte ENTER para salvar', x + 0.008, hy + 0.025, 0.34, 120, 255, 140)
         end

@@ -85,7 +85,9 @@ local function leave(src)
     local c = char(src)
     if c then DeleteResourceKvp('inside:' .. c.citizenid) end
     SetPlayerRoutingBucket(src, 0)
-    if p then SetEntityCoords(GetPlayerPed(src), p.x, p.y, p.z, false, false, false, false) end
+    -- imóvel removido com a pessoa dentro: sai no saguão do aeroporto em vez de ficar presa no interior
+    local out = p or { x = -1037.74, y = -2738.04, z = 20.17 }
+    SetEntityCoords(GetPlayerPed(src), out.x, out.y, out.z, false, false, false, false)
     TriggerClientEvent('spc_housing:left', src)
 end
 
@@ -107,8 +109,8 @@ lib.callback.register('spc_housing:buy', function(src, id, mode)
     local cost = mode == 'owned' and t.price or t.rent
     local untilTs = mode == 'rented' and H.renew(os.time(), nil) or nil
     -- reserva antes de cobrar (dois compradores ao mesmo tempo)
-    local changed = MySQL.update.await('UPDATE properties SET owner_citizenid = ?, mode = ?, rented_until = ? WHERE id = ? AND owner_citizenid IS NULL',
-        { c.citizenid, mode, untilTs and os.date('%Y-%m-%d %H:%M:%S', untilTs) or nil, p.id })
+    local changed = MySQL.update.await(SPC.Util.bindNulls('UPDATE properties SET owner_citizenid = ?, mode = ?, rented_until = ? WHERE id = ? AND owner_citizenid IS NULL',
+        { c.citizenid, mode, untilTs and os.date('%Y-%m-%d %H:%M:%S', untilTs) or nil, p.id }))   -- compra não tem vencimento (nil)
     if changed ~= 1 then return { ok = false, error = 'Esse imóvel não está livre.' } end
     local ok, err = core:Charge(src, cost, mode == 'owned' and 'SINK_SHOP' or 'SINK_RENT', mode == 'owned' and 'housing.buy' or 'housing.rent',
         { type = 'property', id = tostring(p.id) })
@@ -151,7 +153,13 @@ lib.callback.register('spc_housing:sell', function(src, id)
     MySQL.update.await('DELETE FROM property_keys WHERE property_id = ?', { p.id })
     p.owner, p.mode, p.rentedUntil, p.keys = nil, nil, nil, {}
     local value = H.sellBack(p.tier)
-    core:Pay(src, value, 'MINT_NPC_SALE', 'housing.sell', { type = 'property', id = tostring(p.id) })
+    if not core:Pay(src, value, 'MINT_NPC_SALE', 'housing.sell', { type = 'property', id = tostring(p.id) }) then
+        -- sem pagamento não há venda: o imóvel volta para o dono (as chaves precisam ser dadas de novo)
+        MySQL.update.await("UPDATE properties SET owner_citizenid = ?, mode = 'owned' WHERE id = ? AND owner_citizenid IS NULL", { c.citizenid, p.id })
+        p.owner, p.mode = c.citizenid, 'owned'
+        log('sell_failed', { src = src, citizenid = c.citizenid, id = p.id }, 'error')
+        return { ok = false, error = 'Pagamento não concluído. O imóvel continua seu.' }
+    end
     log('sell', { src = src, citizenid = c.citizenid, id = p.id, amount = value })
     return { ok = true, value = value }
 end)
@@ -203,6 +211,7 @@ end)
 lib.callback.register('spc_housing:exit', function(src)
     if not inside[src] then return false end
     local p = props[inside[src]]
+    if not p then leave(src) return true end
     local e = H.TIERS[p.tier].entry
     if #(pos(src) - vector3(e.x, e.y, e.z)) > 3.0 then return false end
     leave(src)
@@ -290,7 +299,7 @@ function(src, args)
         log('remove', { src = src, id = id })
         notify(src, ('Imóvel #%d removido.'):format(id), 'success')
     else
-        notify(src, 'Use: /imovel criar low|medium [rótulo] ou /imovel remover <id>', 'error')
+        notify(src, 'Use: /imovel criar low|medium [rótulo] ou /imovel remover [id]', 'error')
     end
 end)
 

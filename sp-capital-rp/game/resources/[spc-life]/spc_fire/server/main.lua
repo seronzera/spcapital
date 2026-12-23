@@ -67,6 +67,8 @@ RegisterNetEvent('spc_fire:out', function(id, idx)
     idx = tonumber(idx)
     if not inc or inc.id ~= tonumber(id) or not idx or not inc.points[idx] or inc.points[idx].out then return end
     if not onDuty(src) then return end
+    -- só apaga com o extintor na mão
+    if GetSelectedPedWeapon(GetPlayerPed(src)) ~= joaat('WEAPON_FIREEXTINGUISHER') then return end
     local p = inc.points[idx]
     if #(GetEntityCoords(GetPlayerPed(src)) - vector3(p.x, p.y, p.z)) > F.OUT_RADIUS then return end
     p.out = true

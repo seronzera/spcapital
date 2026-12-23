@@ -1,4 +1,14 @@
 -- Cliente da locadora: atendente, blip e tela. Nenhuma regra aqui — o servidor decide preço, vaga e placa.
+-- A página avisa quando carregou; até lá as mensagens ficam guardadas (senão se perdem logo depois de iniciar)
+local pageReady, pending = false, {}
+RegisterNUICallback('ready', function(_, cb)
+    pageReady = true
+    cb({ ok = true })
+    for _, m in ipairs(pending) do SendNUIMessage(m) end
+    pending = {}
+end)
+local function nui(m) if pageReady then SendNUIMessage(m) else pending[#pending + 1] = m end end
+
 local Cfg = SPCRental.Config
 local open = false
 
@@ -18,7 +28,7 @@ end
 local function setOpen(v, data)
     open = v
     SetNuiFocus(v, v)
-    SendNUIMessage({ t = v and 'open' or 'close', v = data })
+    nui({ t = v and 'open' or 'close', v = data })
 end
 
 local function openScreen()

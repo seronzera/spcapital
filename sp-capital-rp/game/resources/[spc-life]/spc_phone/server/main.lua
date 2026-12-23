@@ -182,18 +182,25 @@ lib.callback.register('spc_phone:recents', function(src)
     return { ok = true, list = out }
 end)
 
--- anti-escuta + queda/perda do celular
+-- anti-escuta: o pma-voice aceita este evento de qualquer cliente. Se o canal pedido não é o da chamada
+-- que o servidor abriu, tira o jogador na hora (não dá para confiar no state bag, que o cliente escreve)
+RegisterNetEvent('pma-voice:setPlayerCall', function(channel)
+    local src = source
+    local id = inCall[src]; local c = id and calls[id]
+    local allowed = c and c.state == 'active' and c.channel or 0
+    channel = tonumber(channel) or 0
+    if channel == allowed then return end
+    SetTimeout(0, function() pcall(function() exports['pma-voice']:setPlayerCall(src, allowed) end) end)
+    log('call_channel_mismatch', { src = src, channel = channel }, 'warn')
+end)
+
+-- queda/perda do celular
 CreateThread(function()
     while true do
         Wait(5000)
         for _, sid in ipairs(GetPlayers()) do
             local s = tonumber(sid)
-            local ch = Player(s).state.callChannel
             local id = inCall[s]; local c = id and calls[id]
-            if ch and ch ~= 0 and not (c and c.state == 'active' and c.channel == ch) then
-                pcall(function() exports['pma-voice']:setPlayerCall(s, 0) end)
-                log('call_channel_mismatch', { src = s, channel = ch }, 'warn')
-            end
             if c and (not hasPhone(s) or core:GetState(s, 'downed')) then endCall(id, 'A ligação caiu.') end
         end
     end

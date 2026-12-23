@@ -4,7 +4,7 @@
 > **Como ler:** a seção 1 dá o mapa de tudo; as seções 2 e 3 explicam os conceitos e os fluxos (leia antes de mexer em
 > qualquer código); da seção 4 em diante, cada arquivo é explicado parte por parte: para que serve, o que cada função
 > faz, quem chama, o que devolve e o que NÃO fazer.
-> **Atualizado em:** 2026-12-22 · **Branch:** `ccr-ba2247e0-kzpupq` · **Repositório:** https://github.com/seronzera/FCLegacykjl
+> **Atualizado em:** 2026-12-22 · **Branch:** `main` · **Repositório:** https://github.com/seronzera/spcapital
 
 ---
 
@@ -32,14 +32,14 @@
 ## 0. Como baixar e por onde começar
 
 **Baixar tudo (sem precisar de git):**
-https://github.com/seronzera/FCLegacykjl/archive/refs/heads/ccr-ba2247e0-kzpupq.zip
+https://github.com/seronzera/spcapital/archive/refs/heads/main.zip
 (extraia; a pasta raiz terá `CLAUDE.md`, `README.md`, `docs/`, `sp-capital-rp/`, `.github/`).
 
-**Com git:** `git clone -b ccr-ba2247e0-kzpupq https://github.com/seronzera/FCLegacykjl.git`
+**Com git:** `git clone https://github.com/seronzera/spcapital.git`
 
 **Ordem de leitura recomendada para uma sessão nova:**
 1. `CLAUDE.md` (regras curtas do projeto).
-2. `docs/sp-capital-rp/ESTADO-ATUAL.md` (o que existe e o que falta).
+2. `docs/sp-capital-rp/PLANO-MESTRE.md` (a ordem de tudo) e `ESTADO-ATUAL.md` (o que existe). `MAPA-RECURSOS.md` lista cada recurso.
 3. Este guia, seções 2, 3 e 14 (conceitos, fluxos, armadilhas).
 4. A spec do sistema que vai mexer em `docs/sp-capital-rp/specs/`.
 
@@ -49,8 +49,8 @@ Mudou o comportamento de algo → atualize a spec no mesmo commit.
 **O que é o projeto:** uma cidade GTA RP no FiveM, em português, ambientada numa São Paulo fictícia ("SP Capital"),
 pensada para 500+ jogadores ao mesmo tempo. Tudo (marcas, órgãos, facções) é fictício.
 
-**Estado:** todo o código foi escrito e testado fora do jogo (testes automáticos contra banco de dados real). **Ainda
-não foi ligado num servidor FiveM real nem num Discord real.** Ver seção 16.
+**Estado:** o servidor local (FiveM for GTAV Enhanced) liga com 45 recursos e o dono já entrou na cidade; o Discord está no ar.
+A maior parte dos sistemas só foi testada fora do jogo. Ver seção 16.
 
 ---
 
@@ -66,6 +66,9 @@ não foi ligado num servidor FiveM real nem num Discord real.** Ver seção 16.
 │  ├─ 00..13-*.md                    14 documentos de design (visão, arquitetura, economia...)
 │  ├─ ESTADO-ATUAL.md                O que existe / falta (atualizar a cada etapa)
 │  ├─ GUIA-COMPLETO.md               Este arquivo
+│  ├─ PLANO-MESTRE.md                Ordem de tudo que será feito (21 etapas)
+│  ├─ MAPA-RECURSOS.md               GERADO: exports, comandos, tabelas de cada recurso
+│  ├─ CATALOGO-CIDADE-RP.md          Catálogo de tudo que uma cidade RP tem
 │  ├─ README.md                      Índice da documentação
 │  ├─ adr/                           Decisões de arquitetura (por que escolhemos X)
 │  ├─ specs/                         Especificação de cada sistema (contrato antes do código)
@@ -75,7 +78,7 @@ não foi ligado num servidor FiveM real nem num Discord real.** Ver seção 16.
    ├─ README.md                      Estado do código e como rodar
    ├─ game/                          Tudo que roda no servidor FiveM
    │  ├─ server.cfg.example          Configuração de exemplo do servidor
-   │  ├─ resources/[spc-core]/       Recursos (scripts) da cidade — 10 recursos
+   │  ├─ resources/[spc-core]/       Base da cidade (os principais abaixo)
    │  │  ├─ spc_core/                Núcleo: conexão, personagens, permissões, dinheiro (ledger)
    │  │  ├─ spc_logs/                Logs de jogo em lote
    │  │  ├─ spc_bridge/              Ponte com o Redis (API, bot, logs) — JavaScript
@@ -86,11 +89,15 @@ não foi ligado num servidor FiveM real nem num Discord real.** Ver seção 16.
    │  │  ├─ spc_bank/                Banco Capital (agências, caixas, PIX)
    │  │  ├─ spc_zancudo/             Fort Zancudo e Projeto ET (alienígenas)
    │  │  └─ spc_xeno/                Pistola Xeno (arma alienígena com modelo 3D próprio)
+   │  ├─ resources/[spc-life]/       Vida na cidade: polícia, hospital, empregos, casas, celular... (23 recursos)
+   │  ├─ resources/[spc-crime]/      Crimes
+   │  ├─ resources/[spc-maps]/       Prédios 3D (locadora)
+   │  ├─ resources/[spc-dev]/        Ferramentas de desenvolvimento (não vão para produção)
    │  └─ overlays/ox_inventory/      Arquivos nossos que vão DENTRO do ox_inventory
    ├─ services/api/                  API (Fastify/TypeScript): whitelist, status
    ├─ apps/discord-bot/              Bot do Discord (discord.js)
    ├─ packages/
-   │  ├─ db/migrations/              SQL do banco, em ordem (0001..0004)
+   │  ├─ db/migrations/              SQL do banco, em ordem (0001..0015)
    │  ├─ db/queries/                 Consultas de auditoria (reconciliação, dinheiro criado/destruído)
    │  └─ shared/                     JSONs GERADOS (Código Penal, permissões) — não editar à mão
    ├─ infra/                         Docker de dev, config do MariaDB, scripts
@@ -126,8 +133,11 @@ O **cliente** (o jogo de cada jogador) só mostra coisas e pede ações. Todo pe
 só pelo `spc_bank` (saque/depósito), que usa o ledger com `CASH_VAULT`. `dirty_money` (dinheiro sujo) nunca entra no banco.
 
 ### 2.4 State bags (estado replicado)
-`Player(src).state:set('chave', valor, true)` no servidor grava um estado no jogador que **todos os clientes** podem ler
-(`LocalPlayer.state.chave` no cliente do próprio jogador). Só o servidor escreve. Usados aqui:
+Um state bag é um valor do jogador que **todos os clientes** leem (`LocalPlayer.state.chave`). **Um cliente modificado
+consegue escrever no próprio state bag**, então ele serve só para mostrar coisas na tela.
+**O servidor nunca decide lendo state bag.** O valor de confiança fica no `spc_core`:
+`exports.spc_core:SetState(src, 'duty', 'pmc')` grava e replica; `GetState(src, 'duty')` lê o valor verdadeiro
+(`GetEntityState`/`SetEntityState` para veículos). Valores mais usados: `duty`, `downed`, `handcuffed`, `escortedBy`, `jailed`.
 | State bag | Quem escreve | Para quê |
 |-----------|--------------|----------|
 | `citizenid`, `name`, `loaded` | spc_core | Identificação do personagem carregado |
@@ -166,7 +176,8 @@ Páginas HTML/JS dentro do jogo (tela de personagens, HUD, áudio do interrogat�
 Em Lua, uma tabela com `nil` no meio (`{1, nil, 3}`) **perde posições** quando vai para o driver do banco, e os valores
 ficam desalinhados com os `?` do SQL. Todo acesso ao banco passa por `SPC.Util.bindNulls(sql, params)`, que troca cada
 `?` cujo parâmetro é `nil` por `NULL` literal. **Se você escrever SQL novo, use `SPC.DB.*` (spc_core) ou o `DB.*` do
-spc_admin, nunca `MySQL.*` direto com parâmetros que podem ser `nil`.** Premissa: o SQL não pode ter `?` dentro de textos.
+spc_admin; nos outros recursos, `MySQL.x.await(SPC.Util.bindNulls(sql, params))` com `'@spc_core/shared/util.lua'` no
+fxmanifest. Nunca `MySQL.*` direto com parâmetros que podem ser `nil`** (já causou multa e compra de casa com colunas trocadas). Premissa: o SQL não pode ter `?` dentro de textos.
 
 ### 2.10 Lógica pura × lógica com o jogo
 Toda regra de negócio fica em arquivos `shared/*_core.lua` **sem** chamar funções do FiveM nem do banco. Assim dá para
@@ -256,7 +267,7 @@ transação tem um segundo movimento de 1% para `SINK_TAX` → notifica quem rec
 **Banco:** MariaDB 11 (funciona também no 10.11), InnoDB, `utf8mb4`, horário **UTC** (`default_time_zone='+00:00'` em
 `infra/mariadb/spc.cnf`). Migrações em `sp-capital-rp/packages/db/migrations/`, aplicadas **em ordem** por
 `infra/scripts/migrate.sh`, que registra cada uma em `schema_migrations` (rodar duas vezes não reaplica).
-**Nunca altere uma migração já aplicada em produção — crie a próxima (`0005_...sql`).**
+**Nunca altere uma migração já aplicada em produção — crie a próxima (0016 é do Zancudo; 0017, do backup de loot).**
 
 ### 4.1 `0001_core.sql` — contas, personagens, staff, bans, whitelist, auditoria
 
@@ -284,7 +295,7 @@ transação tem um segundo movimento de 1% para `SINK_TAX` → notifica quem rec
 | `birthdate` | `AAAA-MM-DD`; idade 18–90. |
 | `gender` | `m`, `f`, `x`. |
 | `nationality` | Da lista da config (padrão "Brasileira"). |
-| `cpf` | CPF **fictício** `000.000.000-00` que **nunca é válido pela regra real** (o 1º dígito verificador é deslocado +1). Único. |
+| `cpf` | Número interno único; o CPF **mostrado** é o ID da conta (`GetPlayer().character.cpf`). Formato **fictício** `000.000.000-00` que **nunca é válido pela regra real** (o 1º dígito verificador é deslocado +1). Único. |
 | `rg` | `00.000.000-0`. Único. |
 | `phone_number` | `(11) 9XXXX-XXXX`. Único. **É a chave PIX.** |
 | `appearance` | JSON de roupas/rosto (para o futuro sistema de aparência). |
@@ -341,14 +352,14 @@ tentar de novo após reprovação: +7 dias).
 `account_id` (conta real) **ou** `system_account` (`MINT_*`/`SINK_*`/`CASH_VAULT`), `amount` (+ crédito / − débito, em
 centavos), `balance_after` (saldo após, só para contas reais), `reason` (motivo padronizado `grupo.acao`, ex.:
 `pix.send`), `ref_type`/`ref_id` (a que se refere, ex.: `zancudo_capture` / `7`), `actor`, `created_at`.
-**Partições criadas até 2027-03** + `pmax` (o que passar cai em `pmax`). Falta um job mensal para criar as próximas.
+O `spc_core` cria sozinho as partições dos próximos 3 meses (`server/partitions.lua`); o que passar cai em `pmax`.
 
 ### 4.3 `0003_inventory_vehicles.sql`
 - `characters.inventory` e `characters.starter_items_at` (ver acima).
 - **`vehicles`** (mínima, para o ox_inventory ter porta-luvas/porta-malas): `owner_type`/`owner_id`, `model`, `plate`
   (Mercosul `ABC1D23`, única), `state` (`garage`/`out`/`impound`/`destroyed`/`seized`), `garage`, `fuel` (0–100),
   `engine`/`body` (0–1000), `mods` (JSON), `mileage_km`, `glovebox`/`trunk` (JSON do ox_inventory).
-  **Ainda não existe o sistema de veículos** (spec `specs/veiculos.md`).
+  Usada pelo `spc_vehicles` (spec `specs/veiculos.md`), que ganhou mais colunas na migração 0008.
 - `ban_identifiers.identifier` → 160 caracteres.
 
 ### 4.4 `0015_zancudo.sql`
@@ -358,7 +369,12 @@ centavos), `balance_after` (saldo após, só para contas reais), `reason` (motiv
 ao entrar no jogo.**
 **`zancudo_clues`** — pistas achadas: `character_id` + `clue_id` (PK: uma vez por personagem), `found_at`.
 
-### 4.5 Consultas de auditoria (`packages/db/queries/`)
+### 4.5 Demais migrações
+`0004` prova da whitelist · `0005` aluguel de carros · `0006` economia · `0007` celular · `0008` veículos dos jogadores ·
+`0009` empregos · `0010` grupos de serviço · `0011` polícia (ficha e multas) · `0012` CNH · `0013` imóveis · `0014` empresas.
+As colunas estão comentadas no próprio SQL; quem usa cada tabela está em `MAPA-RECURSOS.md`.
+
+### 4.6 Consultas de auditoria (`packages/db/queries/`)
 - `reconcile.sql`: deve retornar **0 linhas** — contas cujo `balance` difere da soma do ledger, e transações que não somam zero.
 - `mint_sink_daily.sql`: dinheiro criado (`MINT_*`) e destruído (`SINK_*`) por dia nos últimos 30 dias.
 
@@ -366,14 +382,17 @@ ao entrar no jogo.**
 
 ## 5. Recursos do jogo, arquivo por arquivo
 
-Todos ficam em `sp-capital-rp/game/resources/[spc-core]/`. A pasta entre colchetes é só agrupamento do FiveM.
+Esta seção detalha os recursos da **base**. Os demais (polícia, hospital, empregos, casas, crimes, cassino...) estão
+resumidos em `MAPA-RECURSOS.md`, gerado do código, e explicados na spec de cada um.
+
+Ficam em `sp-capital-rp/game/resources/`. A pasta entre colchetes é só agrupamento do FiveM.
 Cada recurso tem um `fxmanifest.lua` (a "ficha" do recurso: nome, versão, dependências, quais arquivos rodam no
 servidor `server_scripts`, no cliente `client_scripts`, nos dois `shared_scripts`, e a página NUI `ui_page`).
 
 **Ordem de inicialização no `server.cfg` (importa!):**
-`oxmysql` → `ox_lib` → `spc_bridge` → `spc_logs` → `spc_core` → `ox_target` → `spc_xeno` → `ox_inventory` →
-`spc_admin` → `spc_needs` → `spc_bank` → `spc_zancudo` → `spc_hud` → `spc_multichar` → `pma-voice`.
-(`spc_xeno` antes do `ox_inventory` porque o inventário referencia a arma `WEAPON_XENOPISTOL`.)
+a lista certa está em `game/server.cfg.example`. Regras: `oxmysql` e `ox_lib` primeiro; `spc_bridge` e `spc_logs` antes do
+`spc_core`; `ox_inventory` depois do `spc_core`; `spc_phone` depois do `pma-voice`.
+`spc_xeno` (antes do `ox_inventory`, por causa da arma `WEAPON_XENOPISTOL`) e `spc_zancudo` seguem desligados até a Etapa 3.
 
 ### 5.1 `spc_core` — o núcleo
 **Função:** quem é o jogador (conta), qual personagem está usando, o que pode fazer (permissões) e todo o dinheiro
@@ -818,16 +837,16 @@ discord.js v14 (versões fixadas; o `package.json` tem `overrides` para o `disco
 Rodar a partir de `sp-capital-rp/`:
 | Comando | O que testa | Precisa |
 |---------|-------------|---------|
-| `lua5.4 tests/lua/run.lua` | **74** testes das regras puras: identidade/CPF, util, ledger, permissões, admin, necessidades, banco, Zancudo, Xeno | Lua 5.4 |
-| `cd tests/integration && npm ci && npm test` | **69** testes que rodam o **Lua real do servidor** (Lua em WebAssembly, "wasmoon") com FiveM/oxmysql **simulados** (`fivem_fake.lua`) contra **MariaDB real**: conexão, ban, personagem, ledger, admin, needs, banco, Zancudo | MariaDB (`DB_HOST/DB_USER/DB_PASSWORD` ou socket) |
-| `cd services/api && npm ci && npm test` | **16** testes da API, inclusive que o comando assinado pela API é aceito pela ponte do jogo | MariaDB + Redis (`REDIS_URL`) |
-| `cd apps/discord-bot && npm ci && npm test` | **10** testes da lógica do bot | — |
+| `lua5.4 tests/lua/run.lua` | **258** testes das regras puras de todos os sistemas | Lua 5.4 |
+| `cd tests/integration && npm ci && npm test` | **93** testes que rodam o **Lua real do servidor** (Lua em WebAssembly, "wasmoon") com FiveM/oxmysql **simulados** (`fivem_fake.lua`) contra **MariaDB real**: conexão, ban, personagem, ledger, admin, needs, banco, Zancudo, empresas, imóveis, crime, cassino, prisão | MariaDB (`DB_HOST/DB_USER/DB_PASSWORD` ou socket) |
+| `cd services/api && npm ci && npm test` | **25** testes da API, inclusive que o comando assinado pela API é aceito pela ponte do jogo | MariaDB + Redis (`REDIS_URL`) |
+| `cd apps/discord-bot && npm ci && npm test` | **37** testes da lógica do bot | — |
 | `node 'game/resources/[spc-core]/spc_bridge/protocol.test.js'` | **7** testes do protocolo assinado | — |
 
 **`tests/integration/fivem_fake.lua`** finge o FiveM: `MySQL.*` (via mysql2 de verdade), `AddEventHandler`/`Fake.emit`,
 callbacks, exports, state bags, comandos (`Fake.run(src, 'ban 21 24 motivo')`), coordenadas (`Fake.coords`), buckets,
 inventário (`Fake.inv`), relógio (`Fake.now`). **`run.mjs`** carrega os arquivos na ordem e roda as suítes
-`test_server.lua`, `test_admin.lua`, `test_phase2.lua`, `test_zancudo.lua`. Para testar um recurso novo: acrescente
+`test_server.lua`, `test_admin.lua`, `test_phase2.lua`, `test_zancudo.lua` e, por último, `test_city.lua` (com `fake_city.lua`). Para testar um recurso novo: acrescente
 seus arquivos em `run.mjs` e crie uma suíte.
 
 **Limite dos testes:** não testam natives de cliente (câmera, animação, efeitos, NUI dentro do jogo). Isso só no jogo.
@@ -854,10 +873,12 @@ e Billing da conta.
 | `03-sistemas.md` | Catálogo de sistemas com prioridade e crimes com mínimo de policiais |
 | `04-empregos.md` … `12-painel-web.md` | Empregos, economia, facções, empresas, polícia, hospital, DETRAN, Discord, painel web |
 | `13-processo-desenvolvimento.md` | Como trabalhar (spec → código → testes), padrões e andamento |
+| `PLANO-MESTRE.md` | As 21 etapas, na ordem, com o que falta em cada uma |
+| `MAPA-RECURSOS.md` | Gerado do código: exports, comandos, eventos e tabelas de cada recurso |
 | `ESTADO-ATUAL.md` | O que existe e o que falta (atualizar sempre) |
 | `adr/0001..0010` | Por que escolhemos FiveM/OneSync, core próprio, Lua, TypeScript, MariaDB, Redis, logs fora do banco, Next/Fastify, monorepo, pma-voice |
-| `specs/*.md` | Contrato de cada sistema (implementados e futuros: veículos, DETRAN, hospital, polícia/MDT, celular) |
-| `publico/codigo-penal.md` | 49 crimes com pena (1 mês = 1 min), multa e fiança |
+| `specs/*.md` | Contrato de cada sistema e as decisões do dono (`decisoes-dono-zancudo.md`) |
+| `publico/codigo-penal.md` | 50 crimes com pena (1 mês = 1 min), multa e fiança |
 | `publico/regulamento-geral.md` | Regras para os jogadores e tabela de punições |
 
 ---
@@ -927,17 +948,8 @@ e Billing da conta.
 
 ## 16. O que falta e o que validar no jogo
 
-**Nunca rodou num FXServer real nem num Discord real.** Primeiro boot: seguir `ESTADO-ATUAL.md` §6.
-Validar no jogo (com `/coords` e prints):
-- Coordenadas: agências do banco, Fort Zancudo (base, escotilha, pistas, sala, funeral), spawn.
-- Animações (bilhar, continência), prop da nave (`p_spinning_anus_s`), som da sirene, IDs de grito `PlayPain`.
-- Pistola Xeno: posição na mão (ajustar origem no `generate.py`), som, força da levitação.
-- Escolher objetos visíveis para a escotilha e os panfletos.
-- Versões exatas de `oxmysql`, `ox_lib`, `ox_inventory`, `ox_target`, `pma-voice` (anotar no README).
+**Lista única e na ordem:** `PLANO-MESTRE.md`. Não mantenha outra lista aqui.
 
-**Sistemas ainda não feitos (specs prontas):** veículos/garagens/combustível, hospital (`spc_ems`), polícia/MDT/prisão,
-DETRAN, celular. Depois: empregos, empresas, facções, crimes, casas, painel web, fila com prioridade, worker de partições
-do ledger, logs no ClickHouse, painéis Grafana.
-
-**Pendências de conta:** PR #1 não mergeado (a `main` ainda tem o app antigo), CI não inicia no GitHub, revogar a chave
-do Gemini antiga (está no histórico do git).
+- O que existe e como foi testado: `ESTADO-ATUAL.md`. Instalação e correções do servidor local: `sp-capital-rp/TESTE-LOCAL.md`.
+- 🧪 no plano = programado e testado fora do jogo, falta conferir dentro dele (Etapa 2, em 8 rodadas).
+- Testes automáticos não pegam: câmera, animação, som, telas dentro do jogo e posição de NPCs e prédios.

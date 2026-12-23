@@ -51,3 +51,14 @@ describe('Util.bindNulls', function()
         local sql, p = U.bindNulls('?', { false }); eq(sql, '?'); eq(p[1], false)
     end)
 end)
+
+describe('SPC.Buckets', function()
+    it('faixas de instância não se cruzam, mesmo com src alto', function()
+        local B = SPC.Buckets
+        -- até 99.999 de id/src cada faixa fica dentro dos seus 100.000 números
+        truthy(B.housing(99999) < B.detran(0))
+        truthy(B.detran(99999) < B.race(0))
+        truthy(B.race(99999) < B.zancudo(0))
+        eq(B.housing(7), 100007); eq(B.detran(1500), 201500); eq(B.race(3), 300003)
+    end)
+end)

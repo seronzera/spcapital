@@ -7,7 +7,7 @@ H.RENT_DAYS, H.RENT_MAX_AHEAD_DAYS, H.GRACE_DAYS = 7, 28, 3
 H.MAX_OWNED, H.MAX_KEYS = 2, 5
 H.SELL_PCT = 60
 H.DOOR_RADIUS = 3.0
-H.BUCKET_BASE = 20000
+H.BUCKET_BASE = 100000   -- faixas de instância: spc_core/shared/util.lua (SPC.Buckets)
 
 -- interiores do próprio GTA (sempre carregados). entry = onde se chega/porta de saída
 H.TIERS = {

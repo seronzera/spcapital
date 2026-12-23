@@ -6,7 +6,7 @@ arrancada e campeonato ficam para a v2.
 
 ## 1. Clube de Corrida
 - NPC no **Aeroporto de Los Santos** (estacionamento do terminal). Menu: **Treino** · **Corrida valendo** · **Recordes**.
-- Toda corrida acontece numa **dimensão própria** (routing bucket `6000 + id`), sem trânsito nem pedestres, com **carro do
+- Toda corrida acontece numa **dimensão própria** (routing bucket `SPC.Buckets.race(id)` = `300000 + id`), sem trânsito nem pedestres, com **carro do
   clube** criado pelo servidor (kart `veto2`; se o modelo não existir no jogo, `sultan`). Ao terminar, o carro some e o
   jogador volta para o clube.
 

@@ -15,15 +15,27 @@ local STARTER = {
     { 'money', 500 }, { 'phone', 1 }, { 'water', 2 }, { 'sandwich', 2 },
 }
 
+local function cardData(c)
+    return {
+        name = c.firstName .. ' ' .. c.lastName, rg = c.rg, cpf = c.cpf, birthdate = c.birthdate,
+        description = ('RG %s · CPF %s · Nasc. %s'):format(c.rg, c.cpf, c.birthdate),
+    }
+end
+
 local function giveStarterItems(src, c)
     -- Entrega única: só o UPDATE que mudou 1 linha entrega o kit (seguro contra reconexão e corrida)
     local changed = MySQL.update.await('UPDATE characters SET starter_items_at = NOW() WHERE id = ? AND starter_items_at IS NULL', { c.id })
     if changed ~= 1 then return end
     for _, it in ipairs(STARTER) do Inventory.AddItem(src, it[1], it[2]) end
-    Inventory.AddItem(src, 'id_card', 1, {
-        name = c.firstName .. ' ' .. c.lastName, rg = c.rg, cpf = c.cpf, birthdate = c.birthdate,
-        description = ('RG %s · CPF %s · Nasc. %s'):format(c.rg, c.cpf, c.birthdate),
-    })
+    Inventory.AddItem(src, 'id_card', 1, cardData(c))
+end
+
+--- RG emitido antes de "CPF = ID da cidade" guarda o número antigo: atualiza o documento do próprio dono ao entrar
+local function refreshCard(src, c)
+    for _, item in pairs((Inventory(src) or {}).items or {}) do
+        local m = item.name == 'id_card' and item.metadata
+        if m and m.rg == c.rg and m.cpf ~= c.cpf then Inventory.SetMetadata(src, item.slot, cardData(c)) end
+    end
 end
 
 local function loadPlayer(src)
@@ -39,6 +51,7 @@ local function loadPlayer(src)
         dateofbirth = c.birthdate,
     })
     giveStarterItems(src, c)
+    refreshCard(src, c)
 end
 
 AddEventHandler('spc_core:server:characterLoaded', function(src) loadPlayer(src) end)

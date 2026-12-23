@@ -26,3 +26,6 @@
 ## Critérios de aceite
 1. Sem permissão não cria nem premia. 2. Limites de prêmio respeitados (servidor). 3. Trazer só leva inscritos.
 4. Testes Lua do `events_core` passando.
+
+## Export para outros recursos
+- `exports.spc_events:IsJoined(src)` → `true` se o jogador está inscrito no evento aberto.

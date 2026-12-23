@@ -51,9 +51,15 @@ lib.callback.register('spc_vehicles:buy', function(src, model, color)
     if not plate then busy[src] = nil return { ok = false, error = 'Tente de novo.' } end
     local ok, res = core:Charge(src, car.price, 'SINK_SHOP', 'vehicle.buy', { type = 'vehicle', id = plate })
     if not ok then busy[src] = nil return { ok = false, error = moneyError(res) } end
-    local id = MySQL.insert.await([[INSERT INTO vehicles (owner_type, owner_id, model, plate, renavam, state, garage, fuel, mods)
+    -- pago: se o carro não for gravado, o dinheiro volta (nunca paga sem levar). busy sempre é liberado.
+    local okIns, id = pcall(MySQL.insert.await, [[INSERT INTO vehicles (owner_type, owner_id, model, plate, renavam, state, garage, fuel, mods)
         VALUES ('character', ?, ?, ?, ?, 'garage', ?, 100, ?)]], { p.character.id, car.model, plate, renavam, D.DEFAULT_GARAGE, json.encode({ color1 = color, color2 = color }) })
     busy[src] = nil
+    if not okIns or not id then
+        local back = core:Pay(src, car.price, 'SINK_SHOP', 'vehicle.refund', { type = 'tx', id = res.txId })
+        log('buy_failed', { src = src, model = car.model, plate = plate, txId = res.txId, refunded = back and true or false, err = tostring(id) }, 'error')
+        return { ok = false, error = back and 'Não deu para registrar o carro. O dinheiro voltou para sua conta.' or 'Erro ao registrar o carro. Chame a staff (fica no log).' }
+    end
     log('buy', { src = src, citizenid = p.character.citizenid, model = car.model, plate = plate, price = car.price, id = id, txId = res and res.txId })
     return { ok = true, plate = plate, garage = D.GARAGES[D.DEFAULT_GARAGE].label }
 end)
@@ -141,8 +147,9 @@ local function saveAndDelete(veh, newState, garage)
     local fuel = math.floor(tonumber(core:GetEntityState(veh, 'fuel')) or 100)
     local engine = math.max(0, math.floor(GetVehicleEngineHealth(veh)))
     local body = math.max(0, math.floor(GetVehicleBodyHealth(veh)))
-    MySQL.update.await('UPDATE vehicles SET state = ?, garage = COALESCE(?, garage), fuel = ?, engine = ?, body = ? WHERE id = ?',
-        { newState, garage, fuel, math.min(engine, 1000), math.min(body, 1000), id })
+    -- garage pode ser nil (pátio): bindNulls mantém cada valor na coluna certa
+    MySQL.update.await(SPC.Util.bindNulls('UPDATE vehicles SET state = ?, garage = COALESCE(?, garage), fuel = ?, engine = ?, body = ? WHERE id = ?',
+        { newState, garage, fuel, math.min(engine, 1000), math.min(body, 1000), id }))
     spawned[id] = nil
     DeleteEntity(veh)
     return true

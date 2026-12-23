@@ -26,6 +26,7 @@ for line in src.read_text(encoding='utf-8').splitlines():
         'fineText': fine.strip(),
         'bail': flag.strip() == 'F',
         'trial': '⚖️' in flag,
+        'fixed': '🔒' in flag,
     })
 
 if len(articles) < 40:

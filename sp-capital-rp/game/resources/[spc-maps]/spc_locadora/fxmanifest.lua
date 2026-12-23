@@ -1,3 +1,4 @@
+-- spc_locadora: prédio 3D da locadora do aeroporto. Spec: specs/locadora.md
 fx_version 'cerulean'
 game 'gta5'
 

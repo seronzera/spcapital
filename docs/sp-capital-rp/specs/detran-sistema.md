@@ -33,7 +33,7 @@ Recurso `spc_detran`. Sem examinadores jogadores ainda: tudo pelo **totem** (mod
 - **Teórica:** 20 de 60 perguntas (`server/questions.lua`, nunca enviado ao cliente), 14 acertos. O cliente recebe só
   enunciado e alternativas embaralhadas; o servidor corrige. Mínimo 60 s e máximo 20 min. Reprovou: nova tentativa
   depois de 30 min pagando 25 % da taxa. Passou: fica salvo (`licenses.status = 'theory'`).
-- **Prática:** *routing bucket* só do aluno; o servidor cria o carro (A: `faggio`, B: `asea`) numa rua ao lado; 8
+- **Prática:** *routing bucket* só do aluno (`SPC.Buckets.detran(src)` = `200000 + src`); o servidor cria o carro (A: `faggio`, B: `asea`) numa rua ao lado; 8
   pontos de rota (o cliente ajusta cada um para a rua mais próxima; o servidor aceita a ≤ 50 m do ponto sorteado e em
   ordem). Faltas: velocidade acima de 80 km/h (leve) ou de 120 km/h (grave, conferida pelo servidor a cada 2 s),
   batida forte (leve), sem cinto (leve), sair do carro (grave). Aprova com ≤ 3 leves e 0 graves; 10 min de limite.
