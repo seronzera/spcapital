@@ -155,6 +155,27 @@ não pode ser ligado porque o `pma-voice` escreve *state bags* no cliente. Por i
 | Chamar callbacks antes de carregar | Todos os callbacks verificam o estado da sessão |
 | Burlar ban trocando de conta Discord | Ban por todos os identificadores + revisão de contas Discord com < 30 dias (bot) |
 
+### 8.1 Faixas de instância (routing bucket)
+
+Cada sistema usa a sua faixa, de `SPC.Buckets` (`shared/util.lua`), para que duas instâncias nunca caiam no mesmo
+número (o ID do jogador passa de 1.000 em poucas horas com muita gente). Nenhum recurso escreve número solto.
+
+| Faixa | Função | Uso |
+|---|---|---|
+| 0 | — | mundo normal |
+| 100000 + id | `SPC.Buckets.housing(id)` | interior de imóvel |
+| 200000 + src | `SPC.Buckets.detran(src)` | prova prática do DETRAN |
+| 300000 + id | `SPC.Buckets.race(id)` | corrida |
+| 400000 + src | `SPC.Buckets.zancudo(src)` | interrogatório do Fort Zancudo |
+
+Eventos (`spc_events`) usam a instância onde a staff está. Faixa nova = linha nova nesta tabela e no `util.lua`.
+
+### 8.2 Cobrança e entrega
+
+Quem cobra e depois entrega algo (item, carro, registro) devolve o dinheiro pelo ledger (`<área>.refund`, apontando
+a transação original) se a entrega falhar. Prêmio ou dinheiro já ganho (fichas, roubo) que não cabe na mochila cai
+no chão aos pés do jogador (`ox_inventory:CustomDrop`), nunca some.
+
 ## 9. Performance
 
 - Nenhum loop por tick. Um único *thread* de salvamento a cada 5 min.

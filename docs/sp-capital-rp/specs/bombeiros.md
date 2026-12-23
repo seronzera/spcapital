@@ -15,7 +15,7 @@ desencarceramento e incêndio criado por jogador (molotov) ficam para a v2.
 ## 2. Combate
 - No quartel (posto do grupo `fire`): **Armário** entrega um **extintor** (`WEAPON_FIREEXTINGUISHER`) para quem está em serviço e não tem.
 - Um foco conta como apagado quando um bombeiro em serviço a ≤ 15 m informa que não há mais fogo naquele ponto há 3 s.
-  O servidor confere grupo em serviço e distância; marca o foco, avisa todo mundo para apagar.
+  O servidor confere grupo em serviço, distância e **extintor na mão**; marca o foco, avisa todo mundo para apagar.
 - Ao final, cada bombeiro que apagou pelo menos 1 foco ganha **R$ 1.500 + R$ 300 por foco** pagos pelo Governo
   (`PayFromGovernment`, `fire.bonus`), além do salário normal do serviço.
 

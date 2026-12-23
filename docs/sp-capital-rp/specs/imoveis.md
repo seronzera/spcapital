@@ -7,7 +7,7 @@ Fica para a v2: garagem da casa, guarda-roupa, móveis, IPTU de quem comprou, in
 ## 1. Modelo
 - **Imóvel** = uma porta de entrada no mapa + um **padrão de interior** + preço. Vários imóveis podem usar a mesma porta
   (prédio com vários apartamentos): o menu da porta lista todos os imóveis a até 3 m.
-- O interior é do próprio GTA (sem baixar nada) e cada imóvel tem a sua **instância** (routing bucket `20000 + id`):
+- O interior é do próprio GTA (sem baixar nada) e cada imóvel tem a sua **instância** (routing bucket `SPC.Buckets.housing(id)` = `100000 + id`):
   ninguém vê o apartamento do outro.
 
 | Padrão | Interior do GTA | Compra | Aluguel (7 dias) | Baú |

@@ -35,13 +35,14 @@ Hospital mais próximo; perde itens configurados (ilegais e espécie acima de R$
   **tala** (cura perna/braço) · **kit de primeiros socorros** (vida cheia e limpa tudo, 8 s de animação).
 
 **Caído (servidor decide):** vida zerou → o cliente avisa `spc_ems:down`; o servidor grava `is_dead = 1`,
-`downed = true` e `respawnAt`. Respawn liberado após **10 min**, ou **3 min se não houver médico** (grupo `ems` **em serviço**, ver `grupos-servico.md`)
+`downed = true` e `respawnAt`. O servidor só aceita o aviso se a vida do personagem acabou mesmo (≤ 101). Respawn liberado após **10 min**, ou **3 min se não houver médico** (grupo `ems` **em serviço**, ver `grupos-servico.md`)
 online. Caído não anda, não usa itens nem rádio; pode falar e apertar **G** para chamar o SAMU (avisa os médicos
 com o local). Desconectar caído → volta caído. Só o servidor levanta o jogador.
 
 **Respawn (segurar E quando liberado):** hospital mais próximo (Pillbox, Sandy Shores, Paleto); perde itens ilegais
 (`dirty_money`, `lockpick`) e o dinheiro em espécie **acima de R$ 1.000** (sai do `CASH_VAULT` para `SINK_FEE` no
 ledger, para o caixa bater); taxa **R$ 4.000** (`SINK_FEE`, `ems.respawn`); aviso de **esquecer os últimos 15 min**.
+**Algemado ou sendo levado** pela polícia não tem respawn: espera o SAMU ou ser solto (não foge acordando no hospital).
 Sem saldo para a taxa: respawn acontece mesmo assim e fica registrado no log como `debt` (cobrança de dívida = pendente).
 
 **Médico (grupo `ems` em serviço) pelo olho (Alt) no paciente:** *Reanimar* (paciente caído, ≤ 3 m, gasta 1 kit) e
