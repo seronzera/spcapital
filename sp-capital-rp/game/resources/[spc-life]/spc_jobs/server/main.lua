@@ -106,7 +106,7 @@ lib.callback.register('spc_jobs:task', function(src)
     w.session = J.session(w.session, w.lastTask, now)
     local prog = progress(w.cid)[w.job] or { xp = 0 }
     local amount = J.pay(w.job, prog.xp, now - w.session)
-    local ok, res = core:Pay(src, amount, 'MINT_SALARY', 'job.' .. w.job .. '.task', { type = 'job', id = w.job })
+    local ok, res = core:Pay(src, amount, 'MINT_SALARY', J.reason(w.job), { type = 'job', id = w.job })
     if not ok then log('pay_failed', { src = src, job = w.job, err = res }, 'error') return { ok = false, error = 'Falha no pagamento. Tente de novo.' } end
     w.lastTask = now
     MySQL.update.await([[INSERT INTO job_progress (citizenid, job, xp, tasks, earned) VALUES (?, ?, ?, 1, ?)

@@ -105,6 +105,11 @@ transfere o **dinheiro inicial** (R$ 5.000) de `MINT_STARTER` com motivo `starte
 O salvamento em lote é **escalonado**: os jogadores são divididos em lotes de 25 com 1 s entre lotes, para
 não concentrar 500 queries num único tick.
 
+**Posição de saída:** quem está num lugar fechado (ex.: interior de imóvel) não pode ter o interior gravado — se o
+servidor cair antes de a pessoa sair, ela nasceria presa lá dentro. O recurso que leva a pessoa para dentro chama
+`exports.spc_core:SetSavePosition(src, {x,y,z,h})` (a porta) e, ao sair, `SetSavePosition(src, nil)`. Enquanto
+houver posição de saída, é ela que vai para o banco. `SaveCharacterNow(src)` grava na hora. Só servidor.
+
 ### 4.6 Estado confiável (`server/trusted.lua`)
 
 Um cliente adulterado consegue escrever no próprio *state bag* (e no de entidades que controla). O modo estrito do FiveM

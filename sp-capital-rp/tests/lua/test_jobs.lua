@@ -33,3 +33,13 @@ describe('spc_jobs', function()
         eq(J.session(500, 900, 900 + 1801), 2701)
     end)
 end)
+
+describe('J.reason', function()
+    it('o motivo de cada emprego passa na validação do ledger', function()
+        for id in pairs(J.JOBS) do
+            local ok, e = SPC.LedgerCore.validate({ legs = { { from = { system = 'MINT_SALARY' }, to = { id = 1 },
+                amount = 100, reason = J.reason(id) } } }, SPC.Config.Ledger)
+            eq(tostring(ok) .. ' ' .. tostring(e), 'true nil')
+        end
+    end)
+end)

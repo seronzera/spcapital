@@ -11,16 +11,39 @@ local function currentPosition(src)
         h = math.floor(GetEntityHeading(ped) * 10) / 10 }
 end
 
+-- Posição de saída: quem está num lugar fechado (interior de imóvel etc.) grava a porta, nunca o interior.
+-- Sem isso, um servidor que cai antes do próximo salvamento faz a pessoa nascer presa lá dentro.
+local savePosition = {}
+
 local function saveCharacter(src, session)
     local c = session.character
     if not c then return end
-    local pos = currentPosition(src)
+    local pos = savePosition[src] or currentPosition(src)
     local status = SPC.Trusted.get(src, 'status') or c.status
     DB.update('UPDATE characters SET position = COALESCE(?, position), status = ?, last_played_at = NOW() WHERE id = ?',
         { pos and json.encode(pos) or nil, json.encode(status or {}), c.id })
 end
 
 SPC.saveCharacter = saveCharacter
+
+--- Define (ou limpa, com nil) a posição que será gravada no lugar da posição real. Chamado só por recursos do servidor.
+exports('SetSavePosition', function(src, p)
+    src = tonumber(src)
+    if not src then return false end
+    if p == nil then savePosition[src] = nil; return true end
+    local x, y, z = tonumber(p.x), tonumber(p.y), tonumber(p.z)
+    if not x or not y or not z then return false end
+    savePosition[src] = { x = math.floor(x * 100) / 100, y = math.floor(y * 100) / 100, z = math.floor(z * 100) / 100,
+        h = math.floor((tonumber(p.h) or 0.0) * 10) / 10 }
+    return true
+end)
+
+--- Grava a posição agora (ex.: logo depois de devolver alguém à porta).
+exports('SaveCharacterNow', function(src)
+    local s = SPC.Players.get(tonumber(src) or -1)
+    if not s then return false end
+    return pcall(saveCharacter, src, s)
+end)
 
 -- Salvamento periódico escalonado em lotes para não concentrar queries num único tick
 CreateThread(function()
@@ -46,6 +69,7 @@ AddEventHandler('playerDropped', function(reason)
     local s = SPC.Players.get(src)
     if not s then return end
     pcall(saveCharacter, src, s)
+    savePosition[src] = nil
     local minutes = math.floor((os.time() - (s.joinedAt or os.time())) / 60)
     DB.update('UPDATE accounts SET playtime_minutes = playtime_minutes + ? WHERE id = ?', { minutes, s.accountId })
     SPC.Players.remove(src)
