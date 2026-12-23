@@ -139,7 +139,8 @@ CreateThread(function()
         local now = os.time()
         for cid, r in pairs(active) do
             if not r.pending then
-                if not DoesEntityExist(r.veh) or GetVehicleEngineHealth(r.veh) <= -3999.0 then
+                -- explodido: vida 0 (o motor de um carro explodido fica perto de -2500, não chega a -4000)
+                if not DoesEntityExist(r.veh) or GetEntityHealth(r.veh) <= 0 or GetVehicleEngineHealth(r.veh) <= -3999.0 then
                     finish(cid, 'destroyed')
                 else
                     local action, minutes = R.step(now, r.endsAt, occupied(r.veh), r.warned, Cfg)
@@ -175,3 +176,14 @@ end)
 CreateThread(function()
     MySQL.update.await("UPDATE vehicle_rentals SET ended_at = NOW(), end_reason = 'dropped' WHERE ended_at IS NULL")
 end)
+
+-- Só no servidor de teste (set spc_autotest true): adianta o fim do aluguel para testar avisos e recolhimento.
+-- Spec: specs/teste-automatico.md §3.1
+if GetConvar('spc_autotest', 'false') == 'true' then
+    exports('TestSetSecondsLeft', function(src, seconds)
+        for _, r in pairs(active) do
+            if r.src == src and not r.pending then r.endsAt = os.time() + math.floor(tonumber(seconds) or 0) return true end
+        end
+        return false
+    end)
+end

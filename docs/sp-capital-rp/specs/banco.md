@@ -26,6 +26,8 @@
 - PIX para si mesmo é recusado; destino inexistente → `pix_key_not_found`.
 
 ## 3. Interface (alpha)
+Extrato: cada lançamento mostra data e hora de Brasília (`23/12 14:31`) e o nome do motivo em português (`LedgerCore.label`).
+Ver saldo e extrato não entra no intervalo de 2 s entre operações (tem limite próprio de 0,3 s).
 O lugar "celular" só vale pelos exports chamados pelo app (que confere o aparelho); pelos callbacks do cliente ele é recusado.
 Menus `ox_lib` (contexto + diálogos). NUI própria do banco e app no celular vêm com a spec do celular.
 

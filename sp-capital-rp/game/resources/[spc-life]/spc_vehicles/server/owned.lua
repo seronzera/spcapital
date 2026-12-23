@@ -77,6 +77,18 @@ lib.callback.register('spc_vehicles:list', function(src, where)
     return rows
 end)
 
+-- O servidor só conhece o dano depois que um cliente o aplica no carro. Até lá, a vida lida aqui é 1000:
+-- guardar sem isso apagaria o dano salvo (conserto grátis). Spec: specs/veiculos.md (dano).
+local dmgApplied = {}
+
+RegisterNetEvent('spc_vehicles:dmgApplied', function(netId)
+    local veh = NetworkGetEntityFromNetworkId(tonumber(netId) or 0)
+    if veh == 0 or not DoesEntityExist(veh) or not core:GetEntityState(veh, 'spc_vid') then return end
+    if dmgApplied[veh] then return end
+    dmgApplied[veh] = true
+    Entity(veh).state:set('spc_dmg', nil, true)   -- ninguém mais aplica o dano antigo por cima de dano novo
+end)
+
 local function spawnOwned(row, spot, cid)
     local c = V.findModel(D.CATALOG, row.model)
     local veh = CreateVehicleServerSetter(joaat(row.model), c and c.type or 'automobile', spot.x, spot.y, spot.z, spot.h)
@@ -93,6 +105,7 @@ local function spawnOwned(row, spot, cid)
     core:SetEntityState(veh, 'fuel', (tonumber(row.fuel) or 100) + 0.0)
     core:SetEntityState(veh, 'spc_vid', tonumber(row.id))
     st:set('spc_dmg', { engine = tonumber(row.engine) or 1000, body = tonumber(row.body) or 1000 }, true)
+    dmgApplied[veh] = nil
     spawned[tonumber(row.id)] = veh
     return veh
 end
@@ -145,11 +158,15 @@ local function saveAndDelete(veh, newState, garage)
     local id = core:GetEntityState(veh, 'spc_vid')
     if not id then return false end
     local fuel = math.floor(tonumber(core:GetEntityState(veh, 'fuel')) or 100)
-    local engine = math.max(0, math.floor(GetVehicleEngineHealth(veh)))
-    local body = math.max(0, math.floor(GetVehicleBodyHealth(veh)))
-    -- garage pode ser nil (pátio): bindNulls mantém cada valor na coluna certa
-    MySQL.update.await(SPC.Util.bindNulls('UPDATE vehicles SET state = ?, garage = COALESCE(?, garage), fuel = ?, engine = ?, body = ? WHERE id = ?',
-        { newState, garage, fuel, math.min(engine, 1000), math.min(body, 1000), id }))
+    local engine, body
+    if dmgApplied[veh] then
+        engine = math.min(1000, math.max(0, math.floor(GetVehicleEngineHealth(veh))))
+        body = math.min(1000, math.max(0, math.floor(GetVehicleBodyHealth(veh))))
+    end
+    -- garage/engine/body podem ser nil (pátio; dano nunca aplicado): COALESCE mantém o que está salvo
+    MySQL.update.await(SPC.Util.bindNulls([[UPDATE vehicles SET state = ?, garage = COALESCE(?, garage), fuel = ?,
+        engine = COALESCE(?, engine), body = COALESCE(?, body) WHERE id = ?]], { newState, garage, fuel, engine, body, id }))
+    dmgApplied[veh] = nil
     spawned[id] = nil
     DeleteEntity(veh)
     return true
@@ -197,7 +214,7 @@ lib.callback.register('spc_vehicles:refuel', function(src, netId, points)
     if current == nil then current = 100.0 end   -- veículo sem controle de combustível: já está cheio
     local pts, cost = V.refuel(current, points, D.FUEL_PRICE_PER_POINT)
     if not pts then return { ok = false, error = 'O tanque já está cheio.' } end
-    local ok, res = core:Charge(src, cost, 'SINK_FUEL', 'fuel.buy', { type = 'vehicle', id = GetVehicleNumberPlateText(veh) })
+    local ok, res = core:Charge(src, cost, 'SINK_FUEL', 'fuel.buy', { type = 'vehicle', id = ((GetVehicleNumberPlateText(veh) or ''):gsub('%s+', '')) })
     if not ok then return { ok = false, error = moneyError(res) } end
     core:SetEntityState(veh, 'fuel', math.min(100.0, current + pts))
     log('refuel', { src = src, points = pts, cost = cost })
@@ -224,7 +241,7 @@ RegisterCommand('guinchar', function(src)
     end
     if not best then return notify(src, 'Nenhum veículo a até 5 m.', 'error') end
     for seat = -1, 6 do if GetPedInVehicleSeat(best, seat) ~= 0 then return notify(src, 'Tem gente dentro.', 'error') end end
-    local plate = GetVehicleNumberPlateText(best)
+    local plate = (GetVehicleNumberPlateText(best) or ''):gsub('^%s+', ''):gsub('%s+$', '')
     if core:GetEntityState(best, 'spc_vid') then
         saveAndDelete(best, 'impound', nil)
         notify(src, ('Veículo %s levado ao pátio.'):format(plate), 'success')

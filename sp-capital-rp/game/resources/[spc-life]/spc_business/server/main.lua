@@ -349,7 +349,7 @@ local function close(src, args)
 end
 
 lib.addCommand('empresa', { help = 'Empresas: criar <tipo> <id do dono> <nome> | fechar <id> <motivo>', params = {
-    { name = 'acao', type = 'string' }, { name = 'a', type = 'string', optional = true }, { name = 'b', type = 'string', optional = true },
+    { name = 'acao', type = 'string' }, { name = 'a', optional = true }, { name = 'b', optional = true },
     { name = 'resto', type = 'longString', optional = true } } },
 function(src, args)
     if not core:HasPermission(src, 'orgs.manage') then return notify(src, 'Sem permissão.', 'error') end

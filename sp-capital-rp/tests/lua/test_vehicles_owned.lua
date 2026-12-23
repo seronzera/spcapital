@@ -57,3 +57,19 @@ describe('spc_vehicles v1', function()
         eq(math.type(D.TAKE_FEE), 'integer'); eq(math.type(D.IMPOUND.fee), 'integer')
     end)
 end)
+
+describe('vagas de garagem', function()
+    it('não caem nas vagas da locadora nem umas nas outras (>= 3 m)', function()
+        dofile('game/resources/[spc-core]/spc_rental/shared/config.lua')
+        local all = {}
+        for id, g in pairs(D.GARAGES) do for i, s in ipairs(g.spots) do all[#all + 1] = { id .. '#' .. i, s } end end
+        for i, s in ipairs(SPCRental.Config.Spots) do all[#all + 1] = { 'locadora#' .. i, s } end
+        for i = 1, #all do
+            for j = i + 1, #all do
+                local a, b = all[i][2], all[j][2]
+                local d = math.sqrt((a.x - b.x) ^ 2 + (a.y - b.y) ^ 2)
+                if d < 3.0 then eq(all[i][1] .. ' perto de ' .. all[j][1], 'nenhuma') end
+            end
+        end
+    end)
+end)

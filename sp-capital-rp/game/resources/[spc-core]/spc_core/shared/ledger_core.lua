@@ -149,4 +149,36 @@ function LedgerCore.flows(tx, cfg)
 end
 
 SPC.LedgerCore = LedgerCore
+
+-- Nome em português de cada motivo, para o extrato (celular, banco e caixa eletrônico).
+LedgerCore.LABELS = {
+    ['starter.grant'] = 'Ajuda de chegada', ['pix.send'] = 'PIX', ['tax.transfer'] = 'Imposto sobre transferência',
+    ['tax.icms'] = 'Imposto (ICMS)', ['cash.deposit'] = 'Depósito', ['cash.withdraw'] = 'Saque', ['atm.withdraw'] = 'Saque no caixa',
+    ['cash.withdraw_revert'] = 'Saque desfeito', ['staff.give'] = 'Crédito da prefeitura', ['event.prize'] = 'Prêmio de evento',
+    ['ems.respawn'] = 'Atendimento no hospital', ['ems.revive'] = 'Reanimação', ['ems.npc_treat'] = 'Tratamento no hospital',
+    ['ems.bonus'] = 'Bônus do SAMU', ['ems.cash_lost'] = 'Dinheiro perdido', ['fire.bonus'] = 'Bônus dos bombeiros',
+    ['fine.pay'] = 'Multa', ['justice.bail'] = 'Fiança', ['detran.exam'] = 'Prova do DETRAN',
+    ['rental.payment'] = 'Aluguel de carro', ['rental.refund'] = 'Estorno do aluguel de carro',
+    ['vehicle.buy'] = 'Compra de carro', ['vehicle.refund'] = 'Estorno da compra de carro', ['vehicle.garage_take'] = 'Garagem',
+    ['vehicle.impound_release'] = 'Pátio', ['fuel.buy'] = 'Combustível', ['mechanic.parts'] = 'Peças de carro',
+    ['mechanic.refund'] = 'Estorno de peças', ['shop.purchase'] = 'Compra em loja', ['shop.refund'] = 'Estorno de compra',
+    ['housing.buy'] = 'Compra de imóvel', ['housing.rent'] = 'Aluguel de imóvel', ['housing.sell'] = 'Venda de imóvel',
+    ['business.license'] = 'Licença de empresa', ['business.sale'] = 'Venda da empresa', ['business.tax'] = 'Imposto da venda',
+    ['business.payroll'] = 'Salário da empresa', ['business.deposit'] = 'Depósito na empresa', ['business.withdraw'] = 'Saque da empresa',
+    ['business.close'] = 'Saldo da empresa fechada', ['phone.ad'] = 'Anúncio no Desapega',
+    ['casino.chips_buy'] = 'Fichas do cassino', ['casino.chips_sell'] = 'Troca de fichas', ['casino.refund'] = 'Estorno do cassino',
+    ['leisure.fish_shop'] = 'Loja de pesca', ['leisure.fish_sale'] = 'Venda de peixe', ['leisure.hunt_shop'] = 'Loja de caça',
+    ['leisure.hunt_sale'] = 'Venda de caça', ['leisure.refund'] = 'Estorno de loja',
+    ['race.entry'] = 'Inscrição de corrida', ['race.practice'] = 'Treino de corrida', ['race.prize'] = 'Prêmio de corrida',
+    ['race.refund'] = 'Estorno de corrida', ['crime.launder'] = 'Câmbio', ['zancudo.ransom'] = 'Resgate',
+}
+function LedgerCore.label(reason)
+    reason = tostring(reason or '')
+    if LedgerCore.LABELS[reason] then return LedgerCore.LABELS[reason] end
+    if reason:match('^salary%.') then return 'Salário' end
+    if reason:match('^job%.') then return 'Pagamento de trabalho' end
+    if reason:match('%.refund$') then return 'Estorno' end
+    return 'Movimentação'
+end
+
 return LedgerCore

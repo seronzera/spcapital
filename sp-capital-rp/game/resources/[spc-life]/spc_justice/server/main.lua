@@ -23,7 +23,7 @@ end
 local function name(src) local c = char(src) return c and (c.firstName .. ' ' .. c.lastName) or ('#' .. src) end
 
 lib.addCommand('fianca', { help = 'Oferece fiança a um preso (juiz em serviço)',
-    params = { { name = 'id', type = 'playerId' }, { name = 'valor', type = 'string' } } }, function(src, args)
+    params = { { name = 'id', type = 'playerId' }, { name = 'valor' } } }, function(src, args)
     if not judge(src) then return notify(src, 'Só juiz em serviço no tribunal.', 'error') end
     local target, cents = args.id, reais(args.valor)
     if not jailMinutes(target) then return notify(src, 'Essa pessoa não está presa.', 'error') end

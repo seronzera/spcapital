@@ -142,12 +142,13 @@ end
 function Ledger.statement(accountId, limit)
     limit = math.min(math.tointeger(limit) or 20, 100)
     local rows = DB.query([[
-        SELECT amount, balance_after, reason, ref_type, ref_id, DATE_FORMAT(created_at, '%Y-%m-%dT%H:%i:%sZ') AS at
+        SELECT amount, balance_after, reason, ref_type, ref_id, DATE_FORMAT(created_at, '%Y-%m-%dT%H:%i:%sZ') AS at,
+            DATE_FORMAT(CONVERT_TZ(created_at, '+00:00', '-03:00'), '%d/%m %H:%i') AS quando
         FROM ledger_entries WHERE account_id = ? ORDER BY created_at DESC, id DESC LIMIT ?]], { accountId, limit }) or {}
     local out = {}
     for i, r in ipairs(rows) do
         out[i] = { amount = DB.int(r.amount), balanceAfter = DB.int(r.balance_after), reason = r.reason,
-            refType = r.ref_type, refId = r.ref_id, at = r.at }
+            refType = r.ref_type, refId = r.ref_id, at = r.at, when = r.quando, label = LedgerCore.label(r.reason) }
     end
     return out
 end

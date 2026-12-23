@@ -446,3 +446,42 @@ A outra sessão do Claude leu o código e achou 23 defeitos (`ROTEIROS-ETAPA-2.m
 - Instâncias (imóvel, DETRAN, corrida, Zancudo) com faixas separadas: não se misturam mais com muitos jogadores.
 - Celular, documento e locadora não perdem mensagens logo depois de ligar.
 - Textos do GTA sem `·` e `—` (viravam quadrado): presídio, GPS dos empregos, placar da corrida.
+
+## Rodada 2 da etapa 2: celular, banco e telas (2026-12-23) — Claude testou sozinho
+- ✅ Celular abre (K); os 10 apps abrem. Contato salvo, mensagem no Zap gravada, GPS marca o destino, 190 sem policial
+  responde "Ninguém disponível agora", ligação para quem está offline diz "Fora de área ou desligado".
+- ✅ PIX pelo celular: R$ 25 e R$ 10 saíram do Romario e chegaram na Marina.
+- ✅ Agência: saque e depósito; caixa eletrônico: saque; depósito longe da agência é recusado.
+- **Corrigido:** extrato mostrava códigos ("2026-12-23T17:31:16Z ems.respawn"); agora "23/12 14:31 · Atendimento no hospital".
+- **Corrigido:** depois do PIX a tela dizia "Banco indisponível" (a trava de tempo do banco valia até para só ver o saldo).
+- **Corrigido:** o celular tinha tamanho fixo; agora acompanha a tela (menor em 720p, maior em 4K). Locadora não passa da tela.
+  Medido: celular inteiro em 1280x720, 1366x768, 1920x1080 e 3840x2160; locadora e escolha de personagem cabem
+  em 720p e ficam maiores em 2K/4K (zoom 1,5x e 2x).
+- Fica para a rodada 5 (precisa de 2 pessoas): atender ligação, conversa nos dois lados, anúncio do Desapega visto por outro.
+
+## Rodada 3 da etapa 2: carros (2026-12-23) — Claude testou sozinho
+- ✅ Locadora: alugar pelo painel, já alugando, motor (Z), trancar (L), devolver, sem saldo, 2 h; avisos de 10 e 2 min;
+  fim do tempo recolhe o carro; sair do jogo encerra (`dropped`); carro explodido encerra (`destroyed`).
+- ✅ Concessionária: sem CNH recusa; compra com placa e RENAVAM; dois cliques ao mesmo tempo = uma compra só.
+- ✅ Garagem: retirar (R$ 50) com cor, placa, chave e combustível; lotada recusa sem cobrar; guardar grava
+  combustível, motor e lataria; servidor reiniciado devolve os carros da rua sem duplicar; app Garagem mostra onde estão.
+- ✅ Combustível: o jogador não consegue aumentar sozinho; posto recusa motor ligado e tanque cheio; cobra R$ 3,25 por %.
+- ✅ Guincho da staff (recusa com gente dentro) e pátio (R$ 500).
+- ✅ Mecânica: peça (R$ 400), kit (só abaixo de 600, recusa se afastar ou terminar antes), reparo completo e lavagem
+  só para funcionário em serviço na oficina.
+- ✅ Cinto: sem cinto é ejetado numa parada a 126 km/h; com cinto fica. Limitador e piscas (esq., dir., alerta) funcionam.
+- **Corrigido:** carro alugado explodido não encerrava o aluguel (vida 0; o motor fica perto de -2500, não -4000).
+- **Corrigido:** concessionária oca por dentro (o interior do GTA não era carregado) — quem entrava caía no vazio.
+- **Corrigido:** conserto grátis — tirar o carro e guardar sem dirigir apagava o dano (o servidor só vê o dano depois
+  que um cliente o aplica). Agora o dono do carro aplica ao aparecer e o servidor mantém o dano salvo até lá.
+- **Corrigido:** `/empresa criar|fechar`, `/evento premiar`, `/imovel remover` e `/fianca` recusavam números
+  (o ox_lib não aceita número em parâmetro do tipo texto). Teste novo impede que volte.
+- **Corrigido:** as 2 vagas da Garagem do Aeroporto eram as vagas 5 e 6 da locadora; agora a garagem usa a fileira de
+  cima (6 vagas medidas por foto aérea). Teste novo garante vagas a ≥ 3 m umas das outras.
+- **Corrigido:** câmera começava de frente para o carro alugado; placa com espaço sobrando na mensagem do guincho.
+- Teste automático: teleporte agora em etapas de 300 m (pular a cidade de uma vez pesava na placa de vídeo); nunca
+  teleportar em cima de NPC (o manobrista da garagem derrubou o personagem).
+- **Pendente antes de abrir ao público:** com `sv_stateBagStrictMode true`, o que o jogador grava sozinho para de
+  funcionar: piscas (`pisca`), cinto (`cinto`), mãos para cima (`handsUp`) e telas da locadora (`spc_telas`).
+  Precisa passar pelo servidor antes de religar a proteção.
+- Fica para a rodada 5 (2 pessoas): ver os piscas de outro jogador.

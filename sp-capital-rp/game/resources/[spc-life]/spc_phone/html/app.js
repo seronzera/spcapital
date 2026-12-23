@@ -101,7 +101,7 @@ const VIEWS = {
     return header('Banco Capital') + `<div class="muted">${esc(r.name)}</div><div class="balance">${brl(r.balance)}</div>
       <div class="muted">PIX (chave = telefone)</div><input id="pk" placeholder="(11) 9XXXX-XXXX"><div style="height:6px"></div>
       <input id="pv" placeholder="Valor em reais" inputmode="numeric"><button class="full" id="pix">Enviar PIX</button>
-      <div class="muted" style="margin:12px 0 6px">Extrato</div><div class="list">${(r.statement || []).map((e) => `<div class="item"><div class="t">${e.amount >= 0 ? '+' : '−'} ${brl(Math.abs(e.amount))}<span class="muted">${esc(e.at || '')}</span></div><div class="s">${esc(e.reason)}</div></div>`).join('')}</div>`;
+      <div class="muted" style="margin:12px 0 6px">Extrato</div><div class="list">${(r.statement || []).map((e) => `<div class="item"><div class="t">${e.amount >= 0 ? '+' : '−'} ${brl(Math.abs(e.amount))}<span class="muted">${esc(e.when || e.at || '')}</span></div><div class="s">${esc(e.label || e.reason)}</div></div>`).join('')}</div>`;
   },
 
   sos: async () => header('Emergência') + `<div class="tabs"><button data-code="190" class="on">190 Polícia</button><button data-code="192">192 SAMU</button><button data-code="193">193 Bomb.</button></div>
@@ -276,3 +276,11 @@ document.addEventListener('keydown', (e) => { if (e.key === 'Escape') post('clos
     await new Promise((ok) => setTimeout(ok, 250));
   }
 }());
+
+// Escala do celular pela altura da tela: ocupa ~76% da altura, entre 0,6x e 2x
+function ajustarEscala() {
+  const k = Math.min(2, Math.max(0.6, (window.innerHeight * 0.76) / 690));
+  document.documentElement.style.setProperty('--k', k.toFixed(3));
+}
+window.addEventListener('resize', ajustarEscala);
+ajustarEscala();

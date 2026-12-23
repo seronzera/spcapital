@@ -66,30 +66,30 @@ Se o dono não puder testar no dia, o PC adianta a próxima etapa, com o recurso
 servidor sem confiar em state bag, dinheiro vivo e estornos corretos no ledger. Falta testar quase tudo no jogo.
 
 ### Etapa 1 — Pendências (PC)
-- [ ] 🧪 `spc_ems:Down(src, motivo)`: derruba o jogador pelo caminho normal de "caído"
-- [ ] 🧪 `spc_events:IsJoined(src)`
-- [ ] 🧪 Artigo 606 "Invasão de área militar": 10 meses, R$ 10.000, sem atenuantes
-- [ ] 🧪 `spc_police:Arrest(src, {articles, reason})`, com pena fixa opcional para a regra D1 (15 meses sem policial jogador)
-- [ ] 🧪 Entregar o preso a um policial jogador em serviço na delegacia, e avisar os policiais
+- [x] 🧪 `spc_ems:Down(src, motivo)`: derruba o jogador pelo caminho normal de "caído"
+- [x] 🧪 `spc_events:IsJoined(src)`
+- [x] 🧪 Artigo 606 "Invasão de área militar": 10 meses, R$ 10.000, sem atenuantes
+- [x] 🧪 `spc_police:Arrest(src, {articles, reason})`, com pena fixa opcional para a regra D1 (15 meses sem policial jogador)
+- [x] 🧪 Entregar o preso a um policial jogador em serviço na delegacia, e avisar os policiais
 - [x] Testes de integração de dinheiro: empresas, imóveis, crime, cassino
 - [x] Tarefa mensal que cria as partições do ledger (**prazo: antes de 2027-03**)
-- [ ] 🧪 CPF = ID da cidade em **todo lugar**: o F9 já mostra assim, mas o `spc_core` ainda gera outro CPF (conferir RG do inventário e MDT)
-- [ ] 🧪 `spc_phone` parar de ler o canal da chamada do state bag
+- [x] 🧪 CPF = ID da cidade em **todo lugar**: o F9 já mostra assim, mas o `spc_core` ainda gera outro CPF (conferir RG do inventário e MDT)
+- [x] 🧪 `spc_phone` parar de ler o canal da chamada do state bag
 - [x] Atualizar `GUIA-COMPLETO.md` e as pendências velhas do `ESTADO-ATUAL.md`
-- [ ] 🧪 Licença de empresa: hoje, se a conta não abre depois do pagamento, o dono paga e fica sem. Abrir a conta antes de cobrar
-- [ ] 🧪 Achado nos testes: comprar casa à vista e multar sem placa gravavam dados na coluna errada (corrigido)
+- [x] 🧪 Licença de empresa: hoje, se a conta não abre depois do pagamento, o dono paga e fica sem. Abrir a conta antes de cobrar
+- [x] 🧪 Achado nos testes: comprar casa à vista e multar sem placa gravavam dados na coluna errada (corrigido)
 
 ### Etapa 2 — Testar no jogo o que já existe (PC + DONO)
 Problema achado é consertado antes da próxima rodada.
 **Regras do dono (22/12):** só mudar de etapa com a atual perfeita; ninguém fica parado; testamos nós mesmos, sem depender dele.
 - [x] Sistema de teste automático: os Claudes controlam o jogo do PC (`specs/teste-automatico.md`)
-- [ ] 🧪 Defeitos achados e corrigidos na rodada 1 (22/12): motivo da recusa ao entrar, lista de personagens vazia, valores
+- [x] 🧪 Defeitos achados e corrigidos na rodada 1 (22/12): motivo da recusa ao entrar, lista de personagens vazia, valores
   invisíveis e símbolos quebrados no criador, HUD do GTA por cima da nossa, inventário em inglês, CPF antigo no RG
-- [ ] Rodada 1 já conferida no jogo: criar personagem pela tela, kit inicial e R$ 5.000 no banco, beber, comer, TAB, F9, F1 e F3.
+- [x] Rodada 1 já conferida no jogo: criar personagem pela tela, kit inicial e R$ 5.000 no banco, beber, comer, TAB, F9, F1 e F3.
   Falta: criador até salvar com o teclado, fazer um emote, estamina e escolher onde aparecer
-- [ ] Rodada 1 — Entrar: criar personagem, onde aparecer, HUD (vida, fome, sede, estamina), TAB, comer e beber, F9, F1, emotes
-- [ ] Rodada 2 — Telas: celular, banco e PIX, menus, em qualquer PC
-- [ ] Rodada 3 — Carros: locadora, concessionária, garagem, posto, pátio, mecânica, cinto e ejeção
+- [x] Rodada 1 — Entrar: criar personagem, onde aparecer, HUD (vida, fome, sede, estamina), TAB, comer e beber, F9, F1, emotes
+- [x] Rodada 2 — Telas: celular, banco e PIX, menus, em qualquer PC (23/12; ligação atendida e Desapega entre 2 pessoas ficam para a rodada 5)
+- [x] Rodada 3 — Carros: locadora, concessionária, garagem, posto, pátio, mecânica, cinto e ejeção (23/12; piscas vistos por outro ficam para a rodada 5)
 - [ ] Rodada 4 — Trabalho: agência, entregador, gari, empresas, imóveis, lojas no cartão e em dinheiro
 - [ ] Rodada 5 — Serviços, com 2 jogadores: hospital e ferimento em cada parte do corpo, polícia, DETRAN, justiça, bombeiros
 - [ ] Rodada 6 — Ilegal e lazer: erva, roubo a loja, doleiro, pesca, caça, academia, cassino, corridas
@@ -337,6 +337,7 @@ Pedido do dono: "BACKUP DE LOOT É A ULTIMA COISA A SER FEITA". Migração 0017.
 - [ ] **DONO:** hospedagem 24 h (§17)
 - [ ] txAdmin, reinício programado, backup testado (restaurar de verdade)
 - [ ] Anticheat com alertas; strict mode ligado; voz sem escuta indevida
+  (antes de ligar o strict mode: piscas, cinto, mãos para cima e telas da locadora passam a ser gravados pelo servidor)
 - [ ] Revisão de segurança e das permissões
 - [ ] Teste de carga e de peso no PC do jogador
 - [ ] Remover `spc_devcam` e `/pos`; trocar marcas reais por fictícias

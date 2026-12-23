@@ -50,7 +50,7 @@ end
 
 lib.addCommand('evento', {
     help = 'Eventos (staff): criar <nome> · encerrar · trazer · lista · premiar <id> <R$>',
-    params = { { name = 'acao', type = 'string' }, { name = 'a', type = 'string', optional = true }, { name = 'b', type = 'string', optional = true } },
+    params = { { name = 'acao', type = 'string' }, { name = 'a', optional = true }, { name = 'b', optional = true } },
 }, function(src, args, raw)
     if not staff(src) then return notify(src, 'Sem permissão.', 'error') end
     local a = args.acao

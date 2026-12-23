@@ -321,7 +321,7 @@ lib.addCommand('abandonar', { help = 'Sai da corrida ou da sala' }, function(src
 -- ===== staff: pistas =====
 lib.addCommand('pista', {
     help = 'Pistas de corrida (staff): nova <nome> <voltas> · ponto · salvar · cancelar · remover <nome> · lista',
-    params = { { name = 'acao', type = 'string' }, { name = 'nome', type = 'string', optional = true }, { name = 'voltas', type = 'number', optional = true } },
+    params = { { name = 'acao', type = 'string' }, { name = 'nome', optional = true }, { name = 'voltas', type = 'number', optional = true } },
 }, function(src, args)
     if not core:HasPermission(src, 'server.announce') then return notify(src, 'Sem permissão.', 'error') end
     local ped = GetPlayerPed(src)

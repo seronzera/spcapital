@@ -38,11 +38,15 @@ jogadores. **CNH na compra:** exigida desde o `spc_detran` v1 (A para motos, B p
 - **Concessionária Capital Motors** (`-56,-1097`): catálogo em `shared/vehicles_data.lua` (modelos do próprio GTA,
   marcas fictícias do jogo), escolha de cor. Compra: `Charge(... 'SINK_SHOP', 'vehicle.buy')` → grava o carro
   (placa Mercosul única, RENAVAM de 11 dígitos, cor) direto na **garagem da Praça** (`state = 'garage'`).
-- **Garagens públicas** (Praça, Aeroporto, Sandy Shores, Paleto): ponto com ox_target e blip. **Retirar** custa
+- **Garagens públicas** (Praça, Aeroporto, Sandy Shores, Paleto): ponto com ox_target e blip. A do Aeroporto usa a
+  fileira de cima do estacionamento da locadora; a de baixo é só da locadora (teste garante vagas a ≥ 3 m entre si). **Retirar** custa
   R$ 50 (`SINK_FEE`); o servidor muda `garage → out` com `UPDATE ... WHERE state = 'garage'` (uma linha só =
   impossível retirar duas vezes), cria a entidade numa vaga livre e aplica cor, combustível e dano.
   **Guardar**: motorista a ≤ 20 m do ponto, carro dele; o servidor lê combustível (do statebag), motor e lataria
-  e apaga a entidade. Carro `out` que sumiu (despawn) volta para a última garagem; no início do servidor todos os
+  e apaga a entidade. O dano salvo vai no statebag `spc_dmg`; o cliente dono do carro o aplica assim que o carro
+  aparece e avisa o servidor (`spc_vehicles:dmgApplied`), que apaga o `spc_dmg`. Antes desse aviso o servidor vê
+  o carro com vida 1000, então guardar/guinchar mantém o dano que já estava salvo (sem conserto grátis).
+  Carro `out` que sumiu (despawn) volta para a última garagem; no início do servidor todos os
   `out` voltam.
 - **Combustível** (0–100 %): statebag `fuel` do veículo, **só o servidor grava**. O motorista calcula o gasto
   (rotação × classe) e manda o valor a cada 10 s; o servidor aceita só se for **menor** que o atual. Carros da locadora saem

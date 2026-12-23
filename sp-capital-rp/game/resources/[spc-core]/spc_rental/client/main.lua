@@ -49,6 +49,8 @@ RegisterNUICallback('rent', function(body, cb)
         local t = GetGameTimer() + 3000
         while not DoesEntityExist(veh) and GetGameTimer() < t do Wait(50); veh = NetToVeh(r.netId) end
         if DoesEntityExist(veh) then SetVehicleFuelLevel(veh, 100.0) end
+        -- câmera atrás do carro (sem isso ela fica de frente e parece que o carro está virado para o canteiro)
+        Wait(300); SetGameplayCamRelativeHeading(0.0); SetGameplayCamRelativePitch(-10.0, 1.0)
     else
         notify(ERRORS[r and r.error] or 'Não foi possível alugar.', 'error')
     end

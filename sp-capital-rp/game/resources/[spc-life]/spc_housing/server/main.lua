@@ -274,7 +274,7 @@ end)
 
 -- ===== staff =====
 lib.addCommand('imovel', { help = 'Imóveis: criar <low|medium> [rótulo] | remover <id>', params = {
-    { name = 'acao', type = 'string' }, { name = 'arg', type = 'string', optional = true }, { name = 'rotulo', type = 'longString', optional = true } } },
+    { name = 'acao', type = 'string' }, { name = 'arg', optional = true }, { name = 'rotulo', type = 'longString', optional = true } } },
 function(src, args)
     if not core:HasPermission(src, 'properties.manage') then return notify(src, 'Sem permissão.', 'error') end
     if args.acao == 'criar' then
