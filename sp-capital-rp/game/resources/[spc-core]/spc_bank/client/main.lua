@@ -53,7 +53,7 @@ local function openMenu(where, atm)
         { title = 'Extrato', icon = 'receipt', onSelect = function()
             local items = {}
             for _, e in ipairs(data.statement or {}) do
-                items[#items + 1] = { title = (e.amount >= 0 and '+ ' or '- ') .. brl(math.abs(e.amount)), description = e.reason .. ' · ' .. (e.at or ''), readOnly = true }
+                items[#items + 1] = { title = (e.amount >= 0 and '+ ' or '- ') .. brl(math.abs(e.amount)), description = (e.label or e.reason) .. ' · ' .. (e.when or e.at or ''), readOnly = true }
             end
             lib.registerContext({ id = 'spc_bank_statement', title = 'Extrato', menu = 'spc_bank_main', options = items })
             lib.showContext('spc_bank_statement')

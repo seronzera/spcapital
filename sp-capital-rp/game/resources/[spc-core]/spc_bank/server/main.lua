@@ -2,18 +2,25 @@
 local B, Cfg = SPCBank.Core, SPCBank.Config
 local L = Cfg.Limits
 local core, inv = exports.spc_core, exports.ox_inventory
-local last = {}
+local last, lastRead = {}, {}
 
 local function log(action, data, level)
     if GetResourceState('spc_logs') == 'started' then exports.spc_logs:Log('bank', action, data, level) end
 end
 
-local function context(src, where, atmCoords)
+-- readOnly: ver saldo e extrato não entra no intervalo entre operações (a tela relê o saldo logo depois do PIX)
+local function context(src, where, atmCoords, readOnly)
     local p = core:GetPlayer(src)
     if not p or not p.character then return nil, 'not_loaded' end
     local now = GetGameTimer()
-    if last[src] and now - last[src] < Cfg.CooldownMs then return nil, 'rate_limited' end
-    last[src] = now
+    if readOnly then
+        -- leitura tem o próprio limite, curto (evita encher o banco de consultas)
+        if lastRead[src] and now - lastRead[src] < 300 then return nil, 'rate_limited' end
+        lastRead[src] = now
+    else
+        if last[src] and now - last[src] < Cfg.CooldownMs then return nil, 'rate_limited' end
+        last[src] = now
+    end
 
     local pos = GetEntityCoords(GetPlayerPed(src))
     if where == 'branch' then
@@ -108,7 +115,7 @@ local function pix(src, phone, amount, where, atmCoords)
 end
 
 local function info(src, where, atmCoords)
-    local p, err = context(src, where, atmCoords)
+    local p, err = context(src, where, atmCoords, true)
     if not p then return { ok = false, error = err } end
     return { ok = true, balance = balanceOf(p), statement = core:GetStatement(p.character.bankAccountId, 20),
         name = p.character.firstName .. ' ' .. p.character.lastName }
@@ -127,4 +134,4 @@ lib.callback.register('spc_bank:pix', function(src, phone, amount, where, atm) r
 exports('Pix', function(src, phone, amount) return pix(src, phone, amount, 'phone') end)
 exports('Info', function(src) return info(src, 'phone') end)
 
-AddEventHandler('playerDropped', function() last[source] = nil end)
+AddEventHandler('playerDropped', function() last[source] = nil lastRead[source] = nil end)

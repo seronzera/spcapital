@@ -1,7 +1,9 @@
 * { box-sizing: border-box; margin: 0; padding: 0; }
 body { font-family: 'Segoe UI', Roboto, Arial, sans-serif; background: transparent; overflow: hidden; user-select: none; }
 .hidden { display: none !important; }
-#phone { position: absolute; right: 40px; bottom: 30px; width: 330px; height: 660px; border-radius: 44px; background: #0d0f14;
+/* tamanho acompanha a altura da tela: 720p fica menor, 4K fica maior (qualquer PC) */
+#phone { position: absolute; right: 40px; bottom: 30px; width: 330px; height: 660px; transform-origin: bottom right;
+  transform: scale(var(--k, 1)); border-radius: 44px; background: #0d0f14;
   border: 10px solid #1c1f26; box-shadow: 0 20px 60px rgba(0,0,0,.6); color: #f2f4f8; overflow: hidden; display: flex; flex-direction: column; }
 .notch { position: absolute; top: 0; left: 50%; transform: translateX(-50%); width: 120px; height: 22px; background: #1c1f26; border-radius: 0 0 14px 14px; z-index: 3; }
 .statusbar { display: flex; justify-content: space-between; padding: 6px 20px 4px; font-size: 12px; opacity: .85; }

@@ -446,3 +446,13 @@ A outra sessão do Claude leu o código e achou 23 defeitos (`ROTEIROS-ETAPA-2.m
 - Instâncias (imóvel, DETRAN, corrida, Zancudo) com faixas separadas: não se misturam mais com muitos jogadores.
 - Celular, documento e locadora não perdem mensagens logo depois de ligar.
 - Textos do GTA sem `·` e `—` (viravam quadrado): presídio, GPS dos empregos, placar da corrida.
+
+## Rodada 2 da etapa 2: celular, banco e telas (2026-12-23) — Claude testou sozinho
+- ✅ Celular abre (K); os 10 apps abrem. Contato salvo, mensagem no Zap gravada, GPS marca o destino, 190 sem policial
+  responde "Ninguém disponível agora", ligação para quem está offline diz "Fora de área ou desligado".
+- ✅ PIX pelo celular: R$ 25 e R$ 10 saíram do Romario e chegaram na Marina.
+- ✅ Agência: saque e depósito; caixa eletrônico: saque; depósito longe da agência é recusado.
+- **Corrigido:** extrato mostrava códigos ("2026-12-23T17:31:16Z ems.respawn"); agora "23/12 14:31 · Atendimento no hospital".
+- **Corrigido:** depois do PIX a tela dizia "Banco indisponível" (a trava de tempo do banco valia até para só ver o saldo).
+- **Corrigido:** o celular tinha tamanho fixo; agora acompanha a tela (menor em 720p, maior em 4K). Locadora não passa da tela.
+- Fica para a rodada 5 (precisa de 2 pessoas): atender ligação, conversa nos dois lados, anúncio do Desapega visto por outro.
