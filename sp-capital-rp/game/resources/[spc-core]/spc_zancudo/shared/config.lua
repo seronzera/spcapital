@@ -21,9 +21,9 @@ SPCZ.Config = {
         EntitySets = { 'Bunker_Style_C', 'standard_bunker_set', 'security_upgrade', 'Office_Upgrade_set', 'gun_range_lights', 'Gun_schematic_set' },
     },
 
-    -- Sala de interrogatório (instância por jogador: routing bucket InterrogationBucketBase + source)
+    -- Sala de interrogatório (instância por jogador: SPC.Buckets.zancudo(source) do spc_core = 400000 + source; specs/spc_core.md §8.1)
     Interrogation = {
-        Room = v(906.5, -3230.0, -98.29, 180.0), BucketBase = 40000,
+        Room = v(906.5, -3230.0, -98.29, 180.0), BucketBase = 400000,
         SceneMs = 45 * 1000,         -- cena visível com o interrogador no começo de cada noite
         QuestionsPerNight = 4, QuestionMs = 8000,
         RansomNoticeMs = 10 * 1000,  -- aviso discreto do resgate no começo de cada noite

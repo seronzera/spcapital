@@ -126,7 +126,7 @@ por 3 s) ou rendição (mãos para cima por 3 s). Fuga: 60 s seguidos a mais de 
   evento (`spc_events:IsJoined`). Em veículo: é tirado do veículo antes.
 
 ## 13. Interrogatório e tortura (C3, B4)
-- **Individual** (cada um numa instância `40000 + source`), mesmo que o grupo tenha sido pego junto.
+- **Individual** (cada um numa instância `SPC.Buckets.zancudo(source)` = `400000 + source`), mesmo que o grupo tenha sido pego junto.
 - **3 noites de 4 minutos reais.** Em cada noite:
   1. **Cena visível (cutscene):** o jogador sentado e amarrado; o **interrogador** é **alienígena** se o captor foi alienígena,
      **humano** se foi o exército. Ele faz as perguntas genéricas **em legenda** ("Quem te mandou aqui?", "Como você
@@ -148,7 +148,7 @@ por 3 s) ou rendição (mãos para cima por 3 s). Fuga: 60 s seguidos a mais de 
 - Validações: escotilha/pistas por distância; avistamento só com o jogador registrado no subsolo (ou na área restrita para
   o exército); captor `alien` só no subsolo ou com nave ativa; morte de NPC só de NPC de rede vivo; dano das armas no servidor;
   drop de arma só pelo servidor e dentro dos limites; rate limit em todas as chamadas.
-- Instâncias: interrogatório `40000 + source`.
+- Instâncias: interrogatório `SPC.Buckets.zancudo(source)` = `400000 + source` (tabela única do `spc_core`, `specs/spc_core.md` §8.1; sem a tabela, o recurso usa a mesma faixa).
 
 ## 15. Dados (migrações)
 - `0015_zancudo` (já existe): `zancudo_captures`, `zancudo_clues`.

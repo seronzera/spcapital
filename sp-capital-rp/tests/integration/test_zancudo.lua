@@ -321,6 +321,16 @@ it('tiro letal de Xeno no invasor perseguido vira captura (sala de interrogatór
     Fake.health[P] = 200
 end)
 
+it('instância da sala vem da tabela única do spc_core quando ela existe (D12)', function()
+    eq(SPCZ.Interrogation.bucketOf(P), 400000 + P)
+    local had = SPC.Buckets
+    SPC.Buckets = { zancudo = function(src) return 400000 + src end }
+    eq(SPCZ.Interrogation.bucketOf(P), 400000 + P)
+    SPC.Buckets = { zancudo = function(src) return 123 + src end }
+    eq(SPCZ.Interrogation.bucketOf(P), 123 + P, 'usa a tabela do spc_core')
+    SPC.Buckets = had
+end)
+
 it('fim da perseguição: alienígenas renascem e o laboratório reabastece', function()
     S.lab.stock = 0
     tick(1)

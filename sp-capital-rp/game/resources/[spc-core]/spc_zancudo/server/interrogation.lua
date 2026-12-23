@@ -7,6 +7,12 @@ local core = exports.spc_core
 local IC = Cfg.Interrogation
 
 local I = {}
+
+-- Instância da sala: tabela única do spc_core (SPC.Buckets, specs/spc_core.md §8.1); sem ela, a mesma faixa 400000 + src
+function I.bucketOf(src)
+    if SPC and SPC.Buckets and SPC.Buckets.zancudo then return SPC.Buckets.zancudo(src) end
+    return IC.BucketBase + src
+end
 SPCZ.Interrogation = I
 
 local function payload(cap, fresh)
@@ -24,7 +30,7 @@ local function payload(cap, fresh)
 end
 
 local function enterRoom(src, cap, fresh)
-    SetPlayerRoutingBucket(src, IC.BucketBase + src)
+    SetPlayerRoutingBucket(src, I.bucketOf(src))
     S.teleport(src, IC.Room)
     Player(src).state:set('zancudoCaptured', true, true)
     TriggerClientEvent('spc_zancudo:client:interrogation', src, payload(cap, fresh))
