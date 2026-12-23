@@ -50,3 +50,7 @@ footer { display: flex; align-items: center; gap: 24px; margin-top: 22px; paddin
   font-size: 17px; font-weight: 800; cursor: pointer; }
 .cta:disabled { opacity: .45; cursor: not-allowed; }
 .msg { min-height: 20px; margin-top: 10px; font-size: 14px; color: #ff7b72; text-align: right; }
+
+/* telas muito altas (2K/4K): aumenta tudo para continuar legível */
+@media (min-height: 1300px) { body { zoom: 1.5; } }
+@media (min-height: 1900px) { body { zoom: 2; } }

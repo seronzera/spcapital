@@ -455,4 +455,6 @@ A outra sessão do Claude leu o código e achou 23 defeitos (`ROTEIROS-ETAPA-2.m
 - **Corrigido:** extrato mostrava códigos ("2026-12-23T17:31:16Z ems.respawn"); agora "23/12 14:31 · Atendimento no hospital".
 - **Corrigido:** depois do PIX a tela dizia "Banco indisponível" (a trava de tempo do banco valia até para só ver o saldo).
 - **Corrigido:** o celular tinha tamanho fixo; agora acompanha a tela (menor em 720p, maior em 4K). Locadora não passa da tela.
+  Medido: celular inteiro em 1280x720, 1366x768, 1920x1080 e 3840x2160; locadora e escolha de personagem cabem
+  em 720p e ficam maiores em 2K/4K (zoom 1,5x e 2x).
 - Fica para a rodada 5 (precisa de 2 pessoas): atender ligação, conversa nos dois lados, anúncio do Desapega visto por outro.
