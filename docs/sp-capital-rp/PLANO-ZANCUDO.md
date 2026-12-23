@@ -139,6 +139,14 @@ Objetos próprios: `tools/zancudo-props/build.sh` gera os 7 modelos Gen9 (ydr 15
 | T3.4 | Perseguição do Exército | Olhar para o céu | Valkyrie com piloto acompanhando a ~45 m de altura |
 | T7.6 | Perseguição do subsolo na superfície | Ficar parado em campo aberto | Caças passam em rasante e as rajadas acertam o chão a 10–18 m, **sem tirar vida** |
 
+### Posição de saída (pedido do PC, rodada 4) — roteiro no jogo
+- S1 [1J] Descer a escotilha, fechar o servidor (sem `/quit`), religar e entrar: nasce ao lado da escotilha, não no subsolo.
+- S2 [1J] Ser capturado, fechar o servidor na sala, religar e entrar: a noite recomeça na sala (retomada pelo banco); depois de
+  pagar o resgate, fechar e religar de novo: nasce na estrada (`ReleasePoint`).
+- S3 [1J] Descer, subir pela escada e sair do jogo longe dali: no próximo login nasce onde saiu, não na escotilha.
+- S4 [1J] Descer e ir ao hospital por `/reviver` da staff (ou teleporte da staff): após ~1 s o laço limpa a marca; sair e
+  entrar nasce onde estava.
+
 ### Desempenho (passo 12) — medições no jogo com `resmon`
 
 | # | Onde | Esperado |

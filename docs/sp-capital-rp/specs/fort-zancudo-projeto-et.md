@@ -149,6 +149,11 @@ por 3 s) ou rendição (mãos para cima por 3 s). Fuga: 60 s seguidos a mais de 
   o exército); captor `alien` só no subsolo ou com nave ativa; morte de NPC só de NPC de rede vivo; dano das armas no servidor;
   drop de arma só pelo servidor e dentro dos limites; rate limit em todas as chamadas.
 - Instâncias: interrogatório `SPC.Buckets.zancudo(source)` = `400000 + source` (tabela única do `spc_core`, `specs/spc_core.md` §8.1; sem a tabela, o recurso usa a mesma faixa).
+- Posição de saída (`spc_core:SetSavePosition`, mesmo padrão do `spc_housing`): quem está num interior grava um ponto de fora,
+  para não nascer preso lá dentro se o servidor cair antes do salvamento. Subsolo → `Underground.Exit` (ao lado da escotilha);
+  sala de interrogatório → `ReleasePoint` (estrada; a captura ativa é retomada pelo banco no login). Ao sair (escada, resgate,
+  morte) grava o destino na hora (`SaveCharacterNow`) e limpa. Quem sai do subsolo por outro caminho (hospital, staff) é
+  detectado pelo laço (> `Underground.LeftRadius` = 200 m do interior) e tem a marca e a posição de saída limpas.
 
 ## 15. Dados (migrações)
 - `0015_zancudo` (já existe): `zancudo_captures`, `zancudo_clues`.

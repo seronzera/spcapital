@@ -18,6 +18,7 @@ SPCZ.Config = {
         Arrival = v(893.0, -3245.0, -98.27, 90.0),
         Exit = v(-2021.8, 3386.6, 31.2, 140.0),  -- ao subir a escada, volta ao lado da escotilha
         Ladder = v(891.5, -3245.0, -98.27),
+        LeftRadius = 200.0,  -- marcado no subsolo e mais longe que isso do interior = saiu por outro caminho
         EntitySets = { 'Bunker_Style_C', 'standard_bunker_set', 'security_upgrade', 'Office_Upgrade_set', 'gun_range_lights', 'Gun_schematic_set' },
     },
 

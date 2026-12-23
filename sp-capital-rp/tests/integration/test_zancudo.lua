@@ -374,6 +374,45 @@ it('resgate pago solta na estrada pelo ledger', function()
     eq(bal(), before - 10000000); eq(captureRow().status, 'paid')
 end)
 
+-- Posição de saída (spc_core:SetSavePosition): ninguém nasce preso num interior se o servidor cair ----------
+local function savedX()
+    exports.spc_core:SaveCharacterNow(P)
+    return tonumber(DB.scalar("SELECT JSON_EXTRACT(position, '$.x') FROM characters WHERE id = ?", { char.id }))
+end
+local function near(a, b) return math.abs(a - b) < 0.05 end
+
+it('posição de saída: no subsolo grava a escotilha; a escada grava a saída e limpa', function()
+    resetChases()
+    Fake.coords[P] = at(Cfg.Hatch); SPC.Limiter:clear(P .. ':')
+    truthy(SPCZ.Under.enterHatch(P).ok)
+    Fake.coords[P] = at(Cfg.Underground.Arrival)
+    truthy(near(savedX(), Cfg.Underground.Exit.x), 'dentro do subsolo grava a saída')
+    Fake.coords[P] = at(Cfg.Underground.Ladder)
+    truthy(SPCZ.Under.exitLadder(P).ok)
+    truthy(near(savedX(), Cfg.Underground.Exit.x), 'ao subir grava a saída')
+    Fake.coords[P] = vector3(150.0, -1000.0, 29.0)
+    truthy(near(savedX(), 150.0), 'depois de sair volta a gravar a posição real')
+end)
+
+it('posição de saída: na sala de interrogatório grava a estrada; ao sair limpa', function()
+    fund(15000000)
+    truthy(SPCZ.Interrogation.start(P, 'army').ok)
+    truthy(near(savedX(), Cfg.ReleasePoint.x), 'na sala grava a estrada fora do portão')
+    truthy(SPCZ.Interrogation.payRansom(P).ok)
+    Fake.coords[P] = vector3(160.0, -1000.0, 29.0)
+    truthy(near(savedX(), 160.0))
+end)
+
+it('saiu do subsolo sem a escada (hospital, staff): o laço tira a marca e a posição de saída', function()
+    resetChases()
+    Fake.coords[P] = at(Cfg.Hatch); SPC.Limiter:clear(P .. ':')
+    truthy(SPCZ.Under.enterHatch(P).ok)
+    Fake.coords[P] = vector3(300.0, -580.0, 43.0) -- acordou no hospital
+    tick()
+    eq(S.underground[P], nil); eq(Fake.states[P].zancudoUnder, false)
+    truthy(near(savedX(), 300.0))
+end)
+
 -- Sala do trono, líderes e armas do líder ---------------------------------------------
 it('sacar arma na sala do trono: todos atacam e os líderes atiram do trono', function()
     resetChases()

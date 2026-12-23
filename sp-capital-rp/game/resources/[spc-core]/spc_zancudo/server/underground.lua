@@ -11,6 +11,7 @@ SPCZ.Under = Under
 local function setUnder(src, v)
     state.underground[src] = v or nil
     Player(src).state:set('zancudoUnder', v == true, true)
+    S.savePosition(src, v and Cfg.Underground.Exit or nil) -- subsolo: grava a saída ao lado da escotilha; fora: limpa
     if v then N.sync() end
     TriggerClientEvent('spc_zancudo:client:minimap', src, v and N.underNetIds() or false)
 end
@@ -33,6 +34,7 @@ function Under.exitLadder(src)
     if not Z.near(S.posOf(src), Cfg.Underground.Ladder, 3.0) then return { ok = false, error = 'too_far' } end
     setUnder(src, false)
     S.teleport(src, Cfg.Underground.Exit)
+    S.leaveInterior(src, Cfg.Underground.Exit)
     return { ok = true }
 end
 
@@ -208,8 +210,12 @@ function Under.tick(deltaMs)
         end
     end
     for src in pairs(state.underground) do
-        if not state.chases[src] and not state.spotting[src] then
-            local p = S.posOf(src)
+        local p = S.posOf(src)
+        if not state.chases[src] and Z.distance(p, Cfg.Underground.Interior) > Cfg.Underground.LeftRadius then
+            -- saiu do subsolo sem a escada (acordou no hospital, staff, morte): tira a marca e a posição de saída
+            setUnder(src, false)
+            S.log('left_underground', { src = src })
+        elseif not state.chases[src] and not state.spotting[src] then
             -- sala do trono: arma na mão = ataque geral
             if Z.near(p, SPCZ.ThroneRoom.center, SPCZ.ThroneRoom.radius) and GetSelectedPedWeapon(GetPlayerPed(src)) ~= UNARMED then
                 Under.throne(src)

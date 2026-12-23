@@ -30,6 +30,7 @@ local function payload(cap, fresh)
 end
 
 local function enterRoom(src, cap, fresh)
+    S.savePosition(src, Cfg.ReleasePoint) -- sala: grava a estrada fora do portão (a captura é retomada pelo banco)
     SetPlayerRoutingBucket(src, I.bucketOf(src))
     S.teleport(src, IC.Room)
     Player(src).state:set('zancudoCaptured', true, true)
@@ -58,6 +59,7 @@ function I.finish(src, status, destination)
     S.db(MySQL.update.await, 'UPDATE zancudo_captures SET status = ?, night = ?, ended_at = NOW() WHERE id = ?', { status, cap.night, cap.id })
     SetPlayerRoutingBucket(src, 0)
     S.teleport(src, destination)
+    S.leaveInterior(src, destination) -- já está fora: grava o destino agora e limpa a posição de saída
     Player(src).state:set('zancudoCaptured', false, true)
     TriggerClientEvent('spc_zancudo:client:interrogationEnd', src, status)
     S.log('capture_end', { src = src, captureId = cap.id, status = status, night = cap.night }, status == 'died' and 'warn' or 'info')

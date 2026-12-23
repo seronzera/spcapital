@@ -50,6 +50,27 @@ function S.duty(src) return core:GetState(src, 'duty') end
 function S.exempt(src) return SPCZ.Core.isExempt(S.duty(src), Cfg.ExemptDuty) end
 function S.started(res) return GetResourceState(res) == 'started' end
 
+--- Posição de saída (spc_core:SetSavePosition): quem está num interior do Projeto ET (subsolo, sala de interrogatório)
+--- grava um ponto de fora; se o servidor cair, a pessoa não nasce presa lá dentro.
+--- S.savePosition(src, p) define (p) ou limpa (nil). S.leaveInterior(src, dest) grava `dest` agora e limpa
+--- (mesmo padrão do spc_housing: logo depois de um teleporte o servidor ainda pode ler a posição antiga).
+local function setSave(src, p)
+    exports.spc_core:SetSavePosition(src, p and { x = p.x, y = p.y, z = p.z, h = p.h or 0.0 } or nil)
+end
+function S.savePosition(src, p)
+    if not S.started('spc_core') then return end
+    if not pcall(setSave, src, p) then S.log('save_position_failed', { src = src }, 'warn') end
+end
+function S.leaveInterior(src, dest)
+    if not S.started('spc_core') then return end
+    local ok = pcall(function()
+        setSave(src, dest)
+        exports.spc_core:SaveCharacterNow(src)
+        setSave(src, nil)
+    end)
+    if not ok then S.log('save_position_failed', { src = src }, 'warn') end
+end
+
 --- Motivo para NÃO capturar/mexer neste jogador (nil = pode). Spec §12.
 function S.blocked(src)
     local st = core:GetStates(src) or {}
