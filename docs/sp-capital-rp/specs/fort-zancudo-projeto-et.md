@@ -169,6 +169,20 @@ Oferece: `spc_xeno:GetLeaderWeaponCount()`, `GetCommonWeaponCount()`, `MarkSeize
 `OnItemDestroyed(serial)` (comum → destruída e libera vaga; do líder → volta ao trono), `GetWeapon(serial)`, `IsXeno(nome)`;
 `spc_zancudo:OnLethalXeno(src)` (usado pela `spc_xeno`). Cliente: `spc_zancudo:KnownEntities()`.
 
+### 16.1 Eventos de dano no FiveM Enhanced (teste do PC, 23/12)
+- `gameEventTriggered` **não chega** aos scripts no Enhanced (bala, queda, veículo, NPC morto: nenhum evento), e
+  `HasEntityBeenDamagedByWeapon`/`GetPedLastDamageBone` devolvem falso. Por isso **nenhum código do Zancudo/Xeno depende
+  dele**: a indicação de perseguição some na morte por um laço próprio (vida ≤ 100, morto ou `downed`).
+- Dano da Xeno num jogador é aplicado por script (`SetEntityHealth`). Antes, o cliente dispara o evento local
+  `spc_ems:client:damageHint` `{ kind = 'bullet', source = 'xeno' }`, para a reserva do `spc_ems` (vida caindo → ferimento)
+  contar como **ferimento de bala** (sangra), e não como pancada. Decisão: tiro de Xeno é ferimento.
+- `weaponDamageEvent` (servidor) ainda **a conferir** no jogo; o dano da Xeno (`spc_xeno/server/main.lua`) e a resistência
+  dos alienígenas (`spc_zancudo/server/npcs.lua`) dependem dele. Se não chegar, plano B (com spec própria antes do código):
+  o **dono da entidade** do NPC do Projeto ET mede a queda de vida a cada 100 ms e reporta `{ netId, perdido, arma do
+  atirador mais próximo mirando }`; o servidor valida (NPC vivo de rede, atirador a ≤ alcance da arma, com a arma na mão,
+  limite de taxa) e aplica as regras de resistência; tiros de Xeno passam a ser reportados pelo atirador (mira +
+  disparo + munição) e validados do mesmo jeito.
+
 ## 17. Validação no jogo e desempenho
 Lista numerada por local (portão, área restrita, céu, hangar, torre, cada pista, escotilha, cada sala do subsolo, sala do
 trono, delegacia, sala de interrogatório) para o dono andar com `/pos`; nada vira "pronto" sem esse teste.

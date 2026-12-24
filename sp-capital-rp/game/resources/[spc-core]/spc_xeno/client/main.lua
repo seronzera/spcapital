@@ -174,6 +174,8 @@ end
 RegisterNetEvent('spc_xeno:client:hit', function(r)
     local ped = PlayerPedId()
     if type(r) ~= 'table' then return end
+    -- avisa o spc_ems antes de mudar a vida por script: conta como ferimento de bala (sangra), não pancada
+    TriggerEvent('spc_ems:client:damageHint', { kind = 'bullet', source = 'xeno' })
     SetPedArmour(ped, math.floor(r.armor or 0))
     aura(ped, 1500)
     if r.down then

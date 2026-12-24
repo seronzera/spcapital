@@ -47,10 +47,17 @@ RegisterNetEvent('spc_zancudo:client:chaseEnd', function(reason)
     if reason == 'escaped' then U.subtitle('Você despistou todos eles... por enquanto.', 5000) end
 end)
 
--- morreu ou caiu: some a indicação na hora (o servidor encerra a perseguição pelos bloqueios)
-AddEventHandler('gameEventTriggered', function(name, args)
-    if chase and name == 'CEventNetworkEntityDamage' and args[1] == PlayerPedId() and IsEntityDead(PlayerPedId()) then
-        SetFakeWantedLevel(0)
+-- morreu ou caiu: some a indicação na hora (o servidor encerra a perseguição pelos bloqueios).
+-- Laço próprio, não gameEventTriggered: no FiveM Enhanced esse evento não chega aos scripts (teste do PC, 23/12).
+CreateThread(function()
+    while true do
+        if chase then
+            local ped = PlayerPedId()
+            if IsEntityDead(ped) or GetEntityHealth(ped) <= 100 or LocalPlayer.state.downed then SetFakeWantedLevel(0) end
+            Wait(250)
+        else
+            Wait(1000)
+        end
     end
 end)
 
